@@ -220,6 +220,11 @@ nav .navgroup:first-child{padding-top:0}
 @media (prefers-reduced-motion:no-preference){
   .opt,.flip{transition:background .15s,border-color .15s}
 }
+
+/* narrow-screen fixes */
+*{min-width:0}
+.pager .btn{white-space:normal;max-width:100%}
+.opt span,.q,.lede{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -435,7 +440,7 @@ const SECTIONS = [
   ],
   quiz:[
     {t:"mc", s:"A patient reports severe abdominal pain of unknown cause and asks for a laxative. What should the nurse do?",
-     o:["Hold the laxative and notify the provider","Give a stimulant laxative to clear the bowel","Give a bisacodyl suppository for fast relief","Give magnesium hydroxide with extra fluids"],
+     o:["Hold the laxative and assess the abdomen","Give a stimulant laxative to clear the bowel","Give a bisacodyl suppository for fast relief","Give magnesium hydroxide with extra fluids"],
      a:[0], w:"Laxatives are contraindicated with undiagnosed abdominal pain, which could be appendicitis or bowel obstruction. A laxative could cause perforation."},
     {t:"mc", s:"Which instruction is essential for psyllium?",
      o:["Mix it with a full glass of fluid and drink right away","Swallow the powder dry, then drink a small sip of water after","Take it with your other medications all at once","Take it only when you have diarrhea"],
@@ -494,7 +499,7 @@ const SECTIONS = [
      o:["To discourage misuse at high doses","To speed up the antidiarrheal effect","To prevent the drug from causing nausea","To protect the stomach lining"],
      a:[0], w:"The small atropine dose is too low to matter at normal doses, but at high doses it causes unpleasant anticholinergic effects, discouraging misuse of the opioid."},
     {t:"mc", s:"A woman taking alosetron for IBS-D reports she hasn't had a bowel movement in 3 days and has new abdominal pain. What should the nurse tell her?",
-     o:["Stop alosetron and contact the provider now","Take a stimulant laxative and keep taking it","Skip one dose, then restart tomorrow morning","This is expected; it means the drug is working"],
+     o:["Stop alosetron; this could be serious","Take a stimulant laxative and keep taking it","Skip one dose, then restart tomorrow morning","This is expected; it means the drug is working"],
      a:[0], w:"Alosetron carries boxed warnings for ischemic colitis and serious complications of constipation. Constipation or new abdominal pain means stop the drug and call."},
     {t:"mc", s:"How should a patient take lubiprostone to reduce nausea?",
      o:["With food and water","On an empty stomach","With an antacid","Only at bedtime"],
@@ -554,7 +559,7 @@ const SECTIONS = [
      o:["Diphenhydramine","Sodium bicarbonate","Naloxone","Flumazenil"],
      a:[0], w:"This is acute dystonia, an extrapyramidal reaction to dopamine blockade. IV diphenhydramine or benztropine reverses it."},
     {t:"mc", s:"A patient on metoclopramide for 4 months has lip smacking and tongue movements. What should the nurse do?",
-     o:["Report it; this may be tardive dyskinesia","Reassure the patient that this will pass soon","Give an extra dose before the next meal","Teach the patient to take it at bedtime"],
+     o:["Hold the dose; this may be tardive dyskinesia","Reassure the patient that this will pass soon","Give an extra dose before the next meal","Teach the patient to take it at bedtime"],
      a:[0], w:"Metoclopramide carries a boxed warning for tardive dyskinesia, which can be permanent. Risk rises with use over 12 weeks; the drug should be stopped."},
     {t:"mc", s:"While IV promethazine is infusing, the patient reports burning at the IV site. What is the priority?",
      o:["Stop the infusion and assess the site","Slow the rate and apply a cold pack","Flush the line to push the drug through","Finish the dose and then check the site"],

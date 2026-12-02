@@ -220,6 +220,12 @@ nav .navgroup:first-child{padding-top:0}
 @media (prefers-reduced-motion:no-preference){
   .opt,.flip{transition:background .15s,border-color .15s}
 }
+
+/* narrow-screen fixes */
+*{min-width:0}
+.pager .btn{white-space:normal;max-width:100%}
+.opt span,.q,.lede{overflow-wrap:anywhere}
+@media(max-width:600px){.stemwrap,.tblwrap{overflow-x:auto}}
 </style>
 </head>
 <body>
@@ -307,7 +313,7 @@ const SECTIONS = [
      o:["Avoid salt substitutes that contain potassium","Use reliable contraception and report a pregnancy","Change positions slowly, especially at first","Expect a dry cough; it is harmless and passes","Take each dose with grapefruit juice for absorption"],
      a:[0,1,2], w:"ARBs raise potassium, are fetotoxic, and can cause dizziness from hypotension. Cough is uncommon with ARBs (that's an ACE inhibitor effect), and grapefruit juice is a calcium channel blocker teaching point, not an ARB one."},
     {t:"mc", s:"A patient on lisinopril has a morning potassium of 5.9 mEq/L. What should the nurse do?",
-     o:["Give the dose with a glass of orange juice","Hold the dose and notify the provider","Give the dose and recheck potassium tomorrow","Give a potassium supplement with the dose"],
+     o:["Give the dose with a glass of orange juice","Hold the dose and check the ECG","Give the dose and recheck potassium tomorrow","Give a potassium supplement with the dose"],
      a:[1], w:"ACE inhibitors reduce aldosterone, so the body keeps potassium. A level of 5.9 is hyperkalemia, which can cause dangerous dysrhythmias. Hold and notify; orange juice and supplements would add more potassium."}
   ]
 },
@@ -326,7 +332,7 @@ const SECTIONS = [
   ],
   quiz:[
     {t:"mc", s:"Before giving metoprolol, the nurse finds an apical pulse of 52 and BP 100/64. What should the nurse do?",
-     o:["Give the dose and recheck the apical pulse in one hour","Hold the dose and notify the provider per parameters","Give half the dose and document the low heart rate","Give the dose after the patient drinks a glass of water"],
+     o:["Give the dose and recheck the apical pulse in one hour","Hold the dose per the ordered parameters","Give half the dose and document the low heart rate","Give the dose after the patient drinks a glass of water"],
      a:[1], w:"Beta blockers are held when the heart rate is below 60 or the systolic BP is below 100 (or per the ordered parameters), since the drug will slow the heart and lower BP further. A pulse of 52 meets the hold point. Hold, document, and notify. Nurses don't change the dose on their own."},
     {t:"mc", s:"Which beta blocker is most likely to trigger bronchospasm in a patient with asthma?",
      o:["Metoprolol","Propranolol","Amlodipine","Atorvastatin"],
@@ -536,7 +542,7 @@ const SECTIONS = [
   ],
   quiz:[
     {t:"mc", s:"A patient taking atorvastatin reports unexplained muscle aches and tea-colored urine. What should the nurse do first?",
-     o:["Hold the statin, notify the provider, and expect a CK","Encourage stretching and give the next dose as ordered","Tell the patient to take the statin with grapefruit juice","Reassure the patient that muscle aches are expected"],
+     o:["Hold the statin and expect a CK level to be drawn","Encourage stretching and give the next dose as ordered","Tell the patient to take the statin with grapefruit juice","Reassure the patient that muscle aches are expected"],
      a:[0], w:"Muscle pain plus dark urine suggests rhabdomyolysis, which can cause acute kidney injury. Hold the drug, notify the provider, and expect a CK level and renal function tests."},
     {t:"mc", s:"When should a patient take simvastatin?",
      o:["In the morning, so it is absorbed with breakfast","In the evening, when cholesterol synthesis peaks","Only on days when the patient eats high-fat food","With an antacid to protect the stomach lining"],
@@ -617,7 +623,7 @@ const SECTIONS = [
      o:["PT and INR drawn each morning","aPTT or anti-Xa, per protocol","Serum digoxin level","Fasting lipid panel"],
      a:[1], w:"Heparin is titrated to the aPTT or an anti-Xa level according to the facility's protocol. PT/INR is used to monitor warfarin."},
     {t:"mc", s:"On day 6 of heparin therapy, a patient's platelet count falls from 240,000 to 95,000/mm³. What should the nurse suspect and do?",
-     o:["Expected dilution; keep the infusion at the same rate","Suspect HIT; stop heparin and notify the provider","Suspect bleeding; give protamine and continue heparin","Suspect lab error; repeat the count in one week"],
+     o:["Expected dilution; keep the infusion at the same rate","Suspect HIT; stop every source of heparin now","Suspect bleeding; give protamine and continue heparin","Suspect lab error; repeat the count in one week"],
      a:[1], w:"A drop of more than 50% in platelets 5–10 days after starting heparin suggests heparin-induced thrombocytopenia, which paradoxically causes clotting. Stop all heparin (including flushes) and expect a direct thrombin inhibitor like argatroban."},
     {t:"sata", s:"Which are correct techniques for giving enoxaparin from a prefilled syringe? Select all that apply.",
      o:["Inject in the abdomen, 2+ inches from the navel","Leave the air bubble in the prefilled syringe","Don't rub the site after the injection","Aspirate before injecting to check for blood","Give it IM in the deltoid for faster action"],
@@ -638,7 +644,7 @@ const SECTIONS = [
      o:["Stop it 7 days before, since bleeding is the main concern","Don't stop it unless your cardiologist approves it first","Switch to ibuprofen for the week before the cleaning","Take a double dose the day after to make up for it"],
      a:[1], w:"Stopping dual antiplatelet therapy early can cause stent thrombosis and MI. Only the cardiologist decides on any interruption. Most dental cleanings proceed without stopping it."},
     {t:"mc", s:"During an alteplase infusion for ischemic stroke, the patient develops a sudden severe headache and becomes harder to arouse. What is the priority?",
-     o:["Stop the infusion and notify the provider at once","Give acetaminophen and continue the infusion","Lower the head of bed and recheck in 30 minutes","Increase the rate so the infusion finishes sooner"],
+     o:["Stop the infusion and do a quick neuro check","Give acetaminophen and continue the infusion","Lower the head of bed and recheck in 30 minutes","Increase the rate so the infusion finishes sooner"],
      a:[0], w:"A sudden headache with a falling level of consciousness suggests intracranial hemorrhage. Stop the infusion, notify the provider or stroke team, and expect an emergency CT."},
     {t:"mc", s:"Why does a single dose of aspirin affect platelets for about a week?",
      o:["It is stored in fat and released slowly over 7 days","It permanently blocks COX in platelets for their lifespan","The liver keeps converting it into an active form all week","It destroys platelets, and new ones take 7 days to form"],
@@ -676,7 +682,7 @@ const SECTIONS = [
   ],
   quiz:[
     {t:"mc", s:"A patient with chronic kidney disease is due for epoetin alfa. Today's hemoglobin is 11.8 g/dL. What should the nurse do?",
-     o:["Give the dose and recheck hemoglobin in one month","Hold the dose and notify the provider per protocol","Double the dose to keep the hemoglobin rising","Give the dose IM to slow down its absorption"],
+     o:["Give the dose and recheck hemoglobin in one month","Hold the dose per the anemia protocol","Double the dose to keep the hemoglobin rising","Give the dose IM to slow down its absorption"],
      a:[1], w:"Targeting a hemoglobin above 11 g/dL in CKD increases the risk of MI, stroke, VTE and death. The dose is reduced or held as Hgb approaches 11; follow the protocol and notify the provider."},
     {t:"sata", s:"Which assessments are priorities for a patient receiving epoetin alfa? Select all that apply.",
      o:["Blood pressure","Hemoglobin","Iron studies","Serum digoxin level","Fasting lipid panel"],
@@ -696,7 +702,216 @@ const SECTIONS = [
   ]
 },
 {
-  id:"final", num:"06", group:"Wrap-up", title:"Final review", kind:"final",
+  id:"rhythm", num:"06", group:"Drugs by topic (beyond the med list)", title:"Antidysrhythmics & code drugs", kind:"drug", theme:"cardiac",
+  lede:"These drugs treat the rhythms in Section 4. Some you already know: beta blockers, diltiazem and digoxin control the rate in atrial fibrillation; anticoagulants prevent stroke in AF; epinephrine (Heart failure & coronary) is the first drug for every pulseless rhythm. This section adds the drugs that convert or suppress a rhythm, plus atropine for symptomatic bradycardia.",
+  cards:[
+    {name:"Amiodarone", pharm:"Class III antidysrhythmic (potassium channel blocker)", ther:"Antidysrhythmic", stem:"-arone", ex:["amiodarone"],
+     how:"Blocks potassium channels, so the heart takes longer to repolarize and the refractory period lengthens. It also has beta-blocking and calcium-channel-blocking effects. Used for pulseless VT and VF that persist after defibrillation and epinephrine, for stable VT, and for rate or rhythm control in atrial fibrillation.",
+     mon:["Continuous ECG: bradycardia, heart block, QT prolongation","BP during IV loading (hypotension)","Baseline and periodic chest X-ray and pulmonary function tests","Thyroid and liver function tests; periodic eye exams","Raises digoxin and warfarin levels: check digoxin level and INR"],
+     edu:["Report new cough or shortness of breath right away","Use sunscreen and cover up; skin may turn blue-gray","Report vision changes, weight change, heat or cold intolerance","Avoid grapefruit juice","Effects last weeks to months after stopping"],
+     se:["Nausea, fatigue","Photosensitivity","Blue-gray skin discoloration","Corneal microdeposits"],
+     ae:["Pulmonary toxicity (pneumonitis, fibrosis)","Hypothyroidism or hyperthyroidism","Hepatotoxicity","Bradycardia, heart block, torsades de pointes","Hypotension with IV use"],
+     trap:"Very long half-life: toxicity can appear, and last, long after the drug is stopped."},
+    {name:"Adenosine", pharm:"Endogenous nucleoside (AV nodal blocker)", ther:"Antidysrhythmic", stem:"no stem", ex:["adenosine"],
+     how:"Briefly blocks conduction through the AV node, which breaks the reentry circuit in supraventricular tachycardia (SVT) and converts it to sinus rhythm. Its half-life is under 10 seconds, so it must reach the heart fast.",
+     mon:["Continuous ECG and BP during the dose; have the defibrillator ready","Give by rapid IV push into the port closest to the heart","Follow at once with a rapid 20 mL saline flush and raise the arm","Expect a few seconds of asystole or a long pause before sinus rhythm returns","Caffeine and theophylline blunt its effect; dipyridamole strengthens it"],
+     edu:["Warn the patient before the push: a brief feeling of chest pressure, flushing, or that the heart has stopped","Explain that the feeling passes within seconds"],
+     se:["Flushing","Chest pressure or discomfort","Shortness of breath","A sense of impending doom"],
+     ae:["Transient asystole or bradycardia","Bronchospasm (use caution in asthma)","New dysrhythmias, including atrial fibrillation"],
+     trap:"Adenosine converts SVT. It does not convert atrial fibrillation or flutter, though the brief block can unmask flutter waves."},
+    {name:"Lidocaine", pharm:"Class IB antidysrhythmic (sodium channel blocker)", ther:"Antidysrhythmic (ventricular)", stem:"-caine", ex:["lidocaine"],
+     how:"Blocks sodium channels in ventricular tissue, which decreases automaticity and suppresses ventricular ectopy. An alternative to amiodarone for pulseless VT and VF and for stable VT. It has little effect on the atria.",
+     mon:["Continuous ECG and BP","Neuro checks: early signs of toxicity are neurologic","Lower doses for older adults and for heart failure or liver disease","Infusion pump; never give the local anesthetic form (with epinephrine) IV"],
+     edu:["Report numbness or tingling around the mouth, ringing in the ears, or confusion"],
+     se:["Drowsiness","Dizziness"],
+     ae:["CNS toxicity: perioral numbness, tinnitus, slurred speech, confusion, then seizures","Bradycardia and hypotension","Respiratory depression at high levels"]},
+    {name:"Atropine", pharm:"Anticholinergic (muscarinic antagonist)", ther:"Antibradycardic", stem:"no stem", ex:["atropine"],
+     how:"Blocks the vagus nerve's effect on the SA and AV nodes, so the heart rate rises. First-line drug for symptomatic bradycardia, repeated per ACLS protocol up to a maximum total dose. It often fails in Mobitz type II and third-degree block, where pacing is needed.",
+     mon:["HR, BP and ECG after each dose","Prepare for transcutaneous pacing if the rate doesn't respond","Urine output and bladder distension","Mental status, especially in older adults","Contraindicated in narrow-angle glaucoma"],
+     edu:["Expect dry mouth and blurred vision for a few hours","Report trouble urinating","Avoid heat; the body can't sweat normally"],
+     se:["Dry mouth","Blurred vision, dilated pupils","Flushing, decreased sweating","Urinary retention, constipation"],
+     ae:["Tachycardia and increased myocardial oxygen demand (angina)","Confusion or delirium","Acute angle-closure glaucoma","Hyperthermia"],
+     trap:"Anticholinergic effects: dry as a bone, red as a beet, blind as a bat, hot as a hare."}
+  ],
+  quiz:[
+    {t:"mc", s:"The nurse is giving adenosine to a patient in SVT. Which technique is correct?",
+     o:["Rapid IV push, then an immediate rapid saline flush","Slow IV push over 2 minutes, then a slow saline flush","Mixed in 50 mL of saline and infused over 15 minutes","Given IM into the deltoid to avoid sudden hypotension"],
+     a:[0], w:"Adenosine's half-life is under 10 seconds. It must be pushed rapidly into the port closest to the heart and chased at once with a rapid saline flush, or it breaks down before it reaches the AV node."},
+    {t:"mc", s:"A patient on long-term amiodarone reports a new dry cough and shortness of breath. What should the nurse do?",
+     o:["Assess oxygen saturation and lung sounds","Suggest fluids and an over-the-counter cough syrup","Explain that a cough is an expected minor effect","Teach pursed-lip breathing and recheck at next visit"],
+     a:[0], w:"Pulmonary toxicity (pneumonitis that can progress to fibrosis) is the most serious adverse effect of amiodarone. New respiratory symptoms need prompt evaluation, usually with a chest X-ray and PFTs."},
+    {t:"mc", s:"A patient taking warfarin is started on amiodarone. Which lab value needs closer monitoring?",
+     o:["INR","Serum lipase","Hemoglobin A1c","TSH only at discharge"],
+     a:[0], w:"Amiodarone slows the breakdown of warfarin and digoxin, raising their levels. The INR rises and bleeding risk goes up, so the warfarin dose is usually reduced and the INR checked often."},
+    {t:"mc", s:"A patient on a lidocaine infusion reports ringing in the ears and numb lips. What should the nurse suspect?",
+     o:["Early lidocaine toxicity affecting the brain","An expected effect showing the drug is working","An allergic reaction to the IV tubing material","A sign that the infusion rate is too low"],
+     a:[0], w:"Lidocaine toxicity shows up first in the central nervous system: perioral numbness, tinnitus, slurred speech and confusion, progressing to seizures. Stop or slow the infusion per protocol and notify the provider."},
+    {t:"mc", s:"A patient has sinus bradycardia at 38/min with dizziness and a BP of 82/50. Which drug does the nurse expect first?",
+     o:["Atropine","Adenosine","Amiodarone","Lidocaine"],
+     a:[0], w:"Atropine is first-line for symptomatic bradycardia. If it doesn't work, the next steps are pacing or an epinephrine or dopamine infusion. Adenosine, amiodarone and lidocaine all slow or suppress the heart."},
+    {t:"sata", s:"Which findings are expected after a dose of atropine? Select all that apply.",
+     o:["Increased heart rate","Dry mouth","Urinary retention","Heavy sweating","Constricted pupils"],
+     a:[0,1,2], w:"Atropine blocks parasympathetic (cholinergic) effects: the heart speeds up, secretions dry up, the bladder retains urine and the pupils dilate. Sweating decreases rather than increases."}
+  ]
+},
+{
+  id:"shock", num:"07", group:"Drugs by topic (beyond the med list)", title:"Vasopressors, inotropes & IV vasodilators", kind:"drug", theme:"cardiac",
+  lede:"These are the IV drips for shock (Section 8) and hypertensive crisis (Section 7). Vasopressors squeeze the vessels to raise BP; inotropes make the heart pump harder; IV vasodilators bring a dangerous BP down fast. Epinephrine, dopamine and dobutamine are in Heart failure & coronary. All of these are high-alert drugs: infusion pump, titration to orders, and continuous monitoring.",
+  cards:[
+    {name:"Norepinephrine & phenylephrine", pharm:"Alpha-adrenergic agonist (vasopressor)", ther:"Vasopressor", stem:"-ine (not a true stem)", ex:["norepinephrine","phenylephrine"],
+     how:"Stimulate alpha-1 receptors in blood vessels, causing vasoconstriction that raises systemic vascular resistance and MAP. Norepinephrine also has some beta-1 effect and is the first-line vasopressor in septic shock. Phenylephrine is pure alpha-1, so it raises BP without speeding the heart.",
+     mon:["Continuous BP (often an arterial line), MAP, HR and ECG","Perfusion: urine output, LOC, capillary refill, skin color and temperature","Central line preferred; check any peripheral IV site often for extravasation","Correct hypovolemia before or along with a vasopressor","Titrate to the ordered MAP; wean slowly, never stop abruptly"],
+     edu:["Explain the frequent checks and monitoring","Report pain, burning or swelling at the IV site","Report chest pain, palpitations or numb, cold fingers or toes"],
+     se:["Headache","Anxiety"],
+     ae:["Extravasation causing tissue necrosis (antidote: phentolamine)","Ischemia of fingers, toes, gut and kidneys","Tachydysrhythmias (norepinephrine)","Reflex bradycardia (phenylephrine)","Severe hypertension"],
+     trap:"A vasopressor can't fill an empty tank. In hypovolemic shock, volume comes first."},
+    {name:"Vasopressin", pharm:"Antidiuretic hormone (vasopressin receptor agonist)", ther:"Vasopressor", stem:"-pressin", ex:["vasopressin"],
+     how:"Acts on V1 receptors in vascular smooth muscle to constrict vessels, through a pathway separate from adrenergic receptors. In septic shock it is often added to norepinephrine to reach the target MAP with less norepinephrine. Through V2 receptors in the kidney it also makes the body retain water.",
+     mon:["BP, MAP, HR and ECG","Serum sodium (hyponatremia) and urine output","Chest pain and ECG changes (coronary vasoconstriction)","Abdominal pain and cold, mottled extremities","IV site for extravasation"],
+     edu:["Report chest pain, abdominal pain or numbness in the hands or feet","Report headache or confusion (low sodium)"],
+     se:["Abdominal cramping","Pallor","Headache"],
+     ae:["Myocardial, mesenteric or digital ischemia","Water intoxication and hyponatremia","Extravasation injury"]},
+    {name:"Milrinone", pharm:"Phosphodiesterase-3 (PDE-3) inhibitor", ther:"Inotrope and vasodilator", stem:"-rinone", ex:["milrinone"],
+     how:"Blocks PDE-3 in heart muscle and blood vessels, so cAMP builds up. The heart contracts more strongly while arteries and veins relax, lowering afterload and preload. Used for cardiogenic shock and acute decompensated heart failure, especially when beta blockers would blunt dobutamine.",
+     mon:["Continuous ECG (ventricular dysrhythmias)","BP: hypotension from vasodilation","I&O, daily weight, lung sounds","Potassium and renal function (dose is adjusted for kidney function)","Platelet count"],
+     edu:["Report palpitations, dizziness or chest pain","Explain the monitoring and daily weights"],
+     se:["Headache"],
+     ae:["Ventricular dysrhythmias","Hypotension","Hypokalemia","Thrombocytopenia"]},
+    {name:"Nitroprusside", pharm:"Direct-acting vasodilator (nitric oxide donor)", ther:"Antihypertensive (hypertensive emergency)", stem:"no stem", ex:["nitroprusside"],
+     how:"Releases nitric oxide, which relaxes both arteries and veins. BP drops within seconds and rises again within minutes of stopping, so it is easy to titrate. Used for hypertensive emergency and to reduce afterload in acute heart failure.",
+     mon:["Continuous arterial BP; titrate to orders","In hypertensive emergency, lower BP by no more than about 25% in the first hour","Protect the bag and tubing from light","Cyanide and thiocyanate toxicity with high doses, prolonged use, or kidney or liver disease: metabolic acidosis, confusion","Renal function"],
+     edu:["Explain the constant BP monitoring","Report headache, dizziness, nausea or confusion"],
+     se:["Headache","Nausea","Dizziness"],
+     ae:["Profound hypotension","Cyanide or thiocyanate toxicity","Reflex tachycardia"],
+     trap:"Other IV drugs for hypertensive crisis are ones you already know: labetalol (B) and nicardipine or clevidipine (C)."}
+  ],
+  quiz:[
+    {t:"mc", s:"A patient in septic shock still has a MAP of 58 mm Hg after a 30 mL/kg fluid bolus. Which drug does the nurse expect first?",
+     o:["Norepinephrine infusion","Nitroprusside infusion","Milrinone infusion","Furosemide 40 mg IV push"],
+     a:[0], w:"Norepinephrine is the first-line vasopressor for septic shock once fluid resuscitation alone hasn't restored a MAP of at least 65. Vasopressin is often added second."},
+    {t:"mc", s:"The peripheral IV site of a norepinephrine infusion is pale, cool and swollen. What is the priority action?",
+     o:["Stop the infusion and follow the extravasation protocol","Apply a warm pack and slow the infusion rate down by half","Flush the line so the drug moves through more quickly","Elevate the arm and recheck the site in one hour"],
+     a:[0], w:"Vasopressor extravasation can cause tissue necrosis. Stop the infusion, leave the catheter in to aspirate, notify the provider and expect phentolamine to be infiltrated into the area."},
+    {t:"mc", s:"Which action is required when giving a nitroprusside infusion?",
+     o:["Protect the bag and tubing from light","Give it as a rapid IV push over 1 minute","Hold it if the heart rate is above 100/min","Run it in the same line as a heparin drip"],
+     a:[0], w:"Nitroprusside breaks down in light, so the bag and tubing are covered. It is only given as a titrated infusion with continuous BP monitoring."},
+    {t:"sata", s:"Which are monitoring priorities for a patient receiving milrinone? Select all that apply.",
+     o:["Continuous ECG","Blood pressure","Serum potassium","Peak expiratory flow","Hourly blood glucose"],
+     a:[0,1,2], w:"Milrinone can cause ventricular dysrhythmias and hypotension, and hypokalemia raises the dysrhythmia risk. Peak flow and hourly glucose aren't related to this drug."},
+    {t:"mc", s:"A patient receiving vasopressin has a serum sodium of 128 mEq/L. What is the most likely cause?",
+     o:["Water retention from the drug's antidiuretic effect","Sodium loss from the drug's diuretic effect","A lab error, since vasopressin doesn't affect sodium","Dehydration caused by the shock state itself"],
+     a:[0], w:"Vasopressin is antidiuretic hormone. Through V2 receptors it makes the kidneys hold water, which dilutes the blood's sodium."}
+  ]
+},
+{
+  id:"peds-inflam", num:"08", group:"Drugs by topic (beyond the med list)", title:"Congenital, inflammatory & infection drugs", kind:"drug", theme:"cardiac",
+  lede:"Drugs for the conditions in Sections 2, 5 and 7 that aren't treated with the cardiac drugs you already know: keeping a ductus open or closing it in newborns, Kawasaki disease, pericarditis, infective endocarditis and rheumatic heart disease.",
+  cards:[
+    {name:"Prostaglandin E1", pharm:"Prostaglandin E1 analog", ther:"Ductus arteriosus patency agent", stem:"-prost-", ex:["alprostadil"],
+     how:"Relaxes the smooth muscle of the ductus arteriosus and keeps it open. In ductal-dependent defects (transposition of the great arteries, severe coarctation, tetralogy of Fallot with severe pulmonary obstruction) the open ductus is what lets blood reach the lungs or body until surgery.",
+     mon:["Apnea: most serious adverse effect, often in the first hour; have airway equipment and ventilation ready","Continuous SpO2 (preductal and postductal), HR, RR and BP","Temperature (fever)","IV site and line patency; a dedicated line is preferred","Given in the NICU or a monitored setting only"],
+     edu:["Explain to parents why the drug is used and that it bridges to surgery","Explain the monitoring and why breathing support may be needed"],
+     se:["Fever","Flushing","Diarrhea"],
+     ae:["Apnea","Hypotension and bradycardia","Seizures","Bone changes with prolonged use"]},
+    {name:"NSAIDs for PDA closure", pharm:"Prostaglandin synthesis inhibitor (NSAID)", ther:"Ductus arteriosus closure agent", stem:"-profen (ibuprofen)", ex:["indomethacin","ibuprofen lysine"],
+     how:"Block prostaglandin production. Prostaglandins keep the ductus open, so blocking them lets a patent ductus arteriosus constrict and close in preterm infants.",
+     mon:["Urine output and serum creatinine (decreased kidney perfusion)","Signs of bleeding; platelet count","Abdomen: distension, feeding intolerance, bloody stools (NEC)","Murmur and echocardiogram to confirm closure"],
+     edu:["Explain to parents what the drug does and that surgery or a catheter procedure may be needed if it doesn't work"],
+     se:["Decreased urine output"],
+     ae:["Kidney injury, oliguria","GI bleeding or perforation","Necrotizing enterocolitis (NEC)","Bleeding from platelet dysfunction"]},
+    {name:"IVIG and aspirin for Kawasaki disease", pharm:"Immune globulin; irreversible COX inhibitor", ther:"Immunomodulator; anti-inflammatory and antiplatelet", stem:"no stem", ex:["immune globulin IV (IVIG)","aspirin"],
+     how:"IVIG given within about 10 days of fever onset calms the vasculitis and greatly lowers the risk of coronary artery aneurysms. Aspirin is given at a higher anti-inflammatory dose during the acute phase, then at a low antiplatelet dose for weeks. IVIG is also used for immune thrombocytopenia.",
+     mon:["Vital signs often during the first hour of IVIG (infusion reactions, anaphylaxis)","Fluid overload, especially in small children","Fever pattern; echocardiograms for coronary changes","On aspirin: exposure to influenza or chickenpox (Reye syndrome)"],
+     edu:["Delay live vaccines (MMR, varicella) for about 11 months after IVIG","Report flu or chickenpox exposure while taking aspirin","Keep follow-up echocardiogram appointments","Irritability and peeling of fingers and toes can last for weeks"],
+     se:["Headache, chills, flushing during infusion"],
+     ae:["Anaphylaxis","Aseptic meningitis","Hemolysis, kidney injury, thrombosis (IVIG)","Reye syndrome (aspirin)"]},
+    {name:"Colchicine & NSAIDs for pericarditis", pharm:"Microtubule inhibitor; NSAID", ther:"Anti-inflammatory", stem:"no stem", ex:["colchicine","ibuprofen","aspirin"],
+     how:"High-dose NSAIDs or aspirin relieve the chest pain and inflammation of pericarditis. Colchicine stops white blood cells from moving into the inflamed pericardium and cuts the chance of pericarditis coming back. Aspirin is preferred over other NSAIDs for pericarditis after an MI.",
+     mon:["Pain, pericardial friction rub, temperature","Signs of tamponade: hypotension, muffled heart sounds, JVD, pulsus paradoxus","GI upset and bleeding","CBC and renal function","Drug interactions with colchicine (statins, clarithromycin)"],
+     edu:["Take NSAIDs with food; report black stools","Report diarrhea, muscle weakness or unusual bruising","Avoid grapefruit juice with colchicine","Finish the full course, often several months"],
+     se:["Diarrhea, nausea, cramps","Heartburn (NSAIDs)"],
+     ae:["Bone marrow suppression (colchicine)","Myopathy (colchicine)","GI bleeding and kidney injury (NSAIDs)"]},
+    {name:"Antibiotics for endocarditis & rheumatic fever", pharm:"Penicillins (beta-lactams); glycopeptides", ther:"Antibiotic", stem:"-cillin", ex:["penicillin G benzathine","ampicillin","vancomycin"],
+     how:"Infective endocarditis needs a long course of IV antibiotics, usually 4 to 6 weeks, often through a PICC line, because bacteria hide in the vegetations. After rheumatic fever, monthly IM penicillin G benzathine prevents repeat strep infections that would damage the heart valves again. High-risk patients (prosthetic valve, previous endocarditis) take an antibiotic before some dental procedures.",
+     mon:["Draw blood cultures before the first dose","Allergy history before every penicillin","Temperature trend and new murmurs; signs of emboli","Vancomycin: trough levels, renal function; infuse slowly","PICC site care"],
+     edu:["Finish the full course of antibiotics","Brush and floss daily; keep regular dental visits","Tell every dentist and provider about the heart condition","Report fever, chills or new shortness of breath"],
+     se:["Diarrhea, nausea","Pain at the injection site"],
+     ae:["Anaphylaxis","C. difficile infection","Nephrotoxicity and infusion reaction (vancomycin)"]}
+  ],
+  quiz:[
+    {t:"mc", s:"A newborn with transposition of the great arteries is started on alprostadil. Which assessment is the priority?",
+     o:["Respiratory rate and apnea","Blood glucose every 4 hours","Urine specific gravity","Bowel sounds and stooling"],
+     a:[0], w:"Apnea is the most serious adverse effect of prostaglandin E1, often in the first hour. Continuous monitoring and ready airway support are essential."},
+    {t:"mc", s:"A preterm infant is receiving indomethacin for a patent ductus arteriosus. Which finding should the nurse report?",
+     o:["Urine output of 0.4 mL/kg/hr","Heart rate of 150/min at rest","Axillary temperature of 36.8°C","SpO2 of 95% on room air"],
+     a:[0], w:"NSAIDs reduce kidney blood flow. Urine output below 1 mL/kg/hr in an infant suggests kidney injury and needs to be reported. The other findings are normal for a preterm infant."},
+    {t:"mc", s:"A child was treated with IVIG and aspirin for Kawasaki disease. Which teaching is correct for the parents?",
+     o:["Delay the MMR and varicella vaccines","Give acetaminophen with each aspirin dose","Stop the aspirin as soon as the fever is gone","Expect the coronary arteries to need surgery"],
+     a:[0], w:"IVIG antibodies can block the response to live vaccines, so MMR and varicella are delayed for about 11 months. Aspirin continues at a low dose after the fever resolves."},
+    {t:"mc", s:"A patient with suspected infective endocarditis is ordered IV vancomycin. What should the nurse do before the first dose?",
+     o:["Obtain blood cultures","Check a fasting lipid panel","Insert a urinary catheter","Collect a 24-hour urine sample"],
+     a:[0], w:"Blood cultures are drawn before antibiotics start so the organism can be identified. Giving the antibiotic first can make the cultures falsely negative."},
+    {t:"mc", s:"A teen with a history of rheumatic fever asks why she needs monthly penicillin injections. What is the best response?",
+     o:["They prevent strep infections that could damage your heart again","They repair the heart valve damage that is already present","They lower your cholesterol to protect your heart's coronary arteries","They are only needed until your current sore throat clears"],
+     a:[0], w:"Repeat group A strep infections can trigger more rheumatic carditis and valve damage. Monthly penicillin G benzathine prevents those infections; it does not reverse damage already done."}
+  ]
+},
+{
+  id:"anemia", num:"09", group:"Drugs by topic (beyond the med list)", title:"Antianemics & blood disorder drugs", kind:"drug", theme:"heme",
+  lede:"Drugs for the conditions in Section 10. Each anemia is treated by replacing what is missing: iron, vitamin B12 or folic acid. Hydroxyurea treats sickle cell disease and polycythemia vera, and corticosteroids treat immune thrombocytopenia. Chemotherapy for leukemia, lymphoma and multiple myeloma is covered with cancer in Unit 2.",
+  cards:[
+    {name:"Iron", pharm:"Iron supplement (mineral)", ther:"Antianemic", stem:"ferr- / fer-", ex:["ferrous sulfate","iron sucrose","iron dextran"],
+     how:"Replaces the iron the bone marrow needs to make hemoglobin. Oral iron is first-line for iron deficiency anemia; IV iron is used when oral iron isn't absorbed or tolerated, or when stores must be rebuilt quickly.",
+     mon:["Hemoglobin, hematocrit, ferritin and iron studies","Reticulocyte count rises within 5 to 10 days if it's working","IV iron dextran: test dose and watch for anaphylaxis","Bowel pattern (constipation)"],
+     edu:["Take on an empty stomach with vitamin C (orange juice) if tolerated; with food if it upsets the stomach","Separate from antacids, dairy, tea and coffee by 1 to 2 hours","Liquid iron: use a straw and rinse the mouth to prevent tooth staining","Stools will turn dark green or black","Keep out of children's reach: iron overdose can be fatal"],
+     se:["Constipation","Nausea, stomach upset","Dark stools","Tooth staining (liquid)"],
+     ae:["Anaphylaxis (IV iron dextran)","Iron poisoning in children","Iron overload with long-term excess"]},
+    {name:"Vitamin B12", pharm:"Water-soluble vitamin", ther:"Antianemic", stem:"-cobalamin", ex:["cyanocobalamin"],
+     how:"Vitamin B12 is needed to make DNA in red blood cells and to keep the myelin around nerves healthy. In pernicious anemia the stomach makes no intrinsic factor, so B12 from food can't be absorbed and it is given by IM injection or nasal spray for life.",
+     mon:["Hemoglobin, reticulocytes and B12 level","Neurologic signs: numbness, tingling, balance","Serum potassium in the first days (hypokalemia as new red cells are made)"],
+     edu:["Pernicious anemia needs B12 for life, even when you feel well","Report numbness, tingling or trouble walking","Good food sources: meat, fish, eggs, dairy"],
+     se:["Pain at the injection site","Mild diarrhea"],
+     ae:["Hypokalemia early in treatment","Anaphylaxis (rare)"]},
+    {name:"Folic acid", pharm:"Water-soluble vitamin (B9)", ther:"Antianemic", stem:"fol-", ex:["folic acid"],
+     how:"Folate is needed for DNA synthesis in rapidly dividing cells, including red blood cells. Used for folic acid deficiency anemia, in pregnancy to prevent neural tube defects, and in sickle cell disease and other hemolytic anemias where red cells turn over quickly.",
+     mon:["Hemoglobin and folate level","Rule out B12 deficiency first","Alcohol use (a common cause of deficiency)"],
+     edu:["Eat leafy greens, legumes and fortified grains","Limit alcohol","Take daily before and during pregnancy if prescribed"],
+     se:["Rare GI upset"],
+     ae:["Can mask B12 deficiency: the anemia improves while nerve damage progresses","Allergic reaction (rare)"]},
+    {name:"Hydroxyurea", pharm:"Antimetabolite (ribonucleotide reductase inhibitor)", ther:"Antisickling agent; antineoplastic", stem:"no stem", ex:["hydroxyurea"],
+     how:"In sickle cell disease it raises fetal hemoglobin (HbF), which doesn't sickle, so there are fewer pain crises, fewer episodes of acute chest syndrome and fewer transfusions. In polycythemia vera it slows the marrow's overproduction of blood cells.",
+     mon:["CBC with differential: myelosuppression (neutropenia, thrombocytopenia)","Renal and liver function","Pregnancy status before and during treatment","Hazardous drug: follow safe-handling precautions"],
+     edu:["Wear gloves to handle capsules; caregivers wash hands after","Use reliable contraception","Report fever, sore throat, bleeding or bruising","Take every day, even without symptoms; keep lab appointments","Sickle cell: stay well hydrated"],
+     se:["Nausea","Darkening of skin and nails","Hair thinning"],
+     ae:["Bone marrow suppression","Fetal harm","Leg ulcers","Secondary cancers with long-term use"]},
+    {name:"Corticosteroids for ITP", pharm:"Glucocorticoid", ther:"Immunosuppressant; anti-inflammatory", stem:"-sone / -olone", ex:["prednisone","dexamethasone","methylprednisolone"],
+     how:"In immune thrombocytopenic purpura (ITP), antibodies tag platelets for destruction. Steroids reduce antibody production and platelet destruction so the count rises. IVIG works faster when bleeding is serious; the thrombopoietin receptor agonists (growth factors section) are used for chronic ITP.",
+     mon:["Platelet count and signs of bleeding","Blood glucose and BP","Signs of infection (may be masked)","Mood and sleep changes"],
+     edu:["Take in the morning with food","Don't stop suddenly; the dose must be tapered","Bleeding precautions: soft toothbrush, electric razor, no NSAIDs","Report fever, black stools or new bruising"],
+     se:["Increased appetite, weight gain","Insomnia, mood changes","Fluid retention"],
+     ae:["Hyperglycemia","Infection","Adrenal suppression if stopped abruptly","GI bleeding; osteoporosis with long-term use"],
+     trap:"TTP (thrombotic thrombocytopenic purpura) is different: plasma exchange is the main treatment, and platelet transfusions are usually avoided."}
+  ],
+  quiz:[
+    {t:"mc", s:"Which instruction about oral ferrous sulfate is correct?",
+     o:["Take it with orange juice rather than milk","Take it with milk to protect the stomach","Take it with an antacid to prevent heartburn","Take it with coffee to improve absorption"],
+     a:[0], w:"Vitamin C increases iron absorption. Dairy, antacids, tea and coffee all reduce it, so they are separated from the dose by 1 to 2 hours."},
+    {t:"mc", s:"A patient starting cyanocobalamin injections for pernicious anemia asks how long they will need them. What is the best response?",
+     o:["For life, since your body can't absorb B12 from food","Until your hemoglobin is normal, and then you can stop","Only until you add more meat and dairy to your diet","For about 6 months, while your stomach lining heals"],
+     a:[0], w:"Pernicious anemia is a lack of intrinsic factor, which the gut needs to absorb B12. Diet changes don't help, so replacement by injection or nasal spray is lifelong."},
+    {t:"mc", s:"Why is B12 deficiency ruled out before a patient with macrocytic anemia is given folic acid alone?",
+     o:["Folic acid can fix the anemia while nerve damage progresses","Folic acid blocks the absorption of vitamin B12 from food","Folic acid and B12 together cause a dangerous rise in potassium","Folic acid only works once the B12 stores are fully restored"],
+     a:[0], w:"Both deficiencies cause the same large-cell anemia. Folic acid corrects the blood picture, which can hide an untreated B12 deficiency while its neurologic damage becomes permanent."},
+    {t:"sata", s:"Which instructions should the nurse give the parent of a child taking hydroxyurea for sickle cell disease? Select all that apply.",
+     o:["Wear gloves when handling the capsules","Report fever or unusual bleeding","Keep every CBC appointment","Stop the drug once crises stop","Double the next dose if one is missed"],
+     a:[0,1,2], w:"Hydroxyurea is a hazardous drug that suppresses the bone marrow, so safe handling, infection and bleeding precautions, and regular CBCs are essential. It is taken daily long term; missed doses are not doubled."},
+    {t:"mc", s:"A patient with ITP taking prednisone says, “My platelets are normal now, so I'm going to stop the prednisone.” What is the best response?",
+     o:["Don't stop suddenly; the dose has to be tapered","That's fine, since your platelets are back to normal","Stop it, but restart it if you notice any bruising","Switch to taking it every other day on your own"],
+     a:[0], w:"After more than a short course, the adrenal glands stop making their own cortisol. Stopping suddenly can cause adrenal crisis, so the provider tapers the dose."}
+  ]
+},
+{
+  id:"final", num:"10", group:"Wrap-up", title:"Final review", kind:"final",
   lede:"Mixed questions across every class. Most are NCLEX-style application items: read the scenario, then decide what matters most.",
   quiz:[
     {t:"mc", s:"Which patient should the nurse see first?",
@@ -715,7 +930,7 @@ const SECTIONS = [
      o:["Serum lipid levels","QT interval on the ECG","Hemoglobin A1c every 3 months","Peak flow readings"],
      a:[1], w:"Sotalol is a beta blocker with class III antiarrhythmic action. It prolongs the QT interval and can cause torsades de pointes, so ECG monitoring is required when starting it."},
     {t:"mc", s:"A patient taking lisinopril tells the nurse she is 10 weeks pregnant. What is the priority action?",
-     o:["Tell her to take the dose every other day instead","Notify the provider; the drug can harm the fetus","Reassure her that ACE inhibitors are safe in pregnancy","Teach her to take the drug with a prenatal vitamin"],
+     o:["Tell her to take the dose every other day instead","Hold the next dose; it can harm the fetus","Reassure her that ACE inhibitors are safe in pregnancy","Teach her to take the drug with a prenatal vitamin"],
      a:[1], w:"ACE inhibitors, ARBs and direct renin inhibitors are fetotoxic and contraindicated in pregnancy. The provider needs to switch her to a pregnancy-safe antihypertensive."},
     {t:"mc", s:"What is the therapeutic class of epoetin alfa?",
      o:["Antianemic","Leukopoietic growth factor","Thrombopoietic growth factor","Antiplatelet aggregator"],
@@ -728,11 +943,23 @@ const SECTIONS = [
      a:[0], w:"A nitrate plus a PDE-5 inhibitor can cause a profound, life-threatening drop in BP. The other pairs are commonly prescribed together (aspirin plus clopidogrel is dual antiplatelet therapy)."},
     {t:"mc", s:"Carvedilol is preferred for many patients with heart failure. Which receptors does it block?",
      o:["Beta-1 only, sparing the lungs","Beta-1, beta-2, and alpha-1","Alpha-1 and alpha-2 receptors","Beta-2 and dopamine receptors"],
-     a:[1], w:"Carvedilol blocks beta-1, beta-2 and alpha-1 receptors. The alpha-1 blockade adds vasodilation (less afterload), which helps the failing heart."}
+     a:[1], w:"Carvedilol blocks beta-1, beta-2 and alpha-1 receptors. The alpha-1 blockade adds vasodilation (less afterload), which helps the failing heart."},
+    {t:"mc", s:"A patient in septic shock remains hypotensive after fluid resuscitation. Which drug is first-line?",
+     o:["Norepinephrine","Nitroprusside","Adenosine","Hydrochlorothiazide"],
+     a:[0], w:"Norepinephrine is the first-line vasopressor for septic shock once fluids alone haven't restored the MAP. Nitroprusside lowers BP, adenosine converts SVT, and hydrochlorothiazide is an oral diuretic that would lower BP further."},
+    {t:"mc", s:"Which drug's early toxicity shows up as perioral numbness, tinnitus and confusion?",
+     o:["Lidocaine","Atropine","Vasopressin","Hydroxyurea"],
+     a:[0], w:"Lidocaine toxicity affects the central nervous system first and can progress to seizures."},
+    {t:"mc", s:"Which pair of drugs is used to treat Kawasaki disease?",
+     o:["IVIG and aspirin","Heparin and warfarin","Prednisone and furosemide","Penicillin and digoxin"],
+     a:[0], w:"IVIG given early lowers the risk of coronary artery aneurysms; aspirin is given at a higher dose during the acute phase, then at a low antiplatelet dose."},
+    {t:"mc", s:"Which lab test is the priority for a patient taking hydroxyurea?",
+     o:["Complete blood count","Fasting lipid panel","Serum troponin","Thyroid function panel"],
+     a:[0], w:"Hydroxyurea suppresses the bone marrow, so the CBC is checked regularly for neutropenia and thrombocytopenia."}
   ]
 },
-{ id:"summary", num:"07", group:"Wrap-up", title:"Your results", kind:"summary" },
-{ id:"stems", num:"08", group:"Wrap-up", title:"Stem cheat sheet", kind:"stems" }
+{ id:"summary", num:"11", group:"Wrap-up", title:"Your results", kind:"summary" },
+{ id:"stems", num:"12", group:"Wrap-up", title:"Stem cheat sheet", kind:"stems" }
 ];
 
 /* ============================================================
@@ -772,14 +999,37 @@ const STEMS = [
   ["Growth factors",null],
   ["Erythropoiesis-stimulating agent","Antianemic","-poetin","epoetin alfa, darbepoetin","h"],
   ["Granulocyte colony-stimulating factor","Leukopoietic growth factor","-stim","filgrastim, pegfilgrastim, sargramostim","h"],
-  ["Thrombopoietin receptor agonist","Thrombopoietic growth factor","-plostim / -trombopag","romiplostim, eltrombopag, avatrombopag, lusutrombopag","h"]
+  ["Thrombopoietin receptor agonist","Thrombopoietic growth factor","-plostim / -trombopag","romiplostim, eltrombopag, avatrombopag, lusutrombopag","h"],
+  ["Beyond the med list: antidysrhythmics and code drugs",null],
+  ["Class III antidysrhythmic","Antidysrhythmic","-arone","amiodarone","c"],
+  ["AV nodal blocker (nucleoside)","Antidysrhythmic","n/a","adenosine","c"],
+  ["Class IB antidysrhythmic","Antidysrhythmic (ventricular)","-caine","lidocaine","c"],
+  ["Anticholinergic","Antibradycardic","n/a","atropine","c"],
+  ["Beyond the med list: vasopressors, inotropes, IV vasodilators",null],
+  ["Alpha-adrenergic agonist","Vasopressor","-ine*","norepinephrine, phenylephrine","c"],
+  ["Vasopressin receptor agonist","Vasopressor","-pressin","vasopressin","c"],
+  ["PDE-3 inhibitor","Inotrope / vasodilator","-rinone","milrinone","c"],
+  ["Direct-acting vasodilator","Antihypertensive (emergency)","n/a","nitroprusside","c"],
+  ["Beyond the med list: congenital, inflammatory, infection",null],
+  ["Prostaglandin E1 analog","Ductus patency agent","-prost-","alprostadil","c"],
+  ["Prostaglandin synthesis inhibitor (NSAID)","Ductus closure agent","-profen","indomethacin, ibuprofen lysine","c"],
+  ["Immune globulin","Immunomodulator","n/a","immune globulin IV (IVIG)","c"],
+  ["Microtubule inhibitor","Anti-inflammatory","n/a","colchicine","c"],
+  ["Penicillin / glycopeptide","Antibiotic","-cillin","penicillin G benzathine, ampicillin, vancomycin","c"],
+  ["Beyond the med list: anemias and blood disorders",null],
+  ["Iron supplement","Antianemic","ferr- / fer-","ferrous sulfate, iron sucrose, iron dextran","h"],
+  ["Water-soluble vitamin (B12)","Antianemic","-cobalamin","cyanocobalamin","h"],
+  ["Water-soluble vitamin (B9)","Antianemic","fol-","folic acid","h"],
+  ["Antimetabolite","Antisickling agent / antineoplastic","n/a","hydroxyurea","h"],
+  ["Glucocorticoid","Immunosuppressant","-sone / -olone","prednisone, dexamethasone, methylprednisolone","h"]
 ];
 const DRILL_GROUPS = [
   {id:"abcd", label:"ABCDs", cards:[["-pril","A · ACE inhibitor","lisinopril"],["-sartan","A · ARB","valsartan"],["-lol","B · Beta blocker","metoprolol"],["-dipine","C · Calcium channel blocker","amlodipine"],["-semide","D · Loop diuretic","furosemide"],["-thiazide","D · Thiazide diuretic","hydrochlorothiazide"]]},
   {id:"other", label:"Other BP & heart", cards:[["-kiren","Direct renin inhibitor","aliskiren"],["-azosin","Alpha-1 blocker","doxazosin"],["nitr-","Nitrate","nitroglycerin"],["-afil","PDE-5 inhibitor","sildenafil"]]},
   {id:"lipid", label:"Lipids", cards:[["-statin","HMG-CoA reductase inhibitor","atorvastatin"],["fibr-","Fibrate","fenofibrate"]]},
   {id:"clot", label:"Clotting", cards:[["-xaban","Direct factor Xa inhibitor","apixaban"],["-gatr- / -rudin","Direct thrombin inhibitor","dabigatran"],["-grel","ADP receptor inhibitor","clopidogrel"],["-teplase","Thrombolytic","alteplase"]]},
-  {id:"growth", label:"Growth factors", cards:[["-poetin","Erythropoiesis-stimulating agent","epoetin alfa"],["-stim","Colony-stimulating factor (WBCs)","filgrastim"],["-plostim / -trombopag","Thrombopoietin receptor agonist","romiplostim"]]}
+  {id:"growth", label:"Growth factors", cards:[["-poetin","Erythropoiesis-stimulating agent","epoetin alfa"],["-stim","Colony-stimulating factor (WBCs)","filgrastim"],["-plostim / -trombopag","Thrombopoietin receptor agonist","romiplostim"]]},
+  {id:"topics", label:"Beyond the list", cards:[["-arone","Class III antidysrhythmic","amiodarone"],["-caine","Class IB antidysrhythmic","lidocaine"],["-pressin","Vasopressin receptor agonist","vasopressin"],["-rinone","PDE-3 inhibitor","milrinone"],["-cobalamin","Vitamin B12","cyanocobalamin"]]}
 ];
 let drillGroup = "abcd";
 let currentId = "start";
@@ -1009,7 +1259,7 @@ function render(){
   if(sec.kind==="intro"){
     h = `<div class="view">
       <header style="display:flex;flex-direction:column;gap:10px"><div class="eyebrow">UNIT 4 · CARDIOVASCULAR / HEMATOLOGY</div><h1>Cardio-Heme Drug Decoder</h1>
-      <p class="lede">Every medication on the Unit 4 list, organized by class, with the antihypertensives grouped by their ABCDs. Learn to read a drug name, then work through each class: how it works, what you monitor, what you teach, and what can go wrong. Each section ends with questions that explain the answer as soon as you check it.</p></header>
+      <p class="lede">Every medication on the Unit 4 list, organized by class, with the antihypertensives grouped by their ABCDs. Sections 06 to 09 add drugs for unit topics that are not on the list: dysrhythmias, shock, congenital and inflammatory heart disease, and anemias and blood disorders. Learn to read a drug name, then work through each class: how it works, what you monitor, what you teach, and what can go wrong. Each section ends with questions that explain the answer as soon as you check it.</p></header>
       <section class="panel"><h3 style="margin-bottom:10px">By the end, you should be able to</h3><ol class="objectives">
         <li>Use prefixes, roots and suffixes to identify the class of a cardiovascular or hematologic drug.</li>
         <li>Tell the pharmacologic class (how it works) from the therapeutic class (what it treats).</li>
@@ -1081,7 +1331,7 @@ function render(){
   } else if(sec.kind==="stems"){
     h = `<div class="view">
       <header style="display:flex;flex-direction:column;gap:10px"><div class="secHead"><div class="eyebrow">REFERENCE</div><button type="button" class="printbtn" data-print-section="stems"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/></svg>Print cheat sheet</button></div><h2>Stem cheat sheet</h2>
-      <p class="lede">Every class in this activity, with its stem and the examples from your Unit 4 list. Use it to review, not as the place to start.</p></header>
+      <p class="lede">Every class in this activity, with its stem and examples. Groups marked “Beyond the med list” are not on your Unit 4 list. Use it to review, not as the place to start.</p></header>
       ${stemTable()}
       ${pager(idx)}</div>`;
   } else {

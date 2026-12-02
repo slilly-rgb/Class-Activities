@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perioperative Drug Decoder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a pharmacy-label reference — sticky section rail on the left, one section at a time on the right; every drug class is a "label" card, every section ends in a check. */
+:root{
+  --paper:#f6f7f8;
+  --card:#ffffff;
+  --ink:#16202b;
+  --muted:#56616d;
+  --rule:#d9dee3;
+  --accent:#a3172f;      /* cardiac crimson */
+  --accent-soft:#f8e6e9;
+  --heme:#1f4f86;        /* hematology blue */
+  --heme-soft:#e4edf8;
+  --good:#1d6b42; --good-soft:#e2f2e8;
+  --bad:#a12a1b;  --bad-soft:#fbe7e3;
+  --warn:#8a5a00; --warn-soft:#fbf0d9;
+  --display:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#11161c; --card:#19212a; --ink:#e7ecf1; --muted:#9aa6b2; --rule:#2c3640;
+    --accent:#ef6b7f; --accent-soft:#3a1d24; --heme:#7fb0ea; --heme-soft:#1a2a3d;
+    --good:#6fd39b; --good-soft:#163024; --bad:#f08a78; --bad-soft:#3a1d18; --warn:#e8b65a; --warn-soft:#352813;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#11161c; --card:#19212a; --ink:#e7ecf1; --muted:#9aa6b2; --rule:#2c3640;
+  --accent:#ef6b7f; --accent-soft:#3a1d24; --heme:#7fb0ea; --heme-soft:#1a2a3d;
+  --good:#6fd39b; --good-soft:#163024; --bad:#f08a78; --bad-soft:#3a1d18; --warn:#e8b65a; --warn-soft:#352813;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:2.1rem;font-weight:700}
+h2{font-size:1.65rem;font-weight:700}
+h3{font-size:1.25rem;font-weight:600}
+h4{font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+p{margin:0}
+a{color:var(--heme)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--heme);outline-offset:2px}
+.mono{font-family:var(--mono)}
+
+.shell{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100%}
+.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:24px 16px;border-right:1px solid var(--rule);background:var(--card);display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;flex-direction:column;gap:4px}
+.brand .rx{font-family:var(--mono);font-size:.75rem;color:var(--accent);letter-spacing:.08em}
+.brand b{font-family:var(--display);font-size:1.2rem}
+.brand span{font-size:.82rem;color:var(--muted)}
+nav ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+nav a{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;text-decoration:none;color:var(--ink);font-size:.92rem}
+nav a:hover{background:var(--paper)}
+nav a[aria-current="page"]{background:var(--accent-soft);color:var(--ink);font-weight:600}
+nav .num{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+nav .chip{font-family:var(--mono);font-size:.7rem;padding:1px 6px;border-radius:10px;background:var(--paper);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+nav .chip.done{background:var(--good-soft);color:var(--good)}
+.overall{font-size:.85rem;color:var(--muted);border-top:1px solid var(--rule);padding-top:14px;display:flex;flex-direction:column;gap:6px}
+.bar{height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--good);width:0}
+
+main{padding:32px clamp(16px,4vw,48px) 80px;max-width:1080px;width:100%}
+.view{display:flex;flex-direction:column;gap:28px}
+.eyebrow{font-family:var(--mono);font-size:.78rem;color:var(--accent);letter-spacing:.06em}
+.heme .eyebrow{color:var(--heme)}
+.lede{max-width:68ch;color:var(--muted);font-size:1.05rem}
+.prose{max-width:68ch;display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:20px}
+.objectives{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.steps .panel{display:flex;flex-direction:column;gap:6px}
+.steps .panel b{font-family:var(--display);font-size:1.05rem}
+
+/* stem table */
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:var(--display);font-weight:600;font-size:.85rem;background:var(--paper)}
+tr:last-child td{border-bottom:0}
+td .stem{font-family:var(--mono);font-weight:600;color:var(--accent)}
+tr.h td .stem{color:var(--heme)}
+.groupRow td{background:var(--paper);font-family:var(--display);font-weight:600;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+
+/* flip drill */
+.drill{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.flip{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:14px 12px;min-height:96px;text-align:left;display:flex;flex-direction:column;gap:4px;color:var(--ink)}
+.flip .front{font-family:var(--mono);font-size:1.05rem;font-weight:600;color:var(--accent)}
+.flip.h .front{color:var(--heme)}
+.flip .back{font-size:.82rem;color:var(--muted)}
+.flip .hint{font-size:.75rem;color:var(--muted)}
+.flip[aria-pressed="true"]{background:var(--paper)}
+
+/* grouped nav, decode steps, tabs, ABCD tiles */
+nav .navgroup{font-family:var(--display);font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:12px 10px 2px}
+nav .navgroup:first-child{padding-top:0}
+.decodeSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dstep{border:1px solid var(--rule);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:4px;background:var(--paper)}
+.dstep .big{font-family:var(--display);font-size:1.35rem;font-weight:600}
+.dstep .big.mono{font-family:var(--mono);font-size:1.25rem}
+.dstep mark{background:var(--accent-soft);color:var(--accent);padding:0 2px;border-radius:3px}
+.dstep small{color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{border:1px solid var(--rule);background:var(--card);color:var(--ink);padding:6px 14px;border-radius:999px;font-size:.88rem}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.flip .ex1{font-size:.8rem;color:var(--muted)}
+.abcd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.abcdTile{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--rule);border-radius:10px;background:var(--card);text-decoration:none;color:var(--ink)}
+.abcdTile .letter{font-family:var(--display);font-size:2rem;font-weight:700;line-height:1;color:var(--accent)}
+.abcdTile small{color:var(--muted);font-size:.82rem}
+.abcdTile:hover{border-color:var(--accent)}
+.abcdTile[aria-current="page"]{border:2px solid var(--accent);background:var(--accent-soft)}
+@media (max-width:700px){ .decodeSteps,.abcd{grid-template-columns:1fr 1fr} }
+/* print controls */
+.secHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.cardTools{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;justify-content:flex-end}
+.printbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);background:var(--card);color:var(--muted);font-size:.8rem;font-weight:600;padding:5px 10px;border-radius:6px}
+.printbtn:hover{color:var(--ink);border-color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:min(560px,calc(100% - 32px));background:var(--ink);color:var(--card);padding:12px 16px;border-radius:8px;font-size:.9rem;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:10}
+@media print{ .rail,.printbtn,.quiz,.pager,.toast{display:none !important} .shell{display:block} }
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.trap{border-left:4px solid var(--warn);background:var(--warn-soft);border-radius:0 8px 8px 0;padding:12px 14px;font-size:.92rem}
+.trap b{display:block;font-family:var(--display);margin-bottom:2px}
+
+/* pathway diagrams */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.node{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-size:.9rem;display:flex;flex-direction:column;gap:4px;min-width:120px;flex:1 1 120px}
+.node b{font-family:var(--display);font-size:1rem}
+.node small{color:var(--muted)}
+.node small b{font-family:inherit;font-size:inherit;font-weight:600;color:var(--ink)}
+.arrow{display:flex;align-items:center;color:var(--muted);font-family:var(--mono);font-size:1.1rem}
+.block{display:inline-block;font-family:var(--mono);font-size:.74rem;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--accent);color:var(--card);align-self:flex-start}
+.heme .block{background:var(--heme)}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.lane{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.lane ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px;font-size:.9rem}
+.diagcap{font-size:.85rem;color:var(--muted);max-width:68ch}
+
+/* drug class cards */
+.cards{display:flex;flex-direction:column;gap:18px}
+.dcard{background:var(--card);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.dhead{display:grid;grid-template-columns:1fr auto;gap:8px 16px;padding:16px 20px;border-bottom:1px solid var(--rule);border-top:5px solid var(--accent)}
+.heme .dhead{border-top-color:var(--heme)}
+.dhead .stemTag{font-family:var(--mono);font-weight:600;font-size:1.05rem;color:var(--accent);align-self:start;padding:2px 10px;border:1.5px solid currentColor;border-radius:6px;white-space:nowrap}
+.heme .dhead .stemTag{color:var(--heme)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.88rem;color:var(--muted);grid-column:1/-1}
+.meta b{color:var(--ink);font-weight:600}
+.ex{grid-column:1/-1;font-size:.92rem}
+.ex span{font-family:var(--mono);font-size:.86rem;background:var(--paper);border:1px solid var(--rule);padding:1px 7px;border-radius:4px;margin:2px 4px 2px 0;display:inline-block}
+.dbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+.cell{padding:14px 20px;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:6px}
+.cell:nth-child(odd){border-right:1px solid var(--rule)}
+.cell.wide{grid-column:1/-1;border-right:0}
+.cell ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:3px;font-size:.92rem}
+.cell p{font-size:.94rem}
+.cell.adv{background:var(--bad-soft)}
+.cell.adv h4{color:var(--bad)}
+.dtrap{padding:10px 20px;background:var(--warn-soft);font-size:.9rem}
+.dtrap b{color:var(--warn)}
+
+/* quiz */
+.quiz{display:flex;flex-direction:column;gap:16px}
+.quizHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px;border-top:2px solid var(--ink);padding-top:16px}
+.score{font-family:var(--mono);font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+.q{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.q .qn{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+.q .stemQ{font-weight:500;max-width:72ch}
+.q .tag{font-family:var(--mono);font-size:.7rem;padding:1px 6px;border-radius:4px;background:var(--warn-soft);color:var(--warn);margin-left:6px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--card);cursor:pointer;font-size:.95rem}
+.opt:hover{border-color:var(--muted)}
+.opt input{margin:3px 0 0;accent-color:var(--heme);width:16px;height:16px}
+.opt.correct{border-color:var(--good);background:var(--good-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.missed{border:2px dashed var(--good);background:var(--good-soft)}
+.qfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--card);padding:8px 16px;border-radius:6px;font-weight:600;font-size:.9rem}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink)}
+.verdict{font-weight:600;font-size:.92rem}
+.verdict.ok{color:var(--good)} .verdict.no{color:var(--bad)}
+.why{border-left:3px solid var(--heme);padding:8px 12px;background:var(--heme-soft);border-radius:0 6px 6px 0;font-size:.92rem}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:18px}
+
+/* summary */
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sumcard{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.sumcard .big{font-family:var(--display);font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:10px}
+.pill.ok{background:var(--good-soft);color:var(--good)}
+.pill.mid{background:var(--warn-soft);color:var(--warn)}
+.pill.low{background:var(--bad-soft);color:var(--bad)}
+.pill.none{background:var(--paper);color:var(--muted)}
+.misslist{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;font-size:.92rem}
+.receptor td:first-child{font-family:var(--mono);font-weight:600}
+
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--rule)}
+  nav ol{flex-direction:row;flex-wrap:wrap}
+  nav a{grid-template-columns:auto auto;padding:6px 10px}
+  nav a .chip{display:none}
+  nav .navgroup{width:100%;padding:8px 4px 0}
+  .dbody{grid-template-columns:1fr}
+  .cell:nth-child(odd){border-right:0}
+}
+@media (prefers-reduced-motion:no-preference){
+  .opt,.flip{transition:background .15s,border-color .15s}
+}
+
+/* narrow-screen fixes */
+*{min-width:0}
+.pager .btn{white-space:normal;max-width:100%}
+.opt span,.q,.lede{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand">
+      <span class="rx">UNIT 1 · PHARMACOLOGY</span>
+      <b>Perioperative Drug Decoder</b>
+      <span>Perioperative medications</span>
+    </div>
+    <nav aria-label="Sections"><ol id="nav"></ol></nav>
+    <div class="overall">
+      <div style="display:flex;justify-content:space-between"><span>Questions answered</span><span id="ovText" class="mono">0 / 0</span></div>
+      <div class="bar"><i id="ovBar"></i></div>
+      <button class="btn ghost" id="resetAll" type="button" style="font-size:.8rem;padding:6px 10px">Start over</button>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+/* ============================================================
+   CONTENT
+   Card fields: name, pharm, ther, stem, ex[], how, mon[], edu[], se[], ae[], trap
+   Question fields: t ("mc"|"sata"), s (stem), o[] (options), a[] (correct indexes), w (rationale)
+   ============================================================ */
+const SECTIONS = [
+{
+  id:"start", num:"00", group:"Getting started", title:"Start here", kind:"intro"
+},
+{
+  id:"decode", num:"01", group:"Getting started", title:"How to learn pharmacology", kind:"decode",
+  lede:"There are too many drugs to memorize one at a time. These three habits turn a long list into a few patterns you can reason from, and help those patterns stick.",
+  quiz:[
+    {t:"mc", s:"A drug reference lists ibuprofen with pharmacologic class “NSAID” and therapeutic class “non-narcotic analgesic.” Which statement best explains the two labels?",
+     o:["Pharmacologic class tells how it works; therapeutic class tells what it treats",
+        "Pharmacologic class tells what it treats; therapeutic class tells how it works",
+        "Both labels describe the chemical structure the drug's stem is based on",
+        "Therapeutic class is assigned only to drugs whose names have no stem"],
+     a:[0], w:"The pharmacologic class names the mechanism (a nonsteroidal anti-inflammatory drug that blocks COX enzymes). The therapeutic class names the clinical use (relieves pain without being an opioid). Acetaminophen works differently but shares that therapeutic class."},
+    {t:"mc", s:"A student has 40 medications to learn for the next exam. Which approach will help the most?",
+     o:["Learn one key drug per class, then compare the rest to it","Make a separate flashcard for every drug and reread them","Memorize each drug's side effects as one long list","Focus only on the drugs that seem most likely to be tested"],
+     a:[0], w:"Drugs in the same class share a mechanism, monitoring, teaching and adverse effects. Learning one prototype well (morphine for the opioids) and then noting how the others differ turns 40 separate facts into a handful of patterns."},
+    {t:"mc", s:"Which study method leads to the best long-term recall of drug information?",
+     o:["Quizzing yourself on the material over several days","Rereading your notes and highlighting the key terms","Reviewing everything in one long session the night before","Copying the textbook's drug tables word for word"],
+     a:[0], w:"Retrieval practice (pulling information out of memory) spread over several days is one of the best-supported learning strategies. Rereading, highlighting and cramming feel productive but fade quickly."},
+    {t:"mc", s:"A nurse knows only that a drug stimulates mu opioid receptors. What can the nurse predict from that alone?",
+     o:["Pain relief, slower breathing and constipation","Bleeding risk and stomach ulcers with long use","Liver damage at high doses, worse with alcohol","Bone loss and high blood glucose over months"],
+     a:[0], w:"Mu receptors in the brain, brainstem and gut produce pain relief, sedation, respiratory depression, constipation and pinpoint pupils. The mechanism predicts the monitoring: sedation level, respiratory rate and bowel function."},
+    {t:"mc", s:"Which statement best describes the difference between a side effect and an adverse effect?",
+     o:["A side effect is expected and mild; an adverse effect is harmful","A side effect happens only in overdose; an adverse effect never does","A side effect is an allergy; an adverse effect is a drug interaction","The two terms mean the same thing and can be used interchangeably"],
+     a:[0], w:"Side effects are predictable, usually mild effects the patient can be taught to expect (constipation with opioids). Adverse effects are harmful or dangerous and need action (respiratory depression with opioids)."}
+  ]
+},
+{
+  id:"nonopioid", num:"02", group:"Pain & sedation", title:"Non-opioid analgesics", kind:"drug", theme:"cardiac",
+  lede:"Acetaminophen and the NSAIDs are the base of post-operative pain control. Used on a schedule, they lower the amount of opioid a patient needs. Their risks are different: acetaminophen's is the liver, the NSAIDs' are the stomach, kidneys, heart and bleeding.",
+  diagram:"nonopioidtable",
+  cards:[
+    {name:"Acetaminophen", pharm:"Non-narcotic analgesic (non-NSAID)", ther:"Non-narcotic analgesic / antipyretic", stem:"n/a", ex:["acetaminophen"],
+     how:"Reduces prostaglandin production in the brain, relieving pain and fever. It has almost no anti-inflammatory effect and doesn't affect platelets or the stomach lining, so it is safe around surgery and with anticoagulants. Given orally, rectally or IV (infused over 15 minutes) as part of multimodal pain control.",
+     mon:["Total daily dose from every source, including combination opioid products and cold remedies","Liver function; alcohol use; liver disease","Pain and temperature response"],
+     edu:["Don't exceed the daily maximum (commonly 4 g for healthy adults, lower with liver disease or regular alcohol use)","Read labels: many combination products contain acetaminophen","Avoid alcohol","Report nausea, right upper abdominal pain, dark urine or yellow skin"],
+     se:["Rare at normal doses"],
+     ae:["Hepatotoxicity and liver failure in overdose (antidote: acetylcysteine)","Serious skin reactions (rare)"],
+     trap:"Early overdose may cause only nausea and sweating; liver injury shows up 1–3 days later. Treat any suspected overdose as an emergency."},
+    {name:"NSAIDs", pharm:"Nonsteroidal anti-inflammatory drug (COX inhibitor)", ther:"Non-narcotic analgesic / anti-inflammatory / antipyretic", stem:"-profen", ex:["ibuprofen","fenoprofen","flurbiprofen","ketoprofen"],
+     how:"Block cyclooxygenase (COX-1 and COX-2), lowering prostaglandins that cause pain, fever and inflammation. Prostaglandins also protect the stomach lining, keep blood flowing to the kidneys and help platelets stick, which explains the adverse effects. The platelet effect is reversible and wears off as the drug clears.",
+     mon:["GI bleeding: black stools, coffee-ground emesis, abdominal pain","Renal function and urine output (higher risk with dehydration, older age, ACE inhibitors, diuretics)","BP, edema, heart failure symptoms","Bleeding with anticoagulants or antiplatelets","Wheezing in aspirin-sensitive asthma"],
+     edu:["Take with food or a full glass of water","Don't combine NSAIDs, including OTC products","Avoid alcohol","Stop before surgery as the surgeon directs","Report black stools, swelling, weight gain or less urine"],
+     se:["Dyspepsia, nausea","Dizziness","Mild fluid retention"],
+     ae:["GI ulcers, bleeding and perforation (boxed warning)","MI and stroke (boxed warning)","Acute kidney injury","Heart failure exacerbation","Hyperkalemia; bleeding"],
+     trap:"Contraindicated for pain around coronary artery bypass surgery (boxed warning)."},
+    {name:"Aspirin", pharm:"Salicylate (irreversible COX inhibitor)", ther:"Non-narcotic analgesic / antiplatelet / antipyretic", stem:"n/a", ex:["aspirin"],
+     how:"Permanently blocks COX in platelets, so the antiplatelet effect lasts the life of the platelet (about 7–10 days). Higher doses relieve pain, fever and inflammation. Low doses prevent heart attack and stroke.",
+     mon:["Bleeding, especially GI; surgical bleeding","Tinnitus and hearing loss (salicylate toxicity)","Wheezing in aspirin-sensitive asthma","Other NSAIDs and anticoagulants on the med list"],
+     edu:["The surgeon or cardiologist decides whether to stop it before surgery; don't stop on your own if you have a stent","Take with food","Not for children or teens with viral illness (Reye syndrome)","Report ringing in the ears or black stools"],
+     se:["Dyspepsia","Easy bruising"],
+     ae:["GI bleeding","Salicylism: tinnitus, hyperventilation, confusion","Reye syndrome in children","Bronchospasm"],
+     trap:"Your list puts aspirin with the -profen NSAIDs. It is an NSAID, but a salicylate without that stem, and its platelet effect is irreversible."}
+  ],
+  quiz:[
+    {t:"mc", s:"A post-op patient has orders for oxycodone/acetaminophen and scheduled IV acetaminophen. What should the nurse check first?",
+     o:["The total daily acetaminophen dose","The patient's last bowel movement","The platelet count from this morning","The serum potassium level"],
+     a:[0], w:"Combination opioid products contain acetaminophen. Adding them to scheduled acetaminophen can push the total past the daily maximum and cause liver injury."},
+    {t:"mc", s:"Which analgesic would the nurse question for a patient who is 1 day post-op from coronary artery bypass surgery?",
+     o:["Ibuprofen","Acetaminophen","Morphine","Oxycodone"],
+     a:[0], w:"NSAIDs carry a boxed warning and are contraindicated for pain in the setting of CABG surgery because of the risk of MI and stroke."},
+    {t:"mc", s:"An older adult taking ibuprofen around the clock after hip surgery has a urine output of 15 mL/hr. What should the nurse suspect?",
+     o:["NSAID-induced acute kidney injury","An expected effect of anesthesia","Urinary retention caused by the drug","Normal output for an older adult"],
+     a:[0], w:"NSAIDs reduce prostaglandin-driven blood flow to the kidneys. Older age, dehydration and diuretics or ACE inhibitors raise the risk. Report low output; check BUN and creatinine."},
+    {t:"mc", s:"Which statement about acetaminophen is accurate?",
+     o:["It relieves pain and fever but not inflammation","It reduces inflammation better than ibuprofen","It increases bleeding by blocking platelets","It commonly causes stomach ulcers with daily use"],
+     a:[0], w:"Acetaminophen acts mainly in the brain. It has little anti-inflammatory effect and doesn't affect platelets or the stomach, which is why it is safe with anticoagulants."},
+    {t:"mc", s:"A patient taking aspirin daily reports ringing in his ears. What should the nurse suspect?",
+     o:["Salicylate toxicity","A middle ear infection","A drug allergy","Hypoglycemia"],
+     a:[0], w:"Tinnitus is an early sign of salicylate toxicity. Hold the dose and notify the provider."},
+    {t:"mc", s:"A patient took a large overdose of acetaminophen 6 hours ago and feels fine. Which antidote does the nurse expect?",
+     o:["Acetylcysteine","Naloxone","Flumazenil","Vitamin K (phytonadione)"],
+     a:[0], w:"Liver damage develops 1–3 days after overdose, so feeling fine early is common. Acetylcysteine works best when started within about 8–10 hours."}
+  ]
+},
+{
+  id:"opioid", num:"03", group:"Pain & sedation", title:"Opioid analgesics", kind:"drug", theme:"cardiac",
+  lede:"Opioids are the strongest pain relievers, and the main cause of preventable respiratory depression after surgery. Sedation comes before respiratory depression, so checking how awake the patient is before every dose is the most important safety habit.",
+  diagram:"opioidsafety",
+  cards:[
+    {name:"Opioid agonists", pharm:"Opioid (mu receptor) agonist", ther:"Narcotic analgesic", stem:"n/a", ex:["morphine","hydromorphone","oxycodone","hydrocodone"],
+     how:"Stimulate mu opioid receptors in the brain, spinal cord and gut. This relieves moderate to severe pain and also causes sedation, respiratory depression, constipation, nausea, itching, urinary retention and small pupils. Morphine is the prototype; hydromorphone is several times more potent. Oxycodone and hydrocodone often come combined with acetaminophen.",
+     mon:["Pain score before and after the dose (about 30 minutes after IV, 60 minutes after oral)","Sedation level before every dose; respiratory rate and depth; SpO2 or capnography","BP; bowel function; urine output","Whether the patient is opioid-naive or opioid-tolerant"],
+     edu:["Report constipation; take a stool softener with a stimulant laxative","Avoid alcohol, sleep aids and benzodiazepines","Don't drive; rise slowly","Swallow extended-release tablets whole","Store securely and dispose of leftovers at a take-back site"],
+     se:["Constipation (doesn't improve with time)","Nausea, vomiting","Itching","Drowsiness","Urinary retention"],
+     ae:["Respiratory depression (reversed with naloxone)","Oversedation","Hypotension","Opioid use disorder and misuse","Withdrawal if stopped abruptly after long use"],
+     trap:"Hold the dose and notify the provider if the patient is hard to rouse or drifting off mid-sentence, or if respirations fall below the ordered limit. Hydromorphone and morphine are sound-alike, look-alike high-alert drugs."},
+    {name:"Fentanyl and methadone", pharm:"Opioid (mu receptor) agonist", ther:"Narcotic analgesic", stem:"n/a", ex:["fentanyl","methadone"],
+     how:"Fentanyl is far more potent than morphine. IV, it acts within minutes and wears off quickly, which suits procedures. The skin patch is only for opioid-tolerant patients with chronic pain; it takes 12–24 hours to start working and keeps working for hours after removal. Methadone has a long, unpredictable half-life, so it can build up over days. It treats chronic pain and opioid use disorder.",
+     mon:["Respiratory rate and sedation, especially after a dose change","Fentanyl patch: placement, fever or heat exposure (absorption rises)","Methadone: ECG for QT prolongation; sedation days after a dose increase"],
+     edu:["Patch: no heating pads, hot tubs or saunas; report fever","Remove the old patch before applying a new one; fold used patches sticky sides together and dispose of them safely","Keep patches away from children and pets; exposure can be fatal","Methadone: never take extra doses; the effect builds over days"],
+     se:["Drowsiness","Constipation","Nausea","Skin irritation (patch)"],
+     ae:["Respiratory depression","QT prolongation and torsades (methadone)","Chest wall rigidity with rapid IV fentanyl","Fatal accidental exposure (patch)"]},
+    {name:"Tramadol", pharm:"Opioid agonist with serotonin and norepinephrine reuptake inhibition", ther:"Narcotic analgesic", stem:"n/a", ex:["tramadol"],
+     how:"A weak mu agonist that also blocks reuptake of serotonin and norepinephrine. Used for moderate pain. Part of its effect depends on conversion by the liver enzyme CYP2D6, which varies from person to person.",
+     mon:["Seizure history (lowers the seizure threshold)","Serotonergic drugs on the med list (SSRIs, SNRIs, MAO inhibitors)","Sedation, respiratory rate","Blood glucose (can cause hypoglycemia)"],
+     edu:["Don't take more than prescribed","Avoid alcohol and other sedating drugs","Report agitation, fever, tremor or a racing heart (serotonin syndrome)","Not for children under 12"],
+     se:["Dizziness","Nausea","Constipation","Headache"],
+     ae:["Seizures","Serotonin syndrome","Respiratory depression (especially in ultra-rapid metabolizers)","Misuse and dependence"]},
+    {name:"Mixed agonist-antagonist", pharm:"Opioid agonist-antagonist (kappa agonist, mu antagonist)", ther:"Narcotic analgesic", stem:"n/a", ex:["nalbuphine"],
+     how:"Stimulates kappa receptors for pain relief while blocking mu receptors. Respiratory depression plateaus at higher doses (a ceiling effect). Because it blocks mu receptors, it can trigger withdrawal in patients taking full agonists regularly. Low doses also relieve opioid-induced itching.",
+     mon:["Signs of withdrawal in patients on long-term opioids","Sedation, respiratory rate","Pain relief (the ceiling also limits pain control)"],
+     edu:["Tell the nurse if you take opioids at home","Avoid alcohol and sedating drugs","Report anxiety, sweating or cramping after a dose"],
+     se:["Sedation","Dizziness","Sweating","Nausea"],
+     ae:["Precipitated opioid withdrawal","Respiratory depression (less than full agonists)"],
+     trap:"Your list includes nalbuphine with the opioids but doesn't say it partly blocks them. Don't give it to a patient dependent on full opioid agonists without a provider order."}
+  ],
+  quiz:[
+    {t:"mc", s:"Before a scheduled dose of IV hydromorphone, the patient is difficult to arouse and falls asleep mid-sentence. Respirations are 10. What should the nurse do first?",
+     o:["Hold the dose, stimulate the patient and assess breathing","Give the full dose, since the pain score was high an hour ago","Give half the dose and recheck in one hour","Document the findings and give the next dose on time"],
+     a:[0], w:"Increasing sedation comes before respiratory depression. Hold the opioid, stimulate the patient, support breathing and prepare naloxone per protocol; notify the provider."},
+    {t:"mc", s:"Which assessment best detects opioid-induced respiratory depression early?",
+     o:["Sedation level","Pain score","Blood pressure","Pupil size"],
+     a:[0], w:"Sedation usually worsens before breathing slows. Many facilities use a sedation scale before every opioid dose; capnography adds an early warning."},
+    {t:"mc", s:"After naloxone, a post-op patient wakes up. Thirty minutes later he is drowsy again. Why?",
+     o:["Naloxone can wear off before the opioid","He has developed tolerance to naloxone","Naloxone causes drowsiness as a side effect","The original opioid dose was too low"],
+     a:[0], w:"Naloxone's effect is often shorter than the opioid's. Keep monitoring closely; repeated doses or an infusion may be needed."},
+    {t:"mc", s:"A patient with a fentanyl patch develops a fever of 102°F. Why is this a concern?",
+     o:["Heat increases absorption from the patch","Fever makes the patch fall off sooner","Fever turns fentanyl into a toxic form","The patch itself is what causes the fever"],
+     a:[0], w:"Heat dilates skin vessels and increases fentanyl absorption, which can cause overdose. The same applies to heating pads, hot tubs and saunas."},
+    {t:"mc", s:"A patient on daily oxycodone at home receives nalbuphine after surgery and becomes anxious, sweaty and crampy. What is the likely cause?",
+     o:["Nalbuphine has triggered opioid withdrawal","Nalbuphine has caused an opioid overdose","An allergic reaction to nalbuphine","Expected anxiety after a surgical procedure"],
+     a:[0], w:"Nalbuphine blocks mu receptors, which can push a patient dependent on full agonists into withdrawal."},
+    {t:"mc", s:"A patient on sertraline is prescribed tramadol. Which adverse effect should the nurse watch for?",
+     o:["Serotonin syndrome","Hypertensive crisis","Hyperkalemia","Bradycardia"],
+     a:[0], w:"Tramadol blocks serotonin reuptake. With SSRIs, SNRIs or MAO inhibitors it can cause serotonin syndrome: agitation, fever, tremor and tachycardia."},
+    {t:"mc", s:"Which side effect of opioids does NOT lessen with continued use, so it needs a prevention plan?",
+     o:["Constipation","Nausea","Sedation","Itching of the skin"],
+     a:[0], w:"Tolerance develops to sedation, nausea and itching, but not to constipation. A stool softener plus a stimulant laxative is usually started with the opioid."}
+  ]
+},
+{
+  id:"sedation", num:"04", group:"Pain & sedation", title:"Sedation & anesthesia", kind:"drug", theme:"cardiac",
+  lede:"Propofol and the benzodiazepines both act on GABA, the brain's main “brake.” They range from calming anxiety to full general anesthesia, and as the dose goes deeper, the patient loses the ability to protect the airway.",
+  diagram:"sedation",
+  cards:[
+    {name:"Propofol", pharm:"GABA-A receptor agonist (sedative-hypnotic)", ther:"Sedative; general anesthetic", stem:"n/a", ex:["propofol"],
+     how:"Enhances GABA-A activity, producing sedation or unconsciousness within about 30–40 seconds that wears off within minutes when stopped. Used to induce and maintain general anesthesia, for procedural sedation and for sedation of ventilated ICU patients. It has no pain relief, and there is no reversal agent. It is a white lipid emulsion that also supplies calories.",
+     mon:["Airway, respiratory rate, SpO2, end-tidal CO2","BP (hypotension) and HR","Sedation scale","Triglycerides and pancreatitis signs with long infusions","Propofol infusion syndrome with high doses: acidosis, rhabdomyolysis, high potassium, heart failure"],
+     edu:["Family: explain sedation breaks and frequent checks","Patient after a procedure: no driving, decisions or alcohol for the rest of the day"],
+     se:["Pain on injection","Hypotension","Green or white urine (harmless)"],
+     ae:["Apnea and respiratory depression","Severe hypotension","Propofol infusion syndrome","Hypertriglyceridemia, pancreatitis","Infection from contaminated emulsion"],
+     trap:"Use strict aseptic technique: the emulsion supports bacterial growth. Discard opened vials and tubing on the schedule in the product labeling."},
+    {name:"Benzodiazepines", pharm:"Benzodiazepine (GABA-A modulator)", ther:"Anxiolytic, sedative", stem:"-am", ex:["midazolam","lorazepam","diazepam","alprazolam"],
+     how:"Make GABA-A receptors respond more strongly to GABA. Midazolam is short-acting and used before surgery and for procedural sedation; it also causes amnesia for the procedure. Lorazepam and diazepam treat anxiety, alcohol withdrawal and seizures; diazepam is long-acting and also relaxes muscle. Alprazolam is an oral anxiolytic. Flumazenil reverses them.",
+     mon:["Respiratory rate, SpO2, BP, level of consciousness","Airway equipment and suction ready during IV sedation","Fall risk; paradoxical agitation (older adults, children)","Other CNS depressants, especially opioids"],
+     edu:["No driving, alcohol or important decisions after a procedure; a responsible adult must take you home","Written discharge instructions (memory of verbal teaching may be lost)","Don't stop suddenly after regular use","Rise slowly"],
+     se:["Drowsiness","Amnesia","Dizziness","Unsteadiness"],
+     ae:["Respiratory depression, especially with opioids (boxed warning)","Dependence and withdrawal seizures (boxed warning)","Paradoxical agitation","Falls in older adults"],
+     trap:"Your list spells it “lorzepam” (lorazepam) and gives the stem -am. The true stems are -azepam and -azolam. Flumazenil can trigger seizures in long-term benzodiazepine users."}
+  ],
+  quiz:[
+    {t:"mc", s:"A patient receiving a propofol infusion in the ICU says nothing about pain but grimaces when turned. What does the nurse recognize?",
+     o:["Propofol provides no pain relief","Propofol causes muscle cramps","Grimacing is a sign of oversedation","The patient is allergic to propofol"],
+     a:[0], w:"Propofol sedates but has no analgesic effect. Ventilated patients on propofol usually need a separate analgesic."},
+    {t:"mc", s:"Which reversal agent is available for propofol?",
+     o:["None; stop the infusion and support breathing","Flumazenil, given by slow IV push","Naloxone, given in small repeated IV doses as needed","Atropine, given by IV push"],
+     a:[0], w:"There is no antidote for propofol. Its short duration means stopping the infusion and supporting the airway is the treatment."},
+    {t:"mc", s:"A patient on a propofol infusion for 4 days develops rising triglycerides and epigastric pain radiating to the back. What should the nurse suspect?",
+     o:["Pancreatitis from high triglycerides","An expected effect of sedation","Hypoglycemia caused by the lipid infusion","Benzodiazepine withdrawal"],
+     a:[0], w:"Propofol's lipid emulsion can raise triglycerides, which can cause pancreatitis. Check lipase and notify the provider."},
+    {t:"mc", s:"After a colonoscopy with midazolam, the patient doesn't remember the nurse's verbal discharge teaching. What should the nurse do?",
+     o:["Give written instructions and review them with the driver","Repeat the teaching until he can recite all of it back to you","Delay discharge until the next day","Give flumazenil so he can remember"],
+     a:[0], w:"Midazolam causes amnesia. Written instructions and teaching the responsible adult who takes the patient home are standard."},
+    {t:"mc", s:"During procedural sedation with midazolam and fentanyl, SpO2 drops to 85% and the patient doesn't respond to voice. What is the priority?",
+     o:["Open the airway and support ventilation","Give the next ordered dose of midazolam","Increase the IV fluid rate","Document and continue to observe"],
+     a:[0], w:"Airway and breathing come first. Reversal agents (naloxone, flumazenil) may follow, but ventilation is the immediate need."},
+    {t:"mc", s:"Why are opioids and benzodiazepines given together so cautiously?",
+     o:["Combined, they deepen respiratory depression","Benzodiazepines block opioid pain relief","Opioids cancel the sedation of benzodiazepines","Together they cause severe high BP"],
+     a:[0], w:"Both depress the CNS and breathing, and their effects add up. The combination carries a boxed warning."}
+  ]
+},
+{
+  id:"steroid", num:"05", group:"Pain & sedation", title:"Glucocorticoids", kind:"drug", theme:"cardiac",
+  lede:"Around surgery, glucocorticoids prevent nausea, reduce airway swelling and replace cortisol in patients whose adrenal glands are suppressed by long-term steroid use. They also slow wound healing, raise blood glucose and hide infection.",
+  cards:[
+    {name:"Systemic glucocorticoids", pharm:"Glucocorticoid (corticosteroid)", ther:"Anti-inflammatory / immunosuppressant / adrenal replacement", stem:"-sone / -olone", ex:["dexamethasone","prednisone","prednisolone","hydrocortisone"],
+     how:"Act like cortisol: suppress inflammation and the immune response and raise blood glucose. Dexamethasone is long-acting and used to prevent post-op nausea and reduce airway and brain swelling. Prednisone is converted to prednisolone in the liver (prednisolone is preferred in liver disease and as a children's liquid). Hydrocortisone replaces cortisol and is given as a “stress dose” to patients on long-term steroids.",
+     mon:["Blood glucose (rises, especially after surgery)","Wound healing; signs of infection (fever may be masked)","BP, fluid retention, potassium","Mood, sleep","History of long-term steroid use (adrenal suppression)"],
+     edu:["Take oral doses in the morning with food","Never stop suddenly after more than about 2 weeks of use; taper as directed","Tell the surgical team if you take steroids at home","Report signs of infection, black stools or mood changes"],
+     se:["Increased appetite","Insomnia, mood swings","Fluid retention","High blood glucose"],
+     ae:["Adrenal crisis if stopped abruptly or not covered during surgery","Delayed wound healing, wound infection","Hyperglycemia","GI bleeding","Osteoporosis, cataracts with long-term use"],
+     trap:"A patient on long-term steroids who becomes hypotensive during or after surgery may need stress-dose hydrocortisone."},
+    {name:"Mineralocorticoid", pharm:"Mineralocorticoid", ther:"Adrenal hormone replacement", stem:"-sone", ex:["fludrocortisone"],
+     how:"Acts like aldosterone: the kidneys keep sodium and water and excrete potassium. Used with hydrocortisone in adrenal insufficiency.",
+     mon:["BP, daily weight, edema","Serum sodium and potassium"],
+     edu:["Weigh yourself daily; report rapid weight gain or swelling","Report muscle weakness or cramps (low potassium)","Don't stop on your own"],
+     se:["Fluid retention","Headache"],
+     ae:["Hypertension","Edema, heart failure","Hypokalemia"]},
+    {name:"Topical glucocorticoid", pharm:"Topical corticosteroid", ther:"Anti-inflammatory (skin)", stem:"cort-", ex:["clocortolone"],
+     how:"A medium-potency cream that reduces itching, redness and swelling in inflammatory skin conditions such as eczema and dermatitis. Little reaches the bloodstream when used correctly.",
+     mon:["Skin response","Skin thinning, stretch marks, color changes with long use","Signs of skin infection"],
+     edu:["Apply a thin layer and rub in gently","Don't cover with a bandage unless directed (it increases absorption)","Avoid long use on the face, groin and armpits","Don't use on infected skin","Wash hands after applying"],
+     se:["Burning, itching at the site","Dryness"],
+     ae:["Skin atrophy, striae","Systemic effects with heavy use, especially in children"]}
+  ],
+  quiz:[
+    {t:"mc", s:"A patient who has taken prednisone daily for a year becomes hypotensive during surgery and doesn't respond to fluids. What should the nurse anticipate?",
+     o:["Stress-dose IV hydrocortisone","IV fludrocortisone","Oral prednisone with a small meal","IV naloxone"],
+     a:[0], w:"Long-term steroids suppress the adrenal glands, which can't produce the extra cortisol needed for surgical stress. Adrenal crisis presents with hypotension that doesn't respond to fluids; IV hydrocortisone treats it."},
+    {t:"mc", s:"A patient with diabetes received dexamethasone in the OR. What should the nurse expect post-op?",
+     o:["Higher blood glucose readings","Lower blood glucose readings","Lower blood pressure","Increased urine potassium loss only"],
+     a:[0], w:"Glucocorticoids raise glucose by increasing liver glucose output and insulin resistance. More frequent checks and correction insulin may be needed."},
+    {t:"mc", s:"Why should the surgical team know a patient takes prednisone?",
+     o:["It slows wound healing and hides infection","It speeds up wound healing after major surgery","It prevents all post-op nausea","It lowers the risk of blood clots"],
+     a:[0], w:"Glucocorticoids suppress inflammation, which delays wound healing and can mask fever and other signs of infection."},
+    {t:"mc", s:"Which teaching is correct for clocortolone cream?",
+     o:["Apply a thin layer; don't cover it unless told to","Apply a thick layer and cover it with plastic wrap","Use it on any skin rash, including infected areas","Use it on the face daily for several months"],
+     a:[0], w:"Occlusion, thick layers and long use on thin skin increase absorption and the risk of skin atrophy and systemic effects."},
+    {t:"mc", s:"Why is prednisolone sometimes chosen instead of prednisone?",
+     o:["It doesn't need liver activation","It has no effect on blood glucose","It can be stopped suddenly","It has no anti-inflammatory effect"],
+     a:[0], w:"Prednisone must be converted to prednisolone by the liver. Prednisolone is preferred with liver disease and is available as a liquid for children."}
+  ]
+},
+{
+  id:"betalactam", num:"06", group:"Antibiotics", title:"Beta-lactams & vancomycin", kind:"drug", theme:"heme",
+  lede:"These antibiotics all attack the bacterial cell wall. Penicillins, cephalosporins, carbapenems and monobactams share a beta-lactam ring, which explains both how they work and why allergy questions matter. Vancomycin attacks the wall a different way and is the go-to drug for MRSA.",
+  diagram:"betalactam",
+  cards:[
+    {name:"Penicillins", pharm:"Penicillin (beta-lactam)", ther:"Antibiotic", stem:"-cillin", ex:["amoxicillin","ampicillin","dicloxacillin","nafcillin","oxacillin"],
+     how:"Block bacterial cell wall synthesis (bactericidal). Amoxicillin and ampicillin cover more gram-negative organisms. Dicloxacillin, nafcillin and oxacillin resist the penicillinase enzyme and treat susceptible (not resistant) staph.",
+     mon:["Allergy history before the first dose","Anaphylaxis, especially within 30 minutes of IV or IM doses","Diarrhea (C. difficile); rash","IV site (nafcillin is a vesicant)","Potassium with high-dose nafcillin; renal function"],
+     edu:["Finish the full course","Report hives, wheezing, swelling or severe diarrhea","Wear a medical ID if allergic","A rash with amoxicillin during mononucleosis isn't always a true allergy; report it"],
+     se:["Nausea, diarrhea","Mild rash"],
+     ae:["Anaphylaxis","C. difficile infection","Phlebitis and tissue injury (nafcillin)","Seizures with very high doses in kidney failure"]},
+    {name:"Cephalosporins", pharm:"Cephalosporin (beta-lactam)", ther:"Antibiotic", stem:"cef- / ceph-", ex:["cefazolin","cephalexin","cefdinir","cefixime","ceftriaxone"],
+     how:"Block cell wall synthesis like penicillins. Grouped in generations: cefazolin (IV) and cephalexin (oral) are first-generation and cover skin organisms; cefazolin is the most common surgical prophylaxis drug. Cefdinir, cefixime and ceftriaxone are third-generation, with more gram-negative coverage; ceftriaxone reaches the brain and treats meningitis and gonorrhea.",
+     mon:["Allergy history (cross-reactivity with penicillin is low)","Diarrhea (C. difficile)","Renal function","Timing of surgical prophylaxis (usually within 60 minutes before incision)"],
+     edu:["Finish the full course","Report rash, hives or trouble breathing","Report severe watery diarrhea","Cefdinir: take apart from iron and antacids; stools may turn reddish with iron"],
+     se:["Diarrhea","Nausea","Pain at IM site"],
+     ae:["Anaphylaxis","C. difficile infection","Ceftriaxone: precipitates with IV calcium in newborns; gallbladder sludge"],
+     trap:"A patient with a mild penicillin rash can often receive a cephalosporin. A history of anaphylaxis to penicillin needs a provider decision."},
+    {name:"Carbapenems", pharm:"Carbapenem (beta-lactam)", ther:"Antibiotic", stem:"-penem", ex:["imipenem","meropenem","ertapenem","doripenem"],
+     how:"The broadest-spectrum beta-lactams, reserved for serious or resistant infections (including ESBL-producing organisms). Imipenem is given with cilastatin. Ertapenem is once daily but doesn't cover Pseudomonas.",
+     mon:["Seizures (especially imipenem with kidney disease)","Renal function (dose adjusted)","Allergy history","Diarrhea (C. difficile); superinfections","Valproic acid levels (carbapenems lower them sharply)"],
+     edu:["Report rash, trouble breathing or severe diarrhea","Report confusion, twitching or seizures"],
+     se:["Nausea, diarrhea","Headache","IV site irritation"],
+     ae:["Seizures","Breakthrough seizures with valproic acid","C. difficile infection","Anaphylaxis"]},
+    {name:"Monobactams", pharm:"Monobactam (beta-lactam)", ther:"Antibiotic", stem:"-onam", ex:["aztreonam","tigemonam","carumonam"],
+     how:"Cover only gram-negative bacteria, including Pseudomonas. Very little cross-reactivity with penicillins, so aztreonam is a common choice for penicillin-allergic patients (except those allergic to ceftazidime, which shares a side chain). Given IV or IM; an inhaled form treats Pseudomonas in cystic fibrosis.",
+     mon:["Allergy history (ceftazidime)","Renal and liver function","Diarrhea","Bronchospasm with the inhaled form"],
+     edu:["Report rash or trouble breathing","Report severe diarrhea"],
+     se:["Nausea, diarrhea","Injection-site reactions"],
+     ae:["Hypersensitivity (rare)","C. difficile infection"],
+     trap:"Tigemonam and carumonam are not available in the US; aztreonam is the monobactam in use."},
+    {name:"Glycopeptides", pharm:"Glycopeptide antibiotic", ther:"Antibiotic", stem:"-vancin / -planin", ex:["vancomycin","telavancin","teicoplanin","ramoplanin","decaplanin"],
+     how:"Block cell wall synthesis at a different step than beta-lactams. IV vancomycin treats MRSA and other resistant gram-positive infections and is used for surgical prophylaxis when MRSA or a beta-lactam allergy is a concern. Oral vancomycin is not absorbed and treats C. difficile in the colon. Telavancin is a once-daily relative.",
+     mon:["Trough or AUC-guided drug levels per protocol","BUN, creatinine, urine output (nephrotoxicity, worse with aminoglycosides)","Hearing","Infusion reaction: flushing, rash, itching, hypotension","IV site (phlebitis)"],
+     edu:["Report flushing, itching or dizziness during the infusion","Report ringing in the ears or hearing changes","Report decreased urine","Telavancin: pregnancy test first; it can harm a fetus"],
+     se:["Phlebitis","Nausea","Altered taste (telavancin)"],
+     ae:["Vancomycin infusion reaction (flushing syndrome)","Nephrotoxicity","Ototoxicity","QT prolongation and fetal harm (telavancin)"],
+     trap:"Infuse vancomycin over at least 60 minutes. If flushing occurs, slow or stop and notify. Your list adds bleomycin, a chemotherapy drug, and teicoplanin, ramoplanin and decaplanin aren't available in the US."}
+  ],
+  quiz:[
+    {t:"mc", s:"When should cefazolin for surgical prophylaxis usually be given?",
+     o:["Within 60 minutes before the incision","Right after the incision is closed in the OR","The evening before surgery","Only if infection develops later"],
+     a:[0], w:"Giving it within 60 minutes before incision puts therapeutic levels in tissue during surgery. Vancomycin starts earlier (within 120 minutes) because it is infused more slowly. Long cases need redosing."},
+    {t:"mc", s:"During a vancomycin infusion, the patient's face and neck become flushed and itchy. What should the nurse do first?",
+     o:["Stop or slow the infusion and assess","Speed it up to finish the dose sooner","Give the remaining dose by IV push","Apply ice to the patient's face"],
+     a:[0], w:"This is the vancomycin infusion reaction (flushing syndrome), caused by infusing too fast. Stop or slow the infusion; an antihistamine may be ordered, and the rest is given over a longer time."},
+    {t:"mc", s:"A patient taking valproic acid for seizures is started on meropenem. What should the nurse anticipate?",
+     o:["A sharp drop in valproic acid levels","A sharp rise in valproic acid levels","No interaction between the two drugs","Worsening liver function only"],
+     a:[0], w:"Carbapenems can drop valproic acid levels within a day, leading to breakthrough seizures. The combination is usually avoided."},
+    {t:"mc", s:"A patient had anaphylaxis to penicillin. Which antibiotic is least likely to cross-react?",
+     o:["Aztreonam","Ampicillin","Amoxicillin","Nafcillin"],
+     a:[0], w:"Monobactams share very little structure with penicillins. Ampicillin, amoxicillin and nafcillin are penicillins."},
+    {t:"mc", s:"A patient receiving IV vancomycin and gentamicin has a rising creatinine and less urine. What should the nurse suspect?",
+     o:["Nephrotoxicity from both drugs","An expected response to infection","Dehydration from the antibiotics","A urinary tract infection"],
+     a:[0], w:"Vancomycin and aminoglycosides are both nephrotoxic, and the risk adds up. Report it; drug levels and doses need review."},
+    {t:"mc", s:"A patient has C. difficile colitis. Which form of vancomycin treats it?",
+     o:["Oral vancomycin","IV vancomycin","IM vancomycin","Topical vancomycin"],
+     a:[0], w:"Oral vancomycin stays in the gut, where C. difficile lives. IV vancomycin doesn't reach the colon in useful amounts."}
+  ]
+},
+{
+  id:"otherabx", num:"07", group:"Antibiotics", title:"Aminoglycosides, macrolides & nitroimidazoles", kind:"drug", theme:"heme",
+  lede:"These antibiotics work inside the bacterial cell instead of on its wall. Aminoglycosides need drug-level monitoring because of kidney and hearing damage, macrolides prolong the QT interval, and metronidazole covers the anaerobes that live in the bowel.",
+  diagram:"levels",
+  cards:[
+    {name:"Aminoglycosides", pharm:"Aminoglycoside", ther:"Antibiotic", stem:"-mycin / -micin", ex:["gentamicin","tobramycin","amikacin","streptomycin","neomycin"],
+     how:"Bind the bacterial 30S ribosome and kill aerobic gram-negative bacteria (bactericidal). Their killing depends on concentration, so they are often given once daily. Given IV or IM because they aren't absorbed orally. Oral neomycin stays in the gut (bowel prep, hepatic encephalopathy); streptomycin treats TB and plague.",
+     mon:["Peak and trough levels (trough drawn just before a dose; a high trough means toxicity risk)","BUN, creatinine, urine output","Hearing, ringing in the ears, dizziness or loss of balance","Respiratory status after surgery (neuromuscular blockade)","Other nephrotoxic or ototoxic drugs (vancomycin, loop diuretics)"],
+     edu:["Drink plenty of fluids unless restricted","Report ringing in the ears, hearing loss, dizziness or less urine","Report muscle weakness or trouble breathing"],
+     se:["Injection-site pain","Nausea"],
+     ae:["Nephrotoxicity (usually reversible)","Ototoxicity (often permanent)","Neuromuscular blockade and respiratory paralysis","Fetal hearing damage in pregnancy"],
+     trap:"Caution in myasthenia gravis and right after surgery with neuromuscular blockers. The -mycin ending is shared with macrolides; -micin (gentamicin) is more specific."},
+    {name:"Macrolides", pharm:"Macrolide", ther:"Antibiotic", stem:"-thromycin", ex:["azithromycin","clarithromycin","erythromycin"],
+     how:"Bind the bacterial 50S ribosome and stop protein synthesis. Used for respiratory infections, including community-acquired pneumonia, and for patients allergic to penicillin. Erythromycin also speeds stomach emptying.",
+     mon:["ECG for QT prolongation","Liver function","Diarrhea (C. difficile)","Drug list: clarithromycin and erythromycin raise levels of statins, warfarin and many others"],
+     edu:["Finish the full course","GI upset is common","Report palpitations, fainting, yellow skin or severe diarrhea"],
+     se:["Nausea, diarrhea, abdominal cramps","Altered taste"],
+     ae:["QT prolongation, torsades de pointes","Hepatotoxicity","C. difficile infection","Hearing loss (high doses)"],
+     trap:"Erythromycin doesn't carry the full -thromycin stem."},
+    {name:"Nitroimidazoles", pharm:"Nitroimidazole", ther:"Antibacterial / antiprotozoal", stem:"-nidazole", ex:["metronidazole","tinidazole","dimetridazole"],
+     how:"Damage the DNA of anaerobic bacteria and protozoa. Around surgery, metronidazole is often added to cefazolin to cover bowel anaerobes in colorectal and other abdominal procedures, and it treats intra-abdominal infections.",
+     mon:["Numbness or tingling, confusion, seizures","INR if on warfarin (rises)","Alcohol use"],
+     edu:["No alcohol during treatment and for 3 days after (severe nausea, vomiting, flushing)","Metallic taste is common","Urine may darken; this is harmless"],
+     se:["Metallic taste","Nausea","Dark urine"],
+     ae:["Disulfiram-like reaction with alcohol","Peripheral neuropathy","Seizures"],
+     trap:"Dimetridazole is a veterinary drug, not used in people."}
+  ],
+  quiz:[
+    {t:"mc", s:"A patient receiving gentamicin has a high trough level. What does this mean?",
+     o:["The drug isn't clearing; toxicity risk is high","The dose is too low to kill the bacteria","The infection is resolving as expected","The peak level was drawn at the wrong time of day"],
+     a:[0], w:"The trough reflects how well the drug is cleared between doses. A high trough raises the risk of kidney and ear damage; the next dose is usually held and the provider notified."},
+    {t:"mc", s:"When is an aminoglycoside trough level drawn?",
+     o:["Just before the next dose","30 minutes after the dose ends","Halfway through the infusion","Any time during the day"],
+     a:[0], w:"The trough is the lowest level, just before a dose. The peak is drawn about 30 minutes after the infusion ends, per protocol."},
+    {t:"sata", s:"Which findings in a patient on tobramycin should the nurse report? Select all that apply.",
+     o:["Ringing in the ears","Dizziness and unsteady gait","Rising serum creatinine","Mild pain at the IV site during the infusion","Improved fever curve"],
+     a:[0,1,2], w:"Tinnitus and balance problems signal ototoxicity, which can become permanent. A rising creatinine signals nephrotoxicity. Mild site pain is expected and a falling fever is the goal."},
+    {t:"mc", s:"A patient recovering from surgery with a neuromuscular blocker receives gentamicin and develops shallow breathing and weakness. What is the likely cause?",
+     o:["Aminoglycoside-enhanced neuromuscular blockade","An expected effect of anesthesia","A delayed hypersensitivity reaction to gentamicin","Hypoglycemia from the antibiotic"],
+     a:[0], w:"Aminoglycosides can intensify or prolong neuromuscular blockade, causing respiratory weakness. Support breathing and notify the provider."},
+    {t:"mc", s:"A patient on azithromycin is also taking another QT-prolonging drug. What should the nurse monitor?",
+     o:["ECG for QT prolongation","Blood glucose before meals and at bedtime","Peak flow","Hearing"],
+     a:[0], w:"Macrolides prolong the QT interval. Combined with other QT drugs or low potassium or magnesium, the risk of torsades rises."},
+    {t:"mc", s:"Why is metronidazole often added to cefazolin before colorectal surgery?",
+     o:["To cover anaerobic bacteria from the bowel","To prevent post-op nausea and vomiting","To boost cefazolin's effect against staph infections","To prevent C. difficile infection"],
+     a:[0], w:"Cefazolin covers skin organisms but not most bowel anaerobes. Metronidazole fills that gap."}
+  ]
+},
+{
+  id:"electrolytes", num:"08", group:"Fluids & electrolytes", title:"Electrolyte replacement", kind:"drug", theme:"cardiac", diagram:"lytes",
+  lede:"Electrolyte replacements are some of the most dangerous drugs nurses give, because the same ion that corrects a deficit can stop the heart or the breathing if it's given too fast or too much. Know the normal range, the route, the rate limit and what to monitor.",
+  cards:[
+    {name:"Potassium replacement", pharm:"Electrolyte (potassium salt)", ther:"Electrolyte replacement", stem:"n/a", ex:["potassium chloride (KCl)","potassium phosphate","potassium bicarbonate/citrate (oral)"],
+     how:"Restores serum potassium (normal 3.5–5.0 mEq/L), which controls the resting membrane potential of heart, nerve and muscle cells. Low potassium causes weakness, constipation, dysrhythmias and digoxin toxicity. Oral is preferred when the patient can take it; IV is used for severe deficits or when the patient can't take anything by mouth.",
+     mon:["Serum potassium before and during replacement","Urine output: at least 30 mL/hr before IV potassium (the kidneys excrete it)","Continuous cardiac monitoring with IV replacement per policy","IV: always diluted, on an infusion pump; usual peripheral limit 10 mEq/hr (higher only through a central line per policy)","IV site: burning and phlebitis; extravasation","Magnesium level (low Mg makes low K hard to correct)"],
+     edu:["Take oral tablets with a full glass of water and food; don't crush or chew extended-release tablets","Liquid or powder: mix fully in juice or water and sip slowly","Eat potassium-rich foods (bananas, oranges, potatoes, tomatoes, dried fruit) if advised","Don't use salt substitutes (they contain potassium) unless told to","Report black stools, stomach pain, muscle weakness or a pounding or irregular heartbeat"],
+     se:["Nausea, stomach upset","Burning at the IV site"],
+     ae:["Hyperkalemia: peaked T waves, dysrhythmias, cardiac arrest","GI ulceration or bleeding with oral tablets","Phlebitis, tissue damage with extravasation"],
+     trap:"IV potassium is NEVER given IV push or as a bolus: a rapid dose can cause cardiac arrest. It is always diluted and run on a pump."},
+    {name:"Sodium replacement", pharm:"Electrolyte (sodium chloride)", ther:"Electrolyte replacement / volume expander", stem:"n/a", ex:["0.9% sodium chloride","3% sodium chloride (hypertonic saline)","sodium chloride tablets"],
+     how:"Restores serum sodium (normal 135–145 mEq/L), which controls water movement between fluid compartments and the brain's cell volume. Mild hyponatremia is often treated with fluid restriction or salt tablets; severe, symptomatic hyponatremia (confusion, seizures) is treated with small, controlled doses of 3% saline, usually in a critical care setting.",
+     mon:["Serum sodium often (every 2–4 hours with 3% saline per protocol)","Rate of correction: no faster than the ordered limit (commonly 8–10 mEq/L in 24 hours)","Neuro status: LOC, confusion, seizures","Lung sounds, edema, I&O, daily weight (fluid overload)","3% saline: central line preferred; infusion pump; check IV site"],
+     edu:["Follow any fluid restriction exactly","Take salt tablets with water as directed","Report headache, confusion, muscle cramps or swelling"],
+     se:["Thirst","Swelling"],
+     ae:["Osmotic demyelination (trouble speaking or swallowing, weakness, paralysis) if sodium rises too fast","Fluid overload, pulmonary edema","Hypernatremia"],
+     trap:"Correcting chronic low sodium too quickly can cause permanent brain damage (osmotic demyelination). Watch both the number and the speed of change."},
+    {name:"Calcium replacement", pharm:"Electrolyte (calcium salt)", ther:"Electrolyte replacement / cardioprotective in hyperkalemia", stem:"n/a", ex:["calcium gluconate","calcium chloride","calcium carbonate (oral)","calcium citrate (oral)"],
+     how:"Restores serum calcium (normal total 9.0–10.5 mg/dL; ionized 4.5–5.6 mg/dL), needed for nerve conduction, muscle contraction, heart rhythm and clotting. Low calcium causes tingling, muscle cramps, tetany, a positive Chvostek or Trousseau sign and a long QT. IV calcium also stabilizes the heart in severe hyperkalemia.",
+     mon:["Serum or ionized calcium; albumin (low albumin lowers total calcium)","Cardiac monitor with IV calcium: bradycardia, dysrhythmias","IV: give slowly per drug reference; calcium chloride is about 3× stronger and very irritating, so a central line is preferred","IV site: calcium causes severe tissue damage if it extravasates","Digoxin: calcium increases the risk of toxicity","Seizure precautions and airway with severe hypocalcemia"],
+     edu:["Calcium carbonate: take with food; calcium citrate: with or without food","Separate calcium from iron, thyroid medicine and some antibiotics (tetracyclines, fluoroquinolones) by a few hours","Take with vitamin D if prescribed","Report constipation, nausea or tingling around the mouth"],
+     se:["Constipation (oral)","Warmth or flushing during IV infusion","Chalky taste"],
+     ae:["Hypercalcemia: weakness, confusion, kidney stones","Bradycardia, dysrhythmias with rapid IV","Tissue necrosis with extravasation"],
+     trap:"Calcium chloride and calcium gluconate are not interchangeable mg for mg. Check the exact product, and never mix calcium in the same line as sodium bicarbonate or phosphate (it precipitates)."},
+    {name:"Magnesium replacement", pharm:"Electrolyte (magnesium salt)", ther:"Electrolyte replacement / anticonvulsant (preeclampsia) / antidysrhythmic (torsades)", stem:"n/a", ex:["magnesium sulfate (IV)","magnesium oxide (oral)"],
+     how:"Restores serum magnesium (normal 1.3–2.1 mEq/L), which steadies nerve and muscle cells and the heart. Low magnesium causes tremors, hyperactive reflexes, seizures, torsades de pointes and potassium and calcium that won't correct. Magnesium is cleared by the kidneys.",
+     mon:["Serum magnesium; kidney function (risk of toxicity with poor kidney function)","Deep tendon reflexes before and during IV infusion","Respiratory rate (hold for depression) and LOC","BP and heart rate; cardiac monitor","Urine output","Infusion pump; IV magnesium is a high-alert drug"],
+     edu:["Oral magnesium can cause diarrhea; take with food","Separate from some antibiotics and thyroid medicine","Report diarrhea, drowsiness or weakness"],
+     se:["Flushing, warmth during IV infusion","Diarrhea (oral)"],
+     ae:["Hypermagnesemia: loss of deep tendon reflexes, respiratory depression, hypotension, cardiac arrest"],
+     trap:"Loss of deep tendon reflexes is the first sign of magnesium toxicity. Stop the infusion and have calcium gluconate (the antidote) available."},
+    {name:"Phosphate replacement", pharm:"Electrolyte (phosphate salt)", ther:"Electrolyte replacement", stem:"n/a", ex:["sodium phosphate","potassium phosphate","oral phosphate supplements"],
+     how:"Restores serum phosphorus (normal 3.0–4.5 mg/dL), needed for energy (ATP), muscle strength including the diaphragm, and red blood cell function. Low phosphate is common in malnutrition, alcohol use disorder and refeeding.",
+     mon:["Serum phosphorus and calcium (they move in opposite directions)","Potassium level if using potassium phosphate (same rate limits as potassium)","Kidney function","Muscle strength, breathing"],
+     edu:["Take oral phosphate with food and water","Separate from antacids containing calcium, magnesium or aluminum","Report diarrhea or muscle cramps"],
+     se:["Diarrhea, nausea (oral)"],
+     ae:["Hypocalcemia and tetany if phosphate rises too fast","Hyperphosphatemia","Hyperkalemia (potassium phosphate)"]}
+  ],
+  quiz:[
+    {t:"mc", s:"A patient's potassium is 2.9 mEq/L and IV potassium chloride is ordered. Which finding should the nurse confirm before starting the infusion?",
+     o:["Urine output of at least 30 mL/hr","A blood glucose level above 100 mg/dL","A respiratory rate of at least 12/min","A negative Chvostek sign on assessment"],
+     a:[0], w:"Potassium is excreted by the kidneys. Without adequate urine output, IV potassium can build up quickly to dangerous levels."},
+    {t:"mc", s:"Which order for IV potassium chloride should the nurse question?",
+     o:["20 mEq IV push over 2 minutes","10 mEq in 100 mL over 1 hour by pump","20 mEq in 1 L 0.9% NaCl at 100 mL/hr","40 mEq oral tablets in two divided doses"],
+     a:[0], w:"IV potassium is never given by IV push. A rapid dose can cause fatal dysrhythmias. It must be diluted and run on a pump."},
+    {t:"mc", s:"A patient receiving IV magnesium sulfate has absent patellar reflexes and a respiratory rate of 10. What should the nurse do first?",
+     o:["Stop the magnesium infusion","Slow the infusion rate by half","Recheck the reflexes in an hour","Give a dose of oral magnesium"],
+     a:[0], w:"Loss of reflexes and respiratory depression signal magnesium toxicity. Stop the infusion; calcium gluconate is the antidote."},
+    {t:"sata", s:"Which findings are consistent with hypocalcemia? Select all that apply.",
+     o:["Positive Trousseau sign","Tingling around the mouth","Muscle cramps or tetany","Deep tendon reflexes absent","Constipation and kidney stones"],
+     a:[0,1,2], w:"Low calcium makes nerves and muscles irritable: tingling, cramps, tetany, positive Chvostek and Trousseau signs. Absent reflexes and stones fit high calcium or high magnesium."},
+    {t:"mc", s:"A patient with chronic hyponatremia (sodium 112) is receiving 3% saline. Why does the nurse check sodium levels so often?",
+     o:["Rising too fast can damage the brain","3% saline usually lowers the potassium","The saline loses strength after 2 hours","The sodium level drops during infusion"],
+     a:[0], w:"Correcting chronic hyponatremia too quickly can cause osmotic demyelination. Sodium is checked often to keep the rise within the ordered limit."},
+    {t:"mc", s:"A patient takes calcium carbonate and levothyroxine each morning. Which teaching is correct?",
+     o:["Take them at least 4 hours apart","Take them together with breakfast","Take them together at bedtime","Take both on an empty stomach"],
+     a:[0], w:"Calcium binds levothyroxine and reduces its absorption. Separate them by about 4 hours."}
+  ]
+},
+{
+  id:"fluids", num:"09", group:"Fluids & electrolytes", title:"IV fluids & volume replacement", kind:"drug", theme:"heme", diagram:"tonicity",
+  lede:"IV fluids are drugs: each has an indication, a dose and adverse effects. Choosing the right fluid depends on where the body needs water to go: into the blood vessels, into the cells, or out of the cells.",
+  cards:[
+    {name:"Isotonic crystalloids", pharm:"Isotonic crystalloid solution", ther:"Volume replacement / maintenance fluid", stem:"n/a", ex:["0.9% sodium chloride (normal saline)","lactated Ringer's (LR)","Plasma-Lyte","D5W (isotonic in the bag, acts hypotonic in the body)"],
+     how:"Have about the same concentration as plasma, so they stay in the extracellular space and expand blood volume without shifting water into or out of cells. Used for dehydration, blood loss, surgery, shock and with blood transfusions (0.9% saline only). LR contains potassium, calcium and lactate, which the liver converts to bicarbonate. D5W's glucose is used up quickly, leaving free water.",
+     mon:["Vital signs, I&O, daily weight","Lung sounds, edema, JVD (fluid overload), especially in older adults and patients with heart or kidney failure","Electrolytes; chloride with large volumes of saline (hyperchloremic acidosis)","LR: avoid or use cautiously with hyperkalemia or severe liver disease","D5W: not for resuscitation or increased intracranial pressure; watch glucose"],
+     edu:["Report shortness of breath, swelling or pain at the IV site","Don't adjust the pump or the roller clamp"],
+     se:["Discomfort at the IV site"],
+     ae:["Fluid overload, pulmonary edema","Hyperchloremic metabolic acidosis (large saline volumes)","Infiltration, phlebitis"],
+     trap:"Only 0.9% sodium chloride is hung with blood products. LR (calcium) can clot the blood, and dextrose can damage red cells."},
+    {name:"Hypotonic crystalloids", pharm:"Hypotonic crystalloid solution", ther:"Cellular rehydration / free water replacement", stem:"n/a", ex:["0.45% sodium chloride (½ NS)","0.225% sodium chloride (¼ NS)","D5W once the dextrose is metabolized"],
+     how:"Have a lower concentration than plasma, so water moves out of the blood vessels and into the cells. Used for cellular dehydration and hypernatremia, and sometimes for maintenance.",
+     mon:["Serum sodium (risk of hyponatremia)","Neuro status: headache, confusion, seizures (cerebral edema)","BP: can drop as fluid leaves the vessels","I&O, daily weight"],
+     edu:["Report headache, confusion or nausea"],
+     se:["Discomfort at the IV site"],
+     ae:["Cerebral edema, increased intracranial pressure","Hyponatremia","Hypotension, cardiovascular collapse with rapid infusion"],
+     trap:"Avoid hypotonic fluids in patients with head injury, stroke or increased intracranial pressure, and in burns or trauma where fluid is already shifting out of the vessels."},
+    {name:"Hypertonic crystalloids", pharm:"Hypertonic crystalloid solution", ther:"Volume expander / treatment of severe hyponatremia or cerebral edema", stem:"n/a", ex:["3% sodium chloride","D5 ½ NS","D5 NS","D5LR","D10W"],
+     how:"Have a higher concentration than plasma, so water moves out of the cells and into the blood vessels. 3% saline treats severe hyponatremia and cerebral edema. Dextrose-containing combinations (D5 ½ NS, D5LR) are hypertonic in the bag and are often used for maintenance and to give some calories.",
+     mon:["Serum sodium often with 3% saline","Lung sounds, JVD, edema (fluid overload)","Blood glucose with dextrose solutions","IV site: high-concentration fluids irritate veins; 3% saline usually needs a central line or follows policy","Infusion pump; slow, controlled rate"],
+     edu:["Report shortness of breath, swelling or confusion"],
+     se:["Thirst","Vein irritation"],
+     ae:["Fluid overload, pulmonary edema","Hypernatremia","Cellular dehydration","Hyperglycemia (dextrose)"],
+     trap:"Hypertonic fluids pull water into the vessels fast. Patients with heart failure or kidney failure can go into pulmonary edema."},
+    {name:"Colloids (volume expanders)", pharm:"Colloid solution (protein or starch)", ther:"Plasma volume expander", stem:"n/a", ex:["albumin 5% and 25%","dextran","hetastarch"],
+     how:"Contain large molecules that stay in the blood vessels and pull fluid in from the tissues by oncotic pressure. Used for hypovolemia, burns, low albumin and large-volume paracentesis. Albumin 25% pulls in much more fluid than its own volume.",
+     mon:["BP, heart rate, CVP if available","Lung sounds, JVD (fluid overload)","Allergic reaction (rare)","Starches and dextran: bleeding, kidney injury (avoided in sepsis and critical illness)","Albumin: serum albumin, I&O"],
+     edu:["Report itching, shortness of breath or swelling"],
+     se:["Flushing","Fever, chills"],
+     ae:["Fluid overload, pulmonary edema","Anaphylactic reactions (rare)","Bleeding and kidney injury (starches, dextran)"]},
+    {name:"Alkalinizing agent", pharm:"Electrolyte (bicarbonate buffer)", ther:"Alkalinizer / treatment of metabolic acidosis", stem:"n/a", ex:["sodium bicarbonate"],
+     how:"Adds bicarbonate to buffer acid and raise blood pH. Used for severe metabolic acidosis, some overdoses (tricyclic antidepressants, salicylates) and as part of hyperkalemia treatment, since it shifts potassium into cells.",
+     mon:["ABGs: pH and HCO₃⁻","Potassium (falls as it moves into cells)","Sodium and fluid status (high sodium load)","IV site: extravasation damages tissue","Don't mix in the same line with calcium (precipitates)"],
+     edu:["Oral form: don't take for indigestion long-term without guidance"],
+     se:["Belching, bloating (oral)"],
+     ae:["Metabolic alkalosis","Hypokalemia","Hypernatremia, fluid overload","Tissue necrosis with extravasation"]}
+  ],
+  quiz:[
+    {t:"mc", s:"A patient is losing blood after surgery and needs volume replacement while blood is being prepared. Which fluid is most appropriate?",
+     o:["0.9% sodium chloride","0.45% sodium chloride","D5W at a fast rate","3% sodium chloride"],
+     a:[0], w:"Isotonic fluids stay in the vessels and expand blood volume. Hypotonic fluids and D5W leave the vessels, and 3% saline is for severe hyponatremia."},
+    {t:"mc", s:"Which IV fluid should the nurse question for a patient with a head injury and increased intracranial pressure?",
+     o:["0.45% sodium chloride","0.9% sodium chloride (NS)","3% sodium chloride (hypertonic)","Lactated Ringer's solution"],
+     a:[0], w:"Hypotonic fluids move water into cells, including brain cells, which worsens cerebral edema."},
+    {t:"mc", s:"Which solution should be hung with a unit of packed red blood cells?",
+     o:["0.9% sodium chloride","Lactated Ringer's solution","5% dextrose in water","D5 ½ normal saline"],
+     a:[0], w:"Only 0.9% saline is compatible with blood. Dextrose damages red cells and the calcium in LR can trigger clotting."},
+    {t:"sata", s:"A patient with heart failure is receiving IV fluids. Which findings suggest fluid overload? Select all that apply.",
+     o:["Crackles in the lung bases","Distended neck veins","Weight gain of 2 kg overnight","Poor skin turgor and dry mucosa","A falling blood pressure"],
+     a:[0,1,2], w:"Crackles, JVD and rapid weight gain signal fluid overload. Poor turgor, dry mucosa and falling BP suggest a fluid deficit."},
+    {t:"mc", s:"Which statement about lactated Ringer's is correct?",
+     o:["It contains potassium and calcium","It is the fluid hung with blood","It is a hypotonic maintenance fluid","It is best for increased ICP"],
+     a:[0], w:"LR is an isotonic fluid that contains sodium, potassium, calcium, chloride and lactate. It isn't compatible with blood."},
+    {t:"mc", s:"A patient receiving 25% albumin develops dyspnea and crackles. What is the most likely cause?",
+     o:["Fluid pulled into the vessels","An allergy to the albumin itself","Loss of fluid into the tissues","A drop in serum sodium level"],
+     a:[0], w:"Albumin pulls fluid from the tissues into the vessels. In a patient who can't handle the extra volume, this causes overload and pulmonary edema."}
+  ]
+},
+{
+  id:"blood", num:"10", group:"Fluids & electrolytes", title:"Blood products", kind:"drug", theme:"heme", diagram:"transfusion",
+  lede:"Blood products replace a specific part of the blood: red cells to carry oxygen, platelets and plasma to clot, and plasma proteins to expand volume or reverse anticoagulants. Every transfusion needs careful checking, close watching in the first 15 minutes and a plan for reactions.",
+  cards:[
+    {name:"Packed red blood cells (PRBCs)", pharm:"Blood component (red cells)", ther:"Oxygen-carrying capacity replacement", stem:"n/a", ex:["packed red blood cells","irradiated PRBCs","leukoreduced PRBCs","O-negative (emergency release)"],
+     how:"Red cells with most of the plasma removed. They raise hemoglobin and oxygen delivery; one unit raises Hgb about 1 g/dL (Hct about 3%) in an adult. Used for symptomatic anemia, active bleeding and usually when Hgb is under 7 g/dL (8 with heart disease), per facility guidelines. ABO and Rh compatibility is required.",
+     mon:["Consent; type and crossmatch; 18–20 gauge IV (larger in trauma)","Two licensed staff verify the client (two identifiers) and unit at the bedside against the order and blood bank tag","Baseline vital signs, then per policy (closely during the first 15 minutes)","Start slowly (about 2 mL/min) for the first 15 minutes and stay with the client","Blood filter tubing and 0.9% NaCl only; finish within 4 hours of leaving the blood bank","Hgb/Hct after transfusion; lung sounds and I&O for fluid overload"],
+     edu:["Report chills, itching, back pain, chest tightness or trouble breathing right away","Explain why the transfusion is needed and about how long it will take"],
+     se:["Mild fever","Itching or hives (mild allergic reaction)"],
+     ae:["Acute hemolytic reaction (ABO mismatch): fever, chills, back or flank pain, hypotension, dark urine","Anaphylaxis","TACO (fluid overload) and TRALI (acute lung injury)","Febrile non-hemolytic reaction","Hyperkalemia, hypocalcemia and hypothermia with massive transfusion","Infection (rare)"],
+     trap:"If a reaction is suspected: stop the transfusion, keep the IV open with 0.9% NaCl through new tubing, stay with the client, check vital signs and follow the reaction protocol (send the bag and tubing to the blood bank)."},
+    {name:"Platelets", pharm:"Blood component (platelets)", ther:"Hemostatic (platelet replacement)", stem:"n/a", ex:["apheresis platelets","pooled platelets"],
+     how:"Replace platelets in thrombocytopenia or platelet dysfunction, to stop bleeding or before a procedure. One apheresis unit raises the count by roughly 30,000–60,000/mm³. Stored at room temperature and agitated, so the risk of bacterial contamination is higher than for other components.",
+     mon:["Platelet count before and about 1 hour after","Bleeding: gums, petechiae, stool, urine, IV sites","Fever, chills (bacterial contamination or febrile reaction)","Infuse over about 30–60 minutes per policy; don't refrigerate"],
+     edu:["Report new bruising, nosebleeds or bleeding gums","Use a soft toothbrush and electric razor while the count is low"],
+     se:["Fever, chills","Itching"],
+     ae:["Allergic reaction","Septic reaction from bacterial contamination","TRALI"]},
+    {name:"Fresh frozen plasma (FFP)", pharm:"Blood component (plasma)", ther:"Clotting factor replacement", stem:"n/a", ex:["fresh frozen plasma","thawed plasma"],
+     how:"Contains all the clotting factors. Used for bleeding with multiple factor deficiencies (liver disease, DIC, massive transfusion) and to reverse warfarin when a factor concentrate isn't available. Must be ABO-compatible (Rh doesn't matter). Large volume, so overload is a risk.",
+     mon:["PT/INR and aPTT before and after","Lung sounds, BP, I&O (fluid overload, especially in heart or kidney failure)","Allergic reaction","Give soon after thawing per policy"],
+     edu:["Report shortness of breath, itching or swelling"],
+     se:["Itching","Mild fever"],
+     ae:["TACO","TRALI","Allergic or anaphylactic reaction"]},
+    {name:"Cryoprecipitate", pharm:"Blood component (plasma fraction)", ther:"Fibrinogen replacement", stem:"n/a", ex:["cryoprecipitated antihemophilic factor (cryo)"],
+     how:"A small volume rich in fibrinogen, factor VIII, von Willebrand factor and factor XIII. Used mainly for low fibrinogen in massive bleeding, DIC and postpartum hemorrhage. Usually pooled from several donors.",
+     mon:["Fibrinogen level","Signs of bleeding","Allergic reaction"],
+     edu:["Report itching, rash or shortness of breath"],
+     se:["Mild fever","Itching"],
+     ae:["Allergic reaction","Infection risk (pooled donors)"]},
+    {name:"Plasma derivatives and factor concentrates", pharm:"Plasma-derived protein products", ther:"Volume expander / anticoagulant reversal / immune globulin", stem:"n/a", ex:["albumin 5% and 25%","4-factor prothrombin complex concentrate (Kcentra)","IV immune globulin (IVIG)"],
+     how:"Made from pooled plasma and heat-treated, so there is no ABO matching. Albumin expands blood volume. 4-factor PCC rapidly reverses warfarin (given with IV vitamin K) in life-threatening bleeding with a small volume. IVIG supplies antibodies for immune deficiencies and autoimmune conditions.",
+     mon:["Albumin: BP, lung sounds, fluid overload","PCC: INR, signs of new clots (stroke, MI, DVT)","IVIG: slow start, vital signs, headache, kidney function, signs of anaphylaxis"],
+     edu:["Report chest pain, leg swelling, weakness or trouble speaking (clots after PCC)","Report severe headache or reduced urine after IVIG"],
+     se:["Flushing","Headache (IVIG)"],
+     ae:["Fluid overload (albumin)","Thrombosis (PCC)","Aseptic meningitis, kidney injury, anaphylaxis (IVIG)"]}
+  ],
+  quiz:[
+    {t:"mc", s:"Which solution should be used to prime the tubing for a unit of PRBCs?",
+     o:["0.9% sodium chloride","Lactated Ringer's solution","5% dextrose in water","0.45% sodium chloride"],
+     a:[0], w:"Only normal saline is compatible with blood. Dextrose damages red cells and the calcium in LR can trigger clotting."},
+    {t:"mc", s:"Ten minutes into a transfusion, the client has chills, low back pain and a BP of 88/50. What should the nurse do first?",
+     o:["Stop the transfusion","Slow the rate by half","Give acetaminophen","Recheck vitals in 15 minutes"],
+     a:[0], w:"These signs suggest an acute hemolytic reaction. Stop the blood, keep the line open with saline through new tubing and follow the reaction protocol."},
+    {t:"mc", s:"How long can a unit of PRBCs hang after it leaves the blood bank?",
+     o:["No more than 4 hours","Up to 8 hours if it is cool","Up to 12 hours on a pump","Up to 24 hours if refrigerated"],
+     a:[0], w:"Infusing beyond 4 hours increases the risk of bacterial growth."},
+    {t:"sata", s:"An older client with heart failure is receiving 2 units of PRBCs. Which findings suggest circulatory overload (TACO)? Select all that apply.",
+     o:["New crackles","Rising blood pressure","Distended neck veins","Hives on the chest","Low back pain"],
+     a:[0,1,2], w:"Crackles, hypertension and JVD point to fluid overload. Hives are allergic and back pain suggests hemolysis."},
+    {t:"mc", s:"A client on warfarin has an INR of 6.8 and a brain bleed. Which product reverses warfarin fastest?",
+     o:["4-factor PCC with IV vitamin K","Apheresis platelets, 2 units","Cryoprecipitate, pooled 10 units","Albumin 25% with oral vitamin K"],
+     a:[0], w:"PCC replaces factors II, VII, IX and X quickly in a small volume; vitamin K sustains the reversal."},
+    {t:"mc", s:"Which blood product is the best choice for a low fibrinogen level?",
+     o:["Cryoprecipitate","Platelets","Packed red blood cells","Albumin 5%"],
+     a:[0], w:"Cryoprecipitate is concentrated fibrinogen."}
+  ]
+},
+{
+  id:"final", num:"11", group:"Wrap-up", title:"Final review", kind:"final",
+  lede:"Mixed questions across every class. Most are NCLEX-style application items: read the scenario, then decide what matters most.",
+  quiz:[
+    {t:"mc", s:"Which post-op patient should the nurse see first?",
+     o:["On a morphine PCA, hard to arouse with RR 8","On cefazolin, asking when the next dose is due","On acetaminophen, reporting pain of 4 out of 10","On ibuprofen, reporting mild stomach upset"],
+     a:[0], w:"Oversedation with a respiratory rate of 8 signals opioid-induced respiratory depression, a life-threatening emergency."},
+    {t:"mc", s:"What is the pharmacologic class of midazolam?",
+     o:["Anxiolytic","Benzodiazepine","Sedative","General anesthetic"],
+     a:[1], w:"Benzodiazepine is the pharmacologic class (mechanism). Anxiolytic and sedative describe its therapeutic uses."},
+    {t:"mc", s:"Which drug and antidote are correctly paired?",
+     o:["Morphine – naloxone","Midazolam – naloxone","Propofol – flumazenil","Acetaminophen – vitamin K"],
+     a:[0], w:"Naloxone reverses opioids, flumazenil reverses benzodiazepines, propofol has no antidote, and acetylcysteine treats acetaminophen overdose."},
+    {t:"sata", s:"Which drugs can damage the kidneys? Select all that apply.",
+     o:["Gentamicin","Vancomycin","Ibuprofen","Acetaminophen at usual doses","Midazolam"],
+     a:[0,1,2], w:"Aminoglycosides, vancomycin and NSAIDs are nephrotoxic, and the risk adds up when they are combined. Acetaminophen at usual doses and midazolam aren't."},
+    {t:"mc", s:"A patient on long-term prednisone is scheduled for surgery. Which risk should the team plan for?",
+     o:["Adrenal crisis during surgical stress","A sharp drop in blood glucose during surgery","Rapid wound healing","Increased platelet count"],
+     a:[0], w:"Long-term steroids suppress the adrenal glands. Without stress dosing, the patient may become severely hypotensive during or after surgery."},
+    {t:"mc", s:"What is the therapeutic class of morphine?",
+     o:["Narcotic analgesic","Opioid agonist","Mu receptor agonist","Alkaloid"],
+     a:[0], w:"Narcotic (opioid) analgesic is the therapeutic class. Opioid or mu receptor agonist describes its mechanism."},
+    {t:"mc", s:"A patient who had anaphylaxis to penicillin needs surgical prophylaxis against MRSA. Which drug fits?",
+     o:["Vancomycin","Nafcillin","Ampicillin","Amoxicillin"],
+     a:[0], w:"Vancomycin covers MRSA and is not a beta-lactam. Nafcillin, ampicillin and amoxicillin are penicillins."},
+    {t:"mc", s:"Which pair of drugs both require watching for QT prolongation?",
+     o:["Methadone and azithromycin","Acetaminophen and ibuprofen","Cefazolin and cephalexin","Midazolam and lorazepam"],
+     a:[0], w:"Methadone and macrolides both prolong the QT interval; together the risk of torsades rises."},
+    {t:"mc", s:"A patient takes metronidazole and asks about a glass of wine with dinner. The nurse should say:",
+     o:["Avoid alcohol until 3 days after your last dose","One glass is fine as long as you take it with food","Wine is fine; only hard liquor interacts","Skip your evening dose on days you drink"],
+     a:[0], w:"Metronidazole with alcohol causes a disulfiram-like reaction: flushing, severe nausea and vomiting, headache and tachycardia."},
+    {t:"mc", s:"Which IV order should the nurse clarify before giving it?",
+     o:["Potassium chloride 10 mEq IV push","Potassium chloride 10 mEq in 100 mL over 1 hr","0.9% NaCl at 125 mL/hr after surgery","Lactated Ringer's 1 L bolus for hypotension"],
+     a:[0], w:"IV potassium is never pushed. It must be diluted and infused on a pump, usually no faster than 10 mEq/hr through a peripheral line."},
+    {t:"mc", s:"A patient on IV magnesium sulfate has absent knee reflexes. Which drug should be available?",
+     o:["Calcium gluconate","Sodium bicarbonate","Potassium chloride","Naloxone"],
+     a:[0], w:"Absent reflexes signal magnesium toxicity. Stop the infusion; calcium gluconate reverses the effects on the heart and muscles."},
+    {t:"mc", s:"Which fluid moves water into the cells?",
+     o:["0.45% sodium chloride","0.9% sodium chloride (NS)","3% sodium chloride (hypertonic)","Albumin 25% (colloid)"],
+     a:[0], w:"Hypotonic fluids such as 0.45% saline move water from the vessels into the cells."},
+    {t:"mc", s:"A post-op patient receives scheduled acetaminophen and ibuprofen and needs less oxycodone. What does this reflect?",
+     o:["Multimodal pain management","An opioid allergy","Developing tolerance to opioids","Undertreated pain"],
+     a:[0], w:"Combining non-opioid analgesics on a schedule targets pain through different mechanisms and lowers opioid needs and side effects."}
+  ]
+},
+{ id:"summary", num:"12", group:"Wrap-up", title:"Your results", kind:"summary" },
+{ id:"stems", num:"13", group:"Wrap-up", title:"Stem cheat sheet", kind:"stems" }
+];
+
+/* ============================================================
+   STEM TABLE (from the Unit 1 medication list, with corrections)
+   ============================================================ */
+const STEMS = [
+  ["Pain management",null],
+  ["Non-narcotic analgesic","Non-narcotic analgesic / antipyretic","n/a","acetaminophen","c"],
+  ["NSAID","Non-narcotic analgesic","-profen","fenoprofen, flurbiprofen, ibuprofen, ketoprofen, aspirin*","c"],
+  ["Opioid","Narcotic analgesic","n/a","oxycodone, hydrocodone, methadone, morphine, hydromorphone, fentanyl, tramadol, nalbuphine*","c"],
+  ["GABA-A receptor agonist","Sedative; general anesthetic","n/a","propofol","c"],
+  ["Glucocorticoid","Anti-inflammatory (list: steroid)","-sone / -olone / cort- (list: -one, cort)","dexamethasone, prednisolone, prednisone, clocortolone, fludrocortisone, hydrocortisone","c"],
+  ["Benzodiazepine","Anxiolytic, sedative","-azepam / -azolam (list: -am)","alprazolam, diazepam, midazolam, lorazepam","c"],
+  ["Antibiotics",null],
+  ["Aminoglycoside","Antibiotic","-mycin / -micin","gentamicin, neomycin, amikacin, tobramycin, streptomycin","h"],
+  ["Carbapenem","Antibiotic","-penem","imipenem, meropenem, ertapenem, doripenem","h"],
+  ["Cephalosporin","Antibiotic","cef- / ceph-","ceftriaxone, cefdinir, cefixime, cefazolin, cephalexin","h"],
+  ["Glycopeptide","Antibiotic","-vancin / -planin (list: -cin, -nin)","vancomycin, telavancin, teicoplanin*, ramoplanin*, decaplanin* (bleomycin* is chemotherapy)","h"],
+  ["Macrolide","Antibiotic","-thromycin","azithromycin, clarithromycin, erythromycin","h"],
+  ["Monobactam","Antibiotic","-onam","aztreonam, tigemonam*, carumonam*","h"],
+  ["Nitroimidazole","Antibacterial / antiprotozoal","-nidazole (list: -dazole)","metronidazole, tinidazole, dimetridazole*","h"],
+  ["Penicillin","Antibiotic","-cillin","amoxicillin, ampicillin, dicloxacillin, nafcillin, oxacillin","h"],
+  ["Fluids & electrolytes",null],
+  ["Electrolyte (salt)","Electrolyte replacement","n/a","potassium chloride, sodium chloride, calcium gluconate, calcium chloride, magnesium sulfate, sodium/potassium phosphate, sodium bicarbonate","c"],
+  ["Crystalloid","Volume replacement","n/a","0.9% NaCl, lactated Ringer's, 0.45% NaCl, D5W, D5 ½ NS, 3% NaCl","h"],
+  ["Colloid","Plasma volume expander","n/a","albumin, dextran, hetastarch","h"],
+  ["Blood products",null],
+  ["Blood component","Oxygen carrier / hemostatic","n/a","packed red blood cells, platelets, fresh frozen plasma, cryoprecipitate","h"],
+  ["Plasma derivative","Volume expander / reversal / immune globulin","n/a","albumin, 4-factor PCC, IVIG","h"]
+];
+const DRILL_GROUPS = [];
+let drillGroup = "";
+let currentId = "start";
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const KEY = "periop-decoder-v1";
+let state = {answers:{}};   // answers[qid] = {sel:[...], done:true, ok:bool}
+try{ const s = localStorage.getItem(KEY); if(s){ state = JSON.parse(s) || state; if(!state.answers) state.answers = {}; } }catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+// stable shuffle of options per question (seeded by question id) so order is consistent across visits
+function seeded(str){ let h = 2166136261; for(const c of str){ h ^= c.charCodeAt(0); h = Math.imul(h,16777619); } return function(){ h ^= h<<13; h ^= h>>>17; h ^= h<<5; return ((h>>>0)%100000)/100000; }; }
+SECTIONS.forEach(sec=>{ (sec.quiz||[]).forEach((q,i)=>{
+  q.id = sec.id + "-" + (i+1);
+  const r = seeded(q.id); const order = q.o.map((_,k)=>k);
+  for(let k=order.length-1;k>0;k--){ const j = Math.floor(r()*(k+1)); [order[k],order[j]]=[order[j],order[k]]; }
+  q.order = order;
+});});
+
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const quizSections = SECTIONS.filter(s=>s.quiz);
+const totalQ = quizSections.reduce((n,s)=>n+s.quiz.length,0);
+
+function secStats(sec){
+  let done=0, ok=0;
+  (sec.quiz||[]).forEach(q=>{ const a = state.answers[q.id]; if(a&&a.done){ done++; if(a.ok) ok++; } });
+  return {done, ok, total:(sec.quiz||[]).length};
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function renderNav(current){
+  const nav = document.getElementById("nav");
+  let lastGroup = "";
+  nav.innerHTML = SECTIONS.map(s=>{
+    let head = "";
+    if(s.group && s.group!==lastGroup){ lastGroup = s.group; head = `<li class="navgroup">${esc(s.group)}</li>`; }
+    let chip = "";
+    if(s.quiz){ const st = secStats(s); chip = `<span class="chip ${st.done===st.total?'done':''}">${st.ok}/${st.total}</span>`; }
+    return head + `<li><a href="#${s.id}" ${s.id===current?'aria-current="page"':''}><span class="num">${s.num}</span><span>${esc(s.title)}</span>${chip}</a></li>`;
+  }).join("");
+  let done=0; quizSections.forEach(s=>done+=secStats(s).done);
+  document.getElementById("ovText").textContent = done + " / " + totalQ;
+  document.getElementById("ovBar").style.width = (100*done/totalQ) + "%";
+}
+
+function pager(idx){
+  const prev = SECTIONS[idx-1], next = SECTIONS[idx+1];
+  return `<div class="pager">${prev?`<a class="btn ghost" href="#${prev.id}">← ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a class="btn" href="#${next.id}">${esc(next.title)} →</a>`:''}</div>`;
+}
+
+function card(c, sid, ci){
+  const list = a => `<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  return `<article class="dcard">
+    <div class="dhead">
+      <h3>${esc(c.name)}</h3><div class="cardTools">${sid!==undefined?`<button type="button" class="printbtn" data-print-card="${sid}|${ci}" aria-label="Print ${esc(c.name)}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/></svg>Print</button>`:""}<span class="stemTag">${esc(c.stem)}</span></div>
+      <div class="meta"><span><b>Pharmacologic class:</b> ${esc(c.pharm)}</span><span><b>Therapeutic class:</b> ${esc(c.ther)}</span></div>
+      <div class="ex">${c.ex.map(e=>`<span>${esc(e)}</span>`).join("")}</div>
+    </div>
+    <div class="dbody">
+      <div class="cell wide"><h4>How it works</h4><p>${esc(c.how)}</p></div>
+      <div class="cell"><h4>Monitoring &amp; safe administration</h4>${list(c.mon)}</div>
+      <div class="cell"><h4>Patient education</h4>${list(c.edu)}</div>
+      <div class="cell"><h4>Side effects</h4>${list(c.se)}</div>
+      <div class="cell adv"><h4>Adverse effects</h4>${list(c.ae)}</div>
+    </div>
+    ${c.trap?`<div class="dtrap"><b>Watch for:</b> ${esc(c.trap)}</div>`:""}
+  </article>`;
+}
+
+function diagram(kind){
+  if(kind==="nonopioidtable") return `
+  <section aria-labelledby="noH" style="display:flex;flex-direction:column;gap:10px">
+    <h3 id="noH">Acetaminophen, NSAIDs and aspirin compared</h3>
+    <div class="tablewrap"><table class="receptor">
+      <thead><tr><th></th><th>Pain</th><th>Fever</th><th>Inflammation</th><th>Platelets</th><th>Main risk</th></tr></thead>
+      <tbody>
+        <tr><td>acetaminophen</td><td>✓</td><td>✓</td><td>–</td><td>No effect</td><td>Liver (watch total daily dose)</td></tr>
+        <tr><td>NSAIDs (-profen)</td><td>✓</td><td>✓</td><td>✓</td><td>Reversible block</td><td>GI bleeding, kidneys, heart</td></tr>
+        <tr><td>aspirin</td><td>✓</td><td>✓</td><td>✓ (high dose)</td><td>Permanent block (7–10 days)</td><td>Bleeding, Reye syndrome, tinnitus</td></tr>
+      </tbody></table></div>
+    <p class="diagcap">Scheduled non-opioids are the base of multimodal pain control after surgery; they lower opioid needs.</p>
+  </section>`;
+  if(kind==="opioidsafety") return `
+  <section aria-labelledby="osH" style="display:flex;flex-direction:column;gap:10px">
+    <h3 id="osH">Opioid safety: check sedation first</h3>
+    <div class="lanes">
+      <div class="lane"><h4>Before every dose</h4><ol>
+        <li>Sedation level on your facility's scale</li>
+        <li>Respiratory rate, depth and pattern; SpO2 or capnography</li>
+        <li>Pain score and function</li>
+        <li>Higher risk: opioid-naive, older age, sleep apnea, other sedatives</li>
+      </ol></div>
+      <div class="lane"><h4>Too sedated or breathing slowly</h4><ol>
+        <li>Hold the opioid; stop the PCA or infusion</li>
+        <li>Stimulate the patient; support the airway; give oxygen</li>
+        <li>Give naloxone per protocol <span class="block">reversal</span></li>
+        <li>Notify the provider</li>
+      </ol></div>
+      <div class="lane"><h4>After naloxone</h4><ol>
+        <li>It may wear off before the opioid; keep monitoring</li>
+        <li>Small titrated doses avoid sudden severe pain and withdrawal</li>
+        <li>Repeat doses or an infusion may be needed</li>
+      </ol></div>
+    </div>
+  </section>`;
+  if(kind==="sedation") return `
+  <section aria-labelledby="sdH" style="display:flex;flex-direction:column;gap:10px">
+    <h3 id="sdH">The sedation continuum</h3>
+    <div class="flow">
+      <div class="node"><b>Minimal</b><small>Calm, answers normally; airway intact</small></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node"><b>Moderate</b><small>Responds to voice or light touch; airway usually intact</small></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node"><b>Deep</b><small>Responds only to repeated or painful stimulation; may need airway help</small></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node"><b>General anesthesia</b><small>Unarousable; airway and breathing must be supported</small></div>
+    </div>
+    <p class="diagcap">Patients can slip deeper than intended, so monitoring and rescue equipment must match the next level down. Reversal: flumazenil for benzodiazepines, naloxone for opioids, none for propofol.</p>
+  </section>`;
+  if(kind==="betalactam") return `
+  <section aria-labelledby="blH" style="display:flex;flex-direction:column;gap:10px">
+    <h3 id="blH">Beta-lactam family and allergy risk</h3>
+    <div class="tablewrap"><table class="receptor">
+      <thead><tr><th>Class</th><th>Stem</th><th>Cross-reactivity with penicillin allergy</th><th>Key point</th></tr></thead>
+      <tbody>
+        <tr><td>Penicillins</td><td>-cillin</td><td>Same class</td><td>Most common drug allergy</td></tr>
+        <tr><td>Cephalosporins</td><td>cef-, ceph-</td><td>Low</td><td>Cefazolin is the usual surgical prophylaxis</td></tr>
+        <tr><td>Carbapenems</td><td>-penem</td><td>Very low</td><td>Broadest spectrum; lower valproic acid levels</td></tr>
+        <tr><td>Monobactams</td><td>-onam</td><td>Almost none (except ceftazidime allergy)</td><td>Gram-negative only</td></tr>
+        <tr><td>Glycopeptides (not beta-lactams)</td><td>-vancin</td><td>None</td><td>MRSA; infuse slowly; watch kidneys</td></tr>
+      </tbody></table></div>
+    <p class="diagcap">Ask what the reaction was: a mild rash and anaphylaxis lead to different choices. Surgical prophylaxis: cefazolin within 60 minutes before incision; vancomycin within 120 minutes.</p>
+  </section>`;
+  if(kind==="levels") return `
+  <section aria-labelledby="lvH" style="display:flex;flex-direction:column;gap:10px">
+    <h3 id="lvH">Peak and trough levels</h3>
+    <div class="tablewrap"><table class="receptor">
+      <thead><tr><th>Level</th><th>When it's drawn</th><th>What it tells you</th></tr></thead>
+      <tbody>
+        <tr><td>Trough</td><td>Just before the next dose</td><td>Whether the drug is clearing; too high means kidney and ear toxicity risk</td></tr>
+        <tr><td>Peak</td><td>About 30 minutes after the infusion ends (per protocol)</td><td>Whether the dose is high enough to kill the bacteria</td></tr>
+      </tbody></table></div>
+    <p class="diagcap">Aminoglycosides and vancomycin both damage the kidneys, and aminoglycosides and loop diuretics both damage hearing. Combinations add up the risk. Exact timing and targets follow your facility's protocol.</p>
+  </section>`;
+  if(kind==="lytes") return `
+  <section aria-labelledby="lyH" style="display:flex;flex-direction:column;gap:10px">
+    <h3 id="lyH">Normal ranges and the one rule to remember</h3>
+    <div class="tablewrap"><table class="receptor">
+      <thead><tr><th>Electrolyte</th><th>Normal (adult)</th><th>Key safety rule</th></tr></thead>
+      <tbody>
+        <tr><td>Potassium</td><td>3.5–5.0 mEq/L</td><td>Never IV push; diluted, on a pump; check urine output first</td></tr>
+        <tr><td>Sodium</td><td>135–145 mEq/L</td><td>Correct slowly; too fast damages the brain</td></tr>
+        <tr><td>Calcium</td><td>9.0–10.5 mg/dL</td><td>Slow IV with a cardiac monitor; protect the IV site</td></tr>
+        <tr><td>Magnesium</td><td>1.3–2.1 mEq/L</td><td>Check reflexes and breathing; calcium gluconate is the antidote</td></tr>
+        <tr><td>Phosphorus</td><td>3.0–4.5 mg/dL</td><td>Moves opposite to calcium</td></tr>
+      </tbody></table></div>
+    <p class="diagcap">Ranges vary slightly between labs and references. Use your facility's values and protocols.</p>
+  </section>`;
+  if(kind==="tonicity") return `
+  <section aria-labelledby="tnH" style="display:flex;flex-direction:column;gap:10px">
+    <h3 id="tnH">Where does the water go?</h3>
+    <div class="tablewrap"><table class="receptor">
+      <thead><tr><th>Type</th><th>Water moves</th><th>Examples</th><th>Use with caution in</th></tr></thead>
+      <tbody>
+        <tr><td>Isotonic</td><td>Stays in the vessels</td><td>0.9% NaCl, LR</td><td>Heart failure, kidney failure</td></tr>
+        <tr><td>Hypotonic</td><td>Into the cells</td><td>0.45% NaCl, D5W (once dextrose is used)</td><td>Head injury, increased ICP, burns</td></tr>
+        <tr><td>Hypertonic</td><td>Out of the cells into the vessels</td><td>3% NaCl, D5 ½ NS, D5LR</td><td>Heart failure, kidney failure, dehydrated cells</td></tr>
+        <tr><td>Colloid</td><td>Pulled from tissues into the vessels</td><td>Albumin</td><td>Heart failure</td></tr>
+      </tbody></table></div>
+    <p class="diagcap">Picture the cell as a sponge: hypotonic fluid soaks it, hypertonic fluid wrings it out, isotonic fluid leaves it alone.</p>
+  </section>`;
+  if(kind==="transfusion") return `
+  <section aria-labelledby="txH" style="display:flex;flex-direction:column;gap:10px">
+    <h3 id="txH">Transfusion reactions at a glance</h3>
+    <div class="tablewrap"><table class="receptor">
+      <thead><tr><th>Reaction</th><th>Key signs</th><th>When</th></tr></thead>
+      <tbody>
+        <tr><td>Acute hemolytic</td><td>Fever, chills, back or flank pain, hypotension, dark urine, a sense of doom</td><td>Often within the first 15 minutes</td></tr>
+        <tr><td>Febrile non-hemolytic</td><td>Fever, chills, headache</td><td>During or soon after</td></tr>
+        <tr><td>Allergic or anaphylactic</td><td>Itching, hives; wheezing, hypotension, swelling in anaphylaxis</td><td>Minutes after starting</td></tr>
+        <tr><td>TACO (circulatory overload)</td><td>Dyspnea, crackles, hypertension, JVD</td><td>During or within hours, worse with fast rates</td></tr>
+        <tr><td>TRALI (lung injury)</td><td>Sudden dyspnea, hypoxemia, fever, hypotension, bilateral infiltrates</td><td>Within 6 hours</td></tr>
+      </tbody></table></div>
+    <p class="diagcap">For any suspected reaction: stop the transfusion, keep the line open with 0.9% NaCl through new tubing, stay with the client and follow your facility's reaction protocol.</p>
+  </section>`;
+  return "";
+}
+
+function renderQuiz(sec){
+  const st = secStats(sec);
+  return `<section class="quiz" aria-labelledby="qh-${sec.id}">
+    <div class="quizHead"><div><div class="eyebrow">CHECK YOUR UNDERSTANDING</div><h2 id="qh-${sec.id}">${sec.kind==="final"?"Final review":"Section check"}</h2></div>
+      <div style="display:flex;gap:10px;align-items:center"><span class="score">${st.ok} correct · ${st.done}/${st.total} answered</span><button class="btn ghost" type="button" data-reset="${sec.id}" style="font-size:.8rem;padding:6px 10px">Retry section</button></div></div>
+    ${sec.quiz.map((q,i)=>renderQ(q,i)).join("")}
+  </section>`;
+}
+
+function renderQ(q,i){
+  const a = state.answers[q.id] || {sel:[]};
+  const multi = q.t==="sata";
+  const opts = q.order.map(k=>{
+    let cls = "opt";
+    if(a.done){
+      const chosen = a.sel.includes(k), right = q.a.includes(k);
+      if(chosen && right) cls += " correct"; else if(chosen && !right) cls += " wrong"; else if(!chosen && right) cls += " missed";
+    }
+    return `<label class="${cls}"><input type="${multi?'checkbox':'radio'}" name="${q.id}" value="${k}" ${a.sel.includes(k)?'checked':''} ${a.done?'disabled':''} data-q="${q.id}"><span>${esc(q.o[k])}</span></label>`;
+  }).join("");
+  let foot = "";
+  if(a.done){
+    foot = `<div class="verdict ${a.ok?'ok':'no'}">${a.ok?'Correct.':(multi?'Not quite. Dashed outlines show answers you missed.':'Not quite. The correct answer is outlined in green.')}</div><div class="why">${esc(q.w)}</div>`;
+  } else {
+    foot = `<div class="qfoot"><button class="btn" type="button" data-check="${q.id}" ${a.sel.length?'':'disabled'}>Check answer</button></div>`;
+  }
+  return `<div class="q" id="q-${q.id}"><div class="qn">QUESTION ${i+1}${multi?'<span class="tag">SELECT ALL THAT APPLY</span>':''}</div><div class="stemQ">${esc(q.s)}</div><div class="opts" role="${multi?'group':'radiogroup'}" aria-label="Answer choices">${opts}</div>${foot}</div>`;
+}
+
+function stemTable(){
+  return `<div class="tablewrap"><table>
+    <thead><tr><th>Pharmacologic class</th><th>Therapeutic class</th><th>Stem</th><th>Examples on your list</th></tr></thead>
+    <tbody>${STEMS.map(r=> r[1]===null ? `<tr class="groupRow"><td colspan="4">${esc(r[0])}</td></tr>`
+      : `<tr class="${r[4]}"><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><span class="stem">${esc(r[2])}</span></td><td>${esc(r[3])}</td></tr>`).join("")}</tbody>
+  </table></div>
+  <p class="diagcap">* Does not follow the stem. Learn these by name; each one is flagged on its drug card.</p>`;
+}
+
+function render(){
+  let id = viewId;
+  if(!id){ try{ id = (location.hash||"").replace("#",""); }catch(e){} }
+  id = id || "start";
+  const idx = Math.max(0, SECTIONS.findIndex(s=>s.id===id));
+  const sec = SECTIONS[idx];
+  currentId = sec.id;
+  renderNav(sec.id);
+  const main = document.getElementById("main");
+  let h = "";
+  if(sec.kind==="intro"){
+    h = `<div class="view">
+      <header style="display:flex;flex-direction:column;gap:10px"><div class="eyebrow">UNIT 1 · PERIOPERATIVE</div><h1>Perioperative Drug Decoder</h1>
+      <p class="lede">Every medication on the Unit 1 list, organized by class: non-opioid and opioid pain relievers, sedation and anesthesia, glucocorticoids, the antibiotics used around surgery, electrolyte replacement, IV fluids and blood products. Learn to read a drug name, then work through each class: how it works, what you monitor, what you teach, and what can go wrong. Each section ends with questions that explain the answer as soon as you check it.</p></header>
+      <section class="panel"><h3 style="margin-bottom:10px">By the end, you should be able to</h3><ol class="objectives">
+        <li>Use prefixes, roots and suffixes to identify the class of a perioperative drug.</li>
+        <li>Tell the pharmacologic class (how it works) from the therapeutic class (what it treats).</li>
+        <li>Explain the mechanism of action of each class in plain language.</li>
+        <li>Identify the assessments, labs and hold parameters for safe administration.</li>
+        <li>Teach patients how to take each drug safely and what to report.</li>
+        <li>Distinguish common side effects from adverse effects that need action.</li>
+      </ol></section>
+      <div class="steps">
+        <div class="panel"><span class="eyebrow">STEP 1</span><b>Read the labels</b><p>Each drug class is a card with the same six parts, so you can compare classes side by side.</p></div>
+        <div class="panel"><span class="eyebrow">STEP 2</span><b>Check yourself</b><p>Answer every question at the end of the section. You'll see the rationale right away.</p></div>
+        <div class="panel"><span class="eyebrow">STEP 3</span><b>Review your results</b><p>The results page shows your score by section and lists the topics to revisit.</p></div>
+      </div>
+      <p class="diagcap">Your answers are saved in this browser only. Use “Retry section” to clear one section, or “Start over” to clear everything.</p>
+      ${pager(idx)}</div>`;
+  } else if(sec.kind==="decode"){
+    const g = DRILL_GROUPS.find(x=>x.id===drillGroup) || DRILL_GROUPS[0];
+    h = `<div class="view">
+      <header style="display:flex;flex-direction:column;gap:10px"><div class="eyebrow">SECTION ${sec.num}</div><h2>${esc(sec.title)}</h2><p class="lede">${esc(sec.lede)}</p></header>
+      <section class="panel" aria-labelledby="readH" style="display:flex;flex-direction:column;gap:14px">
+        <div><span class="eyebrow">HABIT 1</span><h3 id="readH">Learn the class, not the drug</h3></div>
+        <p class="prose" style="max-width:68ch">Drugs in a class share a mechanism, monitoring, teaching and adverse effects. Learn one key drug (the prototype) well, then notice how the others differ. The stem tells you which class you're looking at.</p>
+        <div class="decodeSteps">
+          <div class="dstep"><span class="eyebrow">1 · FIND THE STEM</span><p class="big mono">ibu<mark>profen</mark></p></div>
+          <div class="dstep"><span class="eyebrow">2 · PHARMACOLOGIC CLASS</span><p class="big">NSAID</p><small>How it works</small></div>
+          <div class="dstep"><span class="eyebrow">3 · THERAPEUTIC CLASS</span><p class="big">Non-narcotic analgesic</p><small>What it treats</small></div>
+        </div>
+        <p class="diagcap">Several pharmacologic classes can share one therapeutic class: acetaminophen and the NSAIDs work differently but are both non-narcotic analgesics. Stems don't always hold, so each card flags the exceptions. The full list is on the <a href="#stems">Stem cheat sheet</a>.</p>
+      </section>
+      <section class="panel" aria-labelledby="mechH" style="display:flex;flex-direction:column;gap:14px">
+        <div><span class="eyebrow">HABIT 2</span><h3 id="mechH">Let the mechanism do the work</h3></div>
+        <p class="prose" style="max-width:68ch">Once you know how a drug works, most of the nursing care follows. Ask the same questions in the same order for every class, the way each drug card is laid out.</p>
+        <div class="flow">
+          <div class="node"><b>How it works</b><small>Morphine stimulates <b>mu opioid receptors</b> in the brain, spinal cord and gut.</small></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="node"><b>Expected effect</b><small>Pain relief, plus sedation, slower breathing, constipation and small pupils.</small></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="node"><b>Too much of it</b><small>Oversedation and respiratory depression (adverse effects)</small></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="node"><b>What you check</b><small>Sedation level and respiratory rate before every dose; SpO2; pain score; bowel function</small></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="node"><b>What you teach</b><small>Report drowsiness; prevent constipation; no alcohol or sleep aids; store it securely</small></div>
+        </div>
+        <p class="diagcap"><b>Side effects</b> are expected and usually mild (constipation, itching); teach patients to expect them. <b>Adverse effects</b> are harmful (respiratory depression) and need action.</p>
+      </section>
+      <section aria-labelledby="studyH" style="display:flex;flex-direction:column;gap:12px">
+        <div><span class="eyebrow">HABIT 3</span><h3 id="studyH">Study in ways that stick</h3></div>
+        <div class="steps">
+          <div class="panel"><b>Quiz yourself</b><p>Answer the section check before you reread anything. Pulling facts out of memory builds recall far better than rereading or highlighting.</p></div>
+          <div class="panel"><b>Space it out</b><p>Several short sessions over a week beat one long one. Come back to a section a few days later and retry its questions.</p></div>
+          <div class="panel"><b>Mix it up</b><p>Once you know a few classes, practice them together. Telling a cephalosporin from a carbapenem is what exams test.</p></div>
+          <div class="panel"><b>Explain the why</b><p>Say out loud why a finding matters: “Sedation is checked before every opioid dose because…” If you can explain it, you can apply it.</p></div>
+        </div>
+      </section>
+      ${renderQuiz(sec)}
+      ${pager(idx)}</div>`;
+  } else if(sec.kind==="drug"){
+    h = `<div class="view ${sec.theme==='heme'?'heme':''}">
+      <header style="display:flex;flex-direction:column;gap:10px"><div class="secHead"><div class="eyebrow">SECTION ${sec.num}</div><button type="button" class="printbtn" data-print-section="${sec.id}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/></svg>Print this section</button></div><h2>${esc(sec.title)}</h2><p class="lede">${esc(sec.lede)}</p></header>
+      ${sec.diagram?sec.diagram.split(" ").map(diagram).join(""):""}
+      <div class="cards">${sec.cards.map((c,i)=>card(c,sec.id,i)).join("")}</div>
+      ${renderQuiz(sec)}
+      ${pager(idx)}</div>`;
+  } else if(sec.kind==="final"){
+    h = `<div class="view">
+      <header style="display:flex;flex-direction:column;gap:10px"><div class="eyebrow">SECTION ${sec.num}</div><h2>${esc(sec.title)}</h2><p class="lede">${esc(sec.lede)}</p></header>
+      ${renderQuiz(sec)}
+      ${pager(idx)}</div>`;
+  } else if(sec.kind==="stems"){
+    h = `<div class="view">
+      <header style="display:flex;flex-direction:column;gap:10px"><div class="secHead"><div class="eyebrow">REFERENCE</div><button type="button" class="printbtn" data-print-section="stems"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/></svg>Print cheat sheet</button></div><h2>Stem cheat sheet</h2>
+      <p class="lede">Every class in this activity, with its stem and the examples from your Unit 1 medication list. Use it to review, not as the place to start.</p></header>
+      ${stemTable()}
+      ${pager(idx)}</div>`;
+  } else {
+    let tot=0, ok=0, done=0;
+    const rows = quizSections.map(s=>{ const st = secStats(s); tot+=st.total; ok+=st.ok; done+=st.done;
+      const pct = st.done? Math.round(100*st.ok/st.total) : null;
+      const pill = st.done<st.total ? `<span class="pill none">${st.done}/${st.total} answered</span>` : pct>=80?`<span class="pill ok">Solid</span>`:pct>=60?`<span class="pill mid">Review</span>`:`<span class="pill low">Revisit</span>`;
+      return `<a class="sumcard" href="#${s.id}" style="text-decoration:none;color:inherit"><span class="eyebrow">${s.num}</span><b>${esc(s.title)}</b><span class="big">${st.ok}/${st.total}</span>${pill}</a>`; }).join("");
+    const misses = [];
+    quizSections.forEach(s=>s.quiz.forEach((q,i)=>{ const a = state.answers[q.id]; if(a&&a.done&&!a.ok) misses.push(`<li><a href="#${s.id}">${esc(s.title)}, question ${i+1}</a>: ${esc(q.s)}</li>`); }));
+    h = `<div class="view">
+      <header style="display:flex;flex-direction:column;gap:10px"><div class="eyebrow">RESULTS</div><h2>Your results</h2>
+      <p class="lede">${done===0?"You haven't answered any questions yet. Start with How to learn pharmacology.":`You've answered ${done} of ${tot} questions and got ${ok} correct (${Math.round(100*ok/Math.max(done,1))}% of those answered).`}</p></header>
+      <div class="sumgrid">${rows}</div>
+      <section class="panel" style="display:flex;flex-direction:column;gap:10px"><h3>Questions to revisit</h3>
+        ${misses.length?`<ol class="misslist">${misses.join("")}</ol>`:`<p class="diagcap">${done?"None. Nice work.":"Missed questions will be listed here."}</p>`}</section>
+      ${pager(idx)}</div>`;
+  }
+  main.innerHTML = h;
+  window.scrollTo(0,0);
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+document.addEventListener("change", e=>{
+  const inp = e.target.closest("input[data-q]"); if(!inp) return;
+  const qid = inp.dataset.q; const a = state.answers[qid] || {sel:[]}; if(a.done) return;
+  const k = +inp.value;
+  if(inp.type==="radio") a.sel = [k];
+  else a.sel = inp.checked ? [...new Set([...a.sel,k])] : a.sel.filter(x=>x!==k);
+  state.answers[qid] = a; save();
+  const btn = document.querySelector(`[data-check="${qid}"]`); if(btn) btn.disabled = !a.sel.length;
+});
+document.addEventListener("click", e=>{
+  const chk = e.target.closest("[data-check]");
+  if(chk){
+    const qid = chk.dataset.check; let q; SECTIONS.forEach(s=>(s.quiz||[]).forEach(x=>{ if(x.id===qid) q=x; }));
+    const a = state.answers[qid]; if(!a||!a.sel.length) return;
+    const sel = [...a.sel].sort(), ans = [...q.a].sort();
+    a.ok = sel.length===ans.length && sel.every((v,i)=>v===ans[i]); a.done = true; save();
+    const sec = SECTIONS.find(s=>(s.quiz||[]).includes(q));
+    document.getElementById("q-"+qid).outerHTML = renderQ(q, sec.quiz.indexOf(q));
+    renderNav(sec.id);
+    const st = secStats(sec); const sc = document.querySelector(".score"); if(sc) sc.textContent = `${st.ok} correct · ${st.done}/${st.total} answered`;
+    return;
+  }
+  const rs = e.target.closest("[data-reset]");
+  if(rs){ const sec = SECTIONS.find(s=>s.id===rs.dataset.reset); sec.quiz.forEach(q=>delete state.answers[q.id]); save(); render(); return; }
+  const tg = e.target.closest("[data-group]");
+  if(tg){ drillGroup = tg.dataset.group; const y = window.scrollY; render(); window.scrollTo(0,y); return; }
+  const fl = e.target.closest("[data-flip]");
+  if(fl){ const on = fl.getAttribute("aria-pressed")!=="true"; fl.setAttribute("aria-pressed", on); fl.querySelector(".back").hidden = !on; fl.querySelector(".hint").textContent = on?"Tap to hide":"Tap to reveal"; return; }
+});
+document.getElementById("resetAll").addEventListener("click", ()=>{
+  const b = document.getElementById("resetAll");
+  if(b.dataset.confirm){ state = {answers:{}}; save(); delete b.dataset.confirm; b.textContent="Start over"; render(); }
+  else { b.dataset.confirm = "1"; b.textContent = "Click again to clear all answers"; setTimeout(()=>{ delete b.dataset.confirm; b.textContent="Start over"; }, 4000); }
+});
+let viewId = "";
+/* ============================================================
+   PRINTING
+   Standalone file: prints from a hidden frame.
+   Published page (printing is blocked there): saves a print-ready copy
+   that opens its own print dialog.
+   ============================================================ */
+const UNIT_LABEL = "UNIT 1 · PERIOPERATIVE", APP_TITLE = "Perioperative Drug Decoder";
+function inViewer(){ try{ return !!(window.claude && typeof window.claude.use === "function"); }catch(e){ return false; } }
+function toast(msg){
+  const t = document.getElementById("toast"); if(!t) return;
+  t.textContent = msg; t.hidden = false; clearTimeout(toast._t);
+  toast._t = setTimeout(()=>{ t.hidden = true; }, 6000);
+}
+function fileSafe(x){ return String(x).replace(/[^A-Za-z0-9 &()-]+/g," ").replace(/\s+/g," ").trim().slice(0,80) || "Printout"; }
+function printDoc(title, bodyHtml, heme){
+  const css = document.querySelector("style").textContent;
+  return '<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="utf-8"><title>' + esc(title) + '</title>'
+   + '<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">'
+   + '<style>' + css + '\nbody{background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+   + 'main.printdoc{max-width:960px;margin:0 auto;padding:24px}.printbtn,.abcd,#toast{display:none !important}'
+   + '.dcard,.lane,.panel,tr{break-inside:avoid;page-break-inside:avoid}h2,h3{break-after:avoid}'
+   + '.printbar{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--rule);padding-bottom:10px}'
+   + '@media print{.printbar button{display:none}main.printdoc{padding:0}@page{margin:0.5in}}</style></head>'
+   + '<body><main class="printdoc"><div class="view' + (heme?' heme':'') + '">'
+   + '<div class="printbar"><span class="eyebrow">' + esc(UNIT_LABEL + " · " + APP_TITLE) + '</span><button class="btn" type="button" onclick="window.print()">Print</button></div>'
+   + bodyHtml + '</div></main>'
+   + '<scr'+'ipt>window.addEventListener("load",function(){setTimeout(function(){try{window.print()}catch(e){}},500)});</scr'+'ipt></body></html>';
+}
+async function doPrint(title, bodyHtml, heme){
+  const html = printDoc(title, bodyHtml, heme);
+  if(inViewer()){
+    let dl = null;
+    try{ dl = await window.claude.use("downloads"); }catch(e){}
+    if(!dl){ toast("Printing isn't available in this view. Open the downloaded HTML file in your browser to print."); return; }
+    try{
+      await dl.save({filename: fileSafe(title) + ".html", data: html});
+      toast("Saved. Open the file and the print window appears; choose Save as PDF if you'd rather keep a PDF.");
+    }catch(err){
+      if(err && err.code === "declined") return;
+      if(err && err.code === "rate_limited"){ toast("A save prompt is already open. Finish that one first."); return; }
+      toast("This view couldn't save the printable copy. Use the downloadable HTML file to print instead.");
+    }
+    return;
+  }
+  try{
+    let f = document.getElementById("printFrame"); if(f) f.remove();
+    f = document.createElement("iframe");
+    f.id = "printFrame"; f.title = "Print preview"; f.setAttribute("aria-hidden","true"); f.tabIndex = -1;
+    f.style.cssText = "position:fixed;left:-10000px;top:0;width:900px;height:1200px;border:0;";
+    document.body.appendChild(f);
+    f.srcdoc = html;
+  }catch(e){ toast("Your browser blocked printing. Try Ctrl+P (Cmd+P on a Mac)."); }
+}
+function sectionPrintBody(sec){
+  if(sec.kind==="stems") return '<header style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">REFERENCE</div><h2>Stem cheat sheet</h2></header>' + stemTable();
+  return '<header style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">SECTION ' + esc(sec.num) + '</div><h2>' + esc(sec.title) + '</h2><p class="lede">' + esc(sec.lede) + '</p></header>'
+    + (sec.diagram ? sec.diagram.split(" ").filter(d=>d!=="abcd").map(diagram).join("") : "")
+    + '<div class="cards">' + sec.cards.map(c=>card(c)).join("") + '</div>';
+}
+document.addEventListener("click", e=>{
+  const pc = e.target.closest("[data-print-card]");
+  if(pc){
+    const [sid, ci] = pc.dataset.printCard.split("|");
+    const sec = SECTIONS.find(x=>x.id===sid); const c = sec && sec.cards[+ci]; if(!c) return;
+    doPrint(c.name, '<div class="eyebrow">' + esc(sec.title.toUpperCase()) + '</div>' + card(c), sec.theme==="heme");
+    return;
+  }
+  const ps = e.target.closest("[data-print-section]");
+  if(ps){
+    const sec = SECTIONS.find(x=>x.id===ps.dataset.printSection); if(!sec) return;
+    doPrint(sec.kind==="stems" ? "Stem cheat sheet" : sec.title, sectionPrintBody(sec), sec.theme==="heme");
+  }
+});
+function go(id){
+  viewId = id; render();
+  try{ history.replaceState(null, "", "#"+id); }catch(e){}
+}
+// Navigate with script instead of relying on hash links, which some viewers block.
+document.addEventListener("click", e=>{
+  const a = e.target.closest('a[href^="#"]'); if(!a) return;
+  const id = a.getAttribute("href").slice(1);
+  if(!SECTIONS.some(s=>s.id===id)) return;
+  e.preventDefault(); go(id);
+}, true);
+window.addEventListener("hashchange", ()=>{ try{ const h = location.hash.replace("#",""); if(h && h!==viewId){ viewId = h; render(); } }catch(e){} });
+render();
+</script>
+</body>
+</html>

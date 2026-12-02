@@ -220,6 +220,11 @@ nav .navgroup:first-child{padding-top:0}
 @media (prefers-reduced-motion:no-preference){
   .opt,.flip{transition:background .15s,border-color .15s}
 }
+
+/* narrow-screen fixes */
+*{min-width:0}
+.pager .btn{white-space:normal;max-width:100%}
+.opt span,.q,.lede{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -500,7 +505,7 @@ const SECTIONS = [
      o:["Too much thyroid hormone","Too little thyroid hormone","An allergic reaction","Expected adjustment symptoms"],
      a:[0], w:"Overtreatment with thyroid hormone produces hyperthyroid symptoms. Hold the dose and notify the provider; TSH will be checked."},
     {t:"mc", s:"A patient taking methimazole reports a sore throat and fever of 101.8°F. What should the nurse do?",
-     o:["Report it right away; a CBC is needed","Suggest throat lozenges and fluids","Tell her to double the next dose","Reassure her that a cold is unrelated"],
+     o:["Hold the dose and expect a CBC to be drawn","Suggest throat lozenges and extra fluids for now","Tell her to double the next dose","Reassure her that a cold is unrelated"],
      a:[0], w:"Thionamides can cause agranulocytosis. Fever or sore throat may be the first sign of a dangerously low white count."},
     {t:"mc", s:"A pregnant patient in her first trimester has hyperthyroidism. Which drug is usually preferred?",
      o:["Propylthiouracil","Methimazole","Radioactive iodine","Liothyronine"],
@@ -551,7 +556,7 @@ const SECTIONS = [
      o:["Coronary vasoconstriction causing ischemia","An expected effect of rising BP","A sign that sepsis is resolving","Hyponatremia caused by water loss in the urine"],
      a:[0], w:"Vasopressin constricts blood vessels, including coronary arteries. Chest pain or ECG changes need immediate reporting."},
     {t:"mc", s:"A 12-year-old on somatropin develops a limp and knee pain. What should the nurse do?",
-     o:["Report it; it may be a hip problem","Reassure the family that growing pains are normal","Apply ice and recheck in one week","Increase the dose to speed growth"],
+     o:["Keep him off the leg; it may be a hip problem","Reassure the family that growing pains are normal","Apply ice and recheck in one week","Increase the dose to speed growth"],
      a:[0], w:"Growth hormone therapy can cause slipped capital femoral epiphysis, which often shows up as knee or hip pain and a limp."},
     {t:"mc", s:"Which lab should be monitored in a patient taking somatropin?",
      o:["Blood glucose","Serum potassium","Hemoglobin","Serum amylase"],

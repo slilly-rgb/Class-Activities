@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protection Drug Decoder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a pharmacy-label reference — sticky section rail on the left, one section at a time on the right; every drug class is a "label" card, every section ends in a check. */
+:root{
+  --paper:#f6f7f8;
+  --card:#ffffff;
+  --ink:#16202b;
+  --muted:#56616d;
+  --rule:#d9dee3;
+  --accent:#a3172f;      /* cardiac crimson */
+  --accent-soft:#f8e6e9;
+  --heme:#1f4f86;        /* hematology blue */
+  --heme-soft:#e4edf8;
+  --good:#1d6b42; --good-soft:#e2f2e8;
+  --bad:#a12a1b;  --bad-soft:#fbe7e3;
+  --warn:#8a5a00; --warn-soft:#fbf0d9;
+  --display:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#11161c; --card:#19212a; --ink:#e7ecf1; --muted:#9aa6b2; --rule:#2c3640;
+    --accent:#ef6b7f; --accent-soft:#3a1d24; --heme:#7fb0ea; --heme-soft:#1a2a3d;
+    --good:#6fd39b; --good-soft:#163024; --bad:#f08a78; --bad-soft:#3a1d18; --warn:#e8b65a; --warn-soft:#352813;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#11161c; --card:#19212a; --ink:#e7ecf1; --muted:#9aa6b2; --rule:#2c3640;
+  --accent:#ef6b7f; --accent-soft:#3a1d24; --heme:#7fb0ea; --heme-soft:#1a2a3d;
+  --good:#6fd39b; --good-soft:#163024; --bad:#f08a78; --bad-soft:#3a1d18; --warn:#e8b65a; --warn-soft:#352813;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:2.1rem;font-weight:700}
+h2{font-size:1.65rem;font-weight:700}
+h3{font-size:1.25rem;font-weight:600}
+h4{font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+p{margin:0}
+a{color:var(--heme)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--heme);outline-offset:2px}
+.mono{font-family:var(--mono)}
+
+.shell{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100%}
+.rail{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:24px 16px;border-right:1px solid var(--rule);background:var(--card);display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;flex-direction:column;gap:4px}
+.brand .rx{font-family:var(--mono);font-size:.75rem;color:var(--accent);letter-spacing:.08em}
+.brand b{font-family:var(--display);font-size:1.2rem}
+.brand span{font-size:.82rem;color:var(--muted)}
+nav ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+nav a{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;text-decoration:none;color:var(--ink);font-size:.92rem}
+nav a:hover{background:var(--paper)}
+nav a[aria-current="page"]{background:var(--accent-soft);color:var(--ink);font-weight:600}
+nav .num{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+nav .chip{font-family:var(--mono);font-size:.7rem;padding:1px 6px;border-radius:10px;background:var(--paper);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+nav .chip.done{background:var(--good-soft);color:var(--good)}
+.overall{font-size:.85rem;color:var(--muted);border-top:1px solid var(--rule);padding-top:14px;display:flex;flex-direction:column;gap:6px}
+.bar{height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--good);width:0}
+
+main{padding:32px clamp(16px,4vw,48px) 80px;max-width:1080px;width:100%}
+.view{display:flex;flex-direction:column;gap:28px}
+.eyebrow{font-family:var(--mono);font-size:.78rem;color:var(--accent);letter-spacing:.06em}
+.heme .eyebrow{color:var(--heme)}
+.lede{max-width:68ch;color:var(--muted);font-size:1.05rem}
+.prose{max-width:68ch;display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:20px}
+.objectives{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.steps .panel{display:flex;flex-direction:column;gap:6px}
+.steps .panel b{font-family:var(--display);font-size:1.05rem}
+
+/* stem table */
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:var(--display);font-weight:600;font-size:.85rem;background:var(--paper)}
+tr:last-child td{border-bottom:0}
+td .stem{font-family:var(--mono);font-weight:600;color:var(--accent)}
+tr.h td .stem{color:var(--heme)}
+.groupRow td{background:var(--paper);font-family:var(--display);font-weight:600;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+
+/* flip drill */
+.drill{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.flip{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:14px 12px;min-height:96px;text-align:left;display:flex;flex-direction:column;gap:4px;color:var(--ink)}
+.flip .front{font-family:var(--mono);font-size:1.05rem;font-weight:600;color:var(--accent)}
+.flip.h .front{color:var(--heme)}
+.flip .back{font-size:.82rem;color:var(--muted)}
+.flip .hint{font-size:.75rem;color:var(--muted)}
+.flip[aria-pressed="true"]{background:var(--paper)}
+
+/* grouped nav, decode steps, tabs, ABCD tiles */
+nav .navgroup{font-family:var(--display);font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:12px 10px 2px}
+nav .navgroup:first-child{padding-top:0}
+.decodeSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dstep{border:1px solid var(--rule);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:4px;background:var(--paper)}
+.dstep .big{font-family:var(--display);font-size:1.35rem;font-weight:600}
+.dstep .big.mono{font-family:var(--mono);font-size:1.25rem}
+.dstep mark{background:var(--accent-soft);color:var(--accent);padding:0 2px;border-radius:3px}
+.dstep small{color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{border:1px solid var(--rule);background:var(--card);color:var(--ink);padding:6px 14px;border-radius:999px;font-size:.88rem}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.flip .ex1{font-size:.8rem;color:var(--muted)}
+.abcd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.abcdTile{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--rule);border-radius:10px;background:var(--card);text-decoration:none;color:var(--ink)}
+.abcdTile .letter{font-family:var(--display);font-size:2rem;font-weight:700;line-height:1;color:var(--accent)}
+.abcdTile small{color:var(--muted);font-size:.82rem}
+.abcdTile:hover{border-color:var(--accent)}
+.abcdTile[aria-current="page"]{border:2px solid var(--accent);background:var(--accent-soft)}
+@media (max-width:700px){ .decodeSteps,.abcd{grid-template-columns:1fr 1fr} }
+/* print controls */
+.secHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.cardTools{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;justify-content:flex-end}
+.printbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);background:var(--card);color:var(--muted);font-size:.8rem;font-weight:600;padding:5px 10px;border-radius:6px}
+.printbtn:hover{color:var(--ink);border-color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:min(560px,calc(100% - 32px));background:var(--ink);color:var(--card);padding:12px 16px;border-radius:8px;font-size:.9rem;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:10}
+@media print{ .rail,.printbtn,.quiz,.pager,.toast{display:none !important} .shell{display:block} }
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.trap{border-left:4px solid var(--warn);background:var(--warn-soft);border-radius:0 8px 8px 0;padding:12px 14px;font-size:.92rem}
+.trap b{display:block;font-family:var(--display);margin-bottom:2px}
+
+/* pathway diagrams */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.node{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-size:.9rem;display:flex;flex-direction:column;gap:4px;min-width:120px;flex:1 1 120px}
+.node b{font-family:var(--display);font-size:1rem}
+.node small{color:var(--muted)}
+.node small b{font-family:inherit;font-size:inherit;font-weight:600;color:var(--ink)}
+.arrow{display:flex;align-items:center;color:var(--muted);font-family:var(--mono);font-size:1.1rem}
+.block{display:inline-block;font-family:var(--mono);font-size:.74rem;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--accent);color:var(--card);align-self:flex-start}
+.heme .block{background:var(--heme)}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.lane{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.lane ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px;font-size:.9rem}
+.diagcap{font-size:.85rem;color:var(--muted);max-width:68ch}
+
+/* drug class cards */
+.cards{display:flex;flex-direction:column;gap:18px}
+.dcard{background:var(--card);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.dhead{display:grid;grid-template-columns:1fr auto;gap:8px 16px;padding:16px 20px;border-bottom:1px solid var(--rule);border-top:5px solid var(--accent)}
+.heme .dhead{border-top-color:var(--heme)}
+.dhead .stemTag{font-family:var(--mono);font-weight:600;font-size:1.05rem;color:var(--accent);align-self:start;padding:2px 10px;border:1.5px solid currentColor;border-radius:6px;white-space:nowrap}
+.heme .dhead .stemTag{color:var(--heme)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.88rem;color:var(--muted);grid-column:1/-1}
+.meta b{color:var(--ink);font-weight:600}
+.ex{grid-column:1/-1;font-size:.92rem}
+.ex span{font-family:var(--mono);font-size:.86rem;background:var(--paper);border:1px solid var(--rule);padding:1px 7px;border-radius:4px;margin:2px 4px 2px 0;display:inline-block}
+.dbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+.cell{padding:14px 20px;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:6px}
+.cell:nth-child(odd){border-right:1px solid var(--rule)}
+.cell.wide{grid-column:1/-1;border-right:0}
+.cell ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:3px;font-size:.92rem}
+.cell p{font-size:.94rem}
+.cell.adv{background:var(--bad-soft)}
+.cell.adv h4{color:var(--bad)}
+.dtrap{padding:10px 20px;background:var(--warn-soft);font-size:.9rem}
+.dtrap b{color:var(--warn)}
+
+/* quiz */
+.quiz{display:flex;flex-direction:column;gap:16px}
+.quizHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px;border-top:2px solid var(--ink);padding-top:16px}
+.score{font-family:var(--mono);font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+.q{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.q .qn{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+.q .stemQ{font-weight:500;max-width:72ch}
+.q .tag{font-family:var(--mono);font-size:.7rem;padding:1px 6px;border-radius:4px;background:var(--warn-soft);color:var(--warn);margin-left:6px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--card);cursor:pointer;font-size:.95rem}
+.opt:hover{border-color:var(--muted)}
+.opt input{margin:3px 0 0;accent-color:var(--heme);width:16px;height:16px}
+.opt.correct{border-color:var(--good);background:var(--good-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.missed{border:2px dashed var(--good);background:var(--good-soft)}
+.qfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--card);padding:8px 16px;border-radius:6px;font-weight:600;font-size:.9rem}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink)}
+.verdict{font-weight:600;font-size:.92rem}
+.verdict.ok{color:var(--good)} .verdict.no{color:var(--bad)}
+.why{border-left:3px solid var(--heme);padding:8px 12px;background:var(--heme-soft);border-radius:0 6px 6px 0;font-size:.92rem}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:18px}
+
+/* summary */
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sumcard{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.sumcard .big{font-family:var(--display);font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:10px}
+.pill.ok{background:var(--good-soft);color:var(--good)}
+.pill.mid{background:var(--warn-soft);color:var(--warn)}
+.pill.low{background:var(--bad-soft);color:var(--bad)}
+.pill.none{background:var(--paper);color:var(--muted)}
+.misslist{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;font-size:.92rem}
+.receptor td:first-child{font-family:var(--mono);font-weight:600}
+
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--rule)}
+  nav ol{flex-direction:row;flex-wrap:wrap}
+  nav a{grid-template-columns:auto auto;padding:6px 10px}
+  nav a .chip{display:none}
+  nav .navgroup{width:100%;padding:8px 4px 0}
+  .dbody{grid-template-columns:1fr}
+  .cell:nth-child(odd){border-right:0}
+}
+@media (prefers-reduced-motion:no-preference){
+  .opt,.flip{transition:background .15s,border-color .15s}
+}
+
+/* narrow-screen fixes */
+*{min-width:0}
+.pager .btn{white-space:normal;max-width:100%}
+.opt span,.q,.lede{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand">
+      <span class="rx">UNIT 2 · PHARMACOLOGY</span>
+      <b>Protection Drug Decoder</b>
+      <span>Protection medications</span>
+    </div>
+    <nav aria-label="Sections"><ol id="nav"></ol></nav>
+    <div class="overall">
+      <div style="display:flex;justify-content:space-between"><span>Questions answered</span><span id="ovText" class="mono">0 / 0</span></div>
+      <div class="bar"><i id="ovBar"></i></div>
+      <button class="btn ghost" id="resetAll" type="button" style="font-size:.8rem;padding:6px 10px">Start over</button>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+/* ============================================================
+   CONTENT
+   Card fields: name, pharm, ther, stem, ex[], how, mon[], edu[], se[], ae[], trap
+   Question fields: t ("mc"|"sata"), s (stem), o[] (options), a[] (correct indexes), w (rationale)
+   ============================================================ */
+const SECTIONS = [
+{
+  id:"start", num:"00", group:"Getting started", title:"Start here", kind:"intro"
+},
+{
+  id:"decode", num:"01", group:"Getting started", title:"How to learn pharmacology", kind:"decode",
+  lede:"There are too many drugs to memorize one at a time. These three habits turn a long list into a few patterns you can reason from, and help those patterns stick.",
+  quiz:[
+    {t:"mc", s:"A drug reference lists ciprofloxacin with pharmacologic class “fluoroquinolone” and therapeutic class “antibiotic.” Which statement best explains the two labels?",
+     o:["Pharmacologic class tells how it works; therapeutic class tells what it treats",
+        "Pharmacologic class tells what it treats; therapeutic class tells how it works",
+        "Both labels describe the chemical structure the drug's stem is based on",
+        "Therapeutic class is assigned only to drugs whose names have no stem"],
+     a:[0], w:"The pharmacologic class names the drug family and mechanism (a fluoroquinolone that blocks bacterial DNA gyrase). The therapeutic class names the use (treats bacterial infection). Tetracyclines work differently but share that therapeutic class."},
+    {t:"mc", s:"A student has 40 medications to learn for the next exam. Which approach will help the most?",
+     o:["Learn one key drug per class, then compare the rest to it","Make a separate flashcard for every drug and reread them","Memorize each drug's side effects as one long list","Focus only on the drugs that seem most likely to be tested"],
+     a:[0], w:"Drugs in the same class share a mechanism, monitoring, teaching and adverse effects. Learning one prototype well (doxorubicin for the anthracyclines) and then noting how the others differ turns 40 separate facts into a handful of patterns."},
+    {t:"mc", s:"Which study method leads to the best long-term recall of drug information?",
+     o:["Quizzing yourself on the material over several days","Rereading your notes and highlighting the key terms","Reviewing everything in one long session the night before","Copying the textbook's drug tables word for word"],
+     a:[0], w:"Retrieval practice (pulling information out of memory) spread over several days is one of the best-supported learning strategies. Rereading, highlighting and cramming feel productive but fade quickly."},
+    {t:"mc", s:"A nurse knows only that a chemotherapy drug kills rapidly dividing cells. Which healthy tissues will it also affect?",
+     o:["Bone marrow, mouth lining and hair follicles","Heart valves, tendons and peripheral nerves","Fat tissue, cartilage and the lens of the eye","Thyroid gland, adrenal glands and skin pores"],
+     a:[0], w:"Bone marrow, the GI lining and hair follicles divide quickly, like cancer cells. That predicts the shared adverse effects of chemotherapy: low blood counts, mouth sores, nausea and diarrhea, and hair loss."},
+    {t:"mc", s:"Which statement best describes the difference between a side effect and an adverse effect?",
+     o:["A side effect is expected and mild; an adverse effect is harmful","A side effect happens only in overdose; an adverse effect never does","A side effect is an allergy; an adverse effect is a drug interaction","The two terms mean the same thing and can be used interchangeably"],
+     a:[0], w:"Side effects are predictable, usually mild effects the patient can be taught to expect (hair loss with chemotherapy). Adverse effects are harmful or dangerous and need action (neutropenic fever)."}
+  ]
+},
+{
+  id:"antimicrobial", num:"02", group:"Antimicrobials", title:"Antibiotics & antivirals", kind:"drug", theme:"cardiac",
+  lede:"Fluoroquinolones and tetracyclines are broad-spectrum antibiotics with signature warnings worth knowing by name. The antivirals on this list treat herpes, RSV, hepatitis C and influenza; each works only against specific viruses.",
+  cards:[
+    {name:"Fluoroquinolones", pharm:"Fluoroquinolone", ther:"Antibiotic", stem:"-oxacin", ex:["ciprofloxacin","levofloxacin"],
+     how:"Block bacterial DNA gyrase and topoisomerase IV, so bacteria can't copy their DNA (bactericidal). Broad spectrum: complicated urinary tract infections, pneumonia (levofloxacin), bone and joint infections and anthrax. Because of serious adverse effects, they are reserved for infections without good alternatives.",
+     mon:["Tendon pain or swelling, especially the Achilles (higher risk over 60, with steroids, after transplant)","Numbness, tingling, burning in hands or feet","Confusion, agitation, seizures","Blood glucose (high or low), ECG (QT), diarrhea","Muscle weakness in myasthenia gravis"],
+     edu:["Take 2 hours before or 6 hours after antacids, calcium, iron, zinc or dairy-only drinks","Stop exercising and report any tendon pain right away","Use sunscreen; avoid tanning","Drink plenty of fluids","Ciprofloxacin: limit caffeine"],
+     se:["Nausea, diarrhea","Dizziness, headache","Photosensitivity"],
+     ae:["Tendinitis and tendon rupture (boxed warning)","Peripheral neuropathy (boxed warning)","CNS effects, seizures (boxed warning)","Worsening myasthenia gravis (boxed warning)","QT prolongation, aortic aneurysm, C. difficile, blood glucose swings"],
+     trap:"Usually avoided in children and pregnancy. Ciprofloxacin raises theophylline and warfarin levels."},
+    {name:"Tetracyclines", pharm:"Tetracycline", ther:"Antibiotic", stem:"-cycline", ex:["tetracycline","doxycycline","chlortetracycline","oxytetracycline","methacycline"],
+     how:"Bind the bacterial 30S ribosome and stop protein synthesis (bacteriostatic). Broad spectrum: acne, Lyme disease, rickettsial infections such as Rocky Mountain spotted fever, chlamydia, anthrax and community-acquired MRSA skin infections (doxycycline).",
+     mon:["Age and pregnancy (avoid under 8 and in pregnancy)","Sunburn reactions","Diarrhea and yeast infections","Esophageal pain"],
+     edu:["Take with a full glass of water and stay upright 30 minutes","Take 1–2 hours apart from dairy, antacids, iron, calcium and magnesium","Use sunscreen and protective clothing","Discard expired tetracycline (kidney damage)"],
+     se:["Nausea, diarrhea","Photosensitivity","Esophageal irritation"],
+     ae:["Tooth discoloration and slowed bone growth in children","Esophageal ulceration","Superinfection (C. difficile, candidiasis)","Hepatotoxicity"],
+     trap:"Chlortetracycline and oxytetracycline are mostly veterinary or topical. Your list spells methacycline “methacylcine”; it isn't marketed in the US."},
+    {name:"Antiviral nucleoside analogs", pharm:"Nucleoside analog", ther:"Antiviral", stem:"-vir", ex:["acyclovir","ribavirin"],
+     how:"Mimic the building blocks of viral DNA or RNA, so the virus can't copy itself. Acyclovir is activated inside herpes-infected cells and treats herpes simplex and varicella-zoster (cold sores, genital herpes, shingles, chickenpox, encephalitis). Ribavirin treats hepatitis C (orally, combined with other drugs) and severe RSV in high-risk infants (inhaled).",
+     mon:["Acyclovir: renal function and hydration; confusion or seizures in older adults or kidney disease","Ribavirin: hemoglobin (hemolytic anemia); pregnancy status of patient and partner","Inhaled ribavirin: respiratory status; staff exposure"],
+     edu:["Acyclovir: start at the first sign of an outbreak; drink plenty of fluids","Ribavirin: both partners need two forms of contraception during treatment and for 6 months after","Report shortness of breath, fatigue or chest pain (anemia)"],
+     se:["Nausea, headache (acyclovir)","Fatigue, cough (ribavirin)"],
+     ae:["Acyclovir: kidney injury (IV), neurotoxicity","Ribavirin: hemolytic anemia, birth defects (boxed warnings)"],
+     trap:"Pregnant staff and visitors should avoid exposure to aerosolized ribavirin."},
+    {name:"Neuraminidase inhibitor", pharm:"Neuraminidase inhibitor", ther:"Antiviral (influenza)", stem:"-amivir", ex:["oseltamivir"],
+     how:"Blocks neuraminidase, the enzyme influenza A and B use to release new virus particles from infected cells. Shortens illness by about a day when started within 48 hours of symptoms, and is given to hospitalized or high-risk patients even later. Also used to prevent flu after exposure.",
+     mon:["Symptom onset time","Behavior changes, especially in children (confusion, delirium, self-injury)","Renal function (dose adjusted)"],
+     edu:["Start as soon as possible, ideally within 48 hours of symptoms","Take with food to reduce nausea","Finish the full course","It doesn't replace the flu vaccine","Report unusual behavior or confusion"],
+     se:["Nausea, vomiting","Headache"],
+     ae:["Neuropsychiatric events","Serious skin reactions (rare)"],
+     trap:"Your list places oseltamivir with the nucleoside analogs. It is a neuraminidase inhibitor and works differently."}
+  ],
+  quiz:[
+    {t:"mc", s:"A 68-year-old taking prednisone and levofloxacin reports pain and swelling in his heel. What should the nurse do?",
+     o:["Tell him to stop exercising and report it now","Recommend ice and continue his daily running routine","Reassure him that heel pain is unrelated","Suggest a calcium supplement with each dose"],
+     a:[0], w:"Fluoroquinolones carry a boxed warning for tendinitis and tendon rupture; older age and steroids raise the risk. Rest the tendon and notify the provider."},
+    {t:"mc", s:"A patient takes ciprofloxacin and a calcium supplement. Which instruction is correct?",
+     o:["Separate them by several hours","Take them together with breakfast","Take them together with milk","Stop calcium for the whole year"],
+     a:[0], w:"Calcium, magnesium, aluminum, iron and zinc bind fluoroquinolones and block absorption. Take ciprofloxacin 2 hours before or 6 hours after them."},
+    {t:"mc", s:"Doxycycline is prescribed for a 5-year-old with a minor infection. What should the nurse do?",
+     o:["Question the order; it can stain developing teeth","Give it with milk to protect the stomach","Give it; tetracyclines are safe for children of any age","Give it at bedtime so the child can sleep"],
+     a:[0], w:"Tetracyclines bind to developing teeth and bone. They are generally avoided under age 8 unless the benefit outweighs the risk (for example, Rocky Mountain spotted fever)."},
+    {t:"mc", s:"A patient with influenza symptoms that started yesterday asks about oseltamivir. What should the nurse explain?",
+     o:["It works best started within 48 hours of symptoms","It must be started within 2 hours or it won't work at all","It cures the flu within a single day","It replaces the need for a flu vaccine"],
+     a:[0], w:"Oseltamivir shortens illness most when started within 48 hours, though it is still given later to hospitalized or high-risk patients. It doesn't replace vaccination."},
+    {t:"mc", s:"A woman starting ribavirin for hepatitis C asks about birth control. The nurse explains:",
+     o:["Both partners need two methods, during and for 6 months after","Birth control isn't needed while taking this drug","One method of birth control is enough while she takes the drug","Only her partner needs birth control during treatment"],
+     a:[0], w:"Ribavirin causes birth defects and stays in the body for months. Two reliable forms of contraception are required for both partners during and 6 months after treatment."},
+    {t:"mc", s:"A child taking oseltamivir becomes confused and agitated. What should the nurse do?",
+     o:["Keep the child safe and closely watched","Reassure the parents that the fever is causing this","Give the next dose early to treat the flu","Stop fluids until the confusion passes"],
+     a:[0], w:"Neuropsychiatric events, including delirium and self-injury, have been reported with oseltamivir, mostly in children. Monitor closely and report."}
+  ]
+},
+{
+  id:"hiv", num:"03", group:"HIV treatment", title:"HIV antiretrovirals", kind:"drug", theme:"cardiac",
+  lede:"HIV is treated with a combination of drugs that block different steps of the virus's life cycle. Taken consistently, treatment keeps the virus undetectable, which protects the immune system and prevents sexual transmission. Missed doses let resistance develop.",
+  diagram:"hivcycle",
+  cards:[
+    {name:"Nucleoside reverse transcriptase inhibitors (NRTIs)", pharm:"Nucleoside reverse transcriptase inhibitor", ther:"Antiretroviral", stem:"-vudine", ex:["zidovudine","lamivudine","stavudine"],
+     how:"Act as fake building blocks that stop reverse transcriptase from copying viral RNA into DNA. Two NRTIs form the backbone of most regimens. Zidovudine (AZT) also prevents perinatal transmission. Lamivudine also treats hepatitis B.",
+     mon:["CBC (zidovudine causes anemia and neutropenia)","Liver function; lactate symptoms (fatigue, nausea, rapid breathing)","Peripheral neuropathy (stavudine)","Hepatitis B status (lamivudine)"],
+     edu:["Take every dose exactly as prescribed","Report fatigue, shortness of breath, numbness or tingling","With hepatitis B, don't stop lamivudine without the provider (hepatitis flare)"],
+     se:["Nausea","Headache","Fatigue"],
+     ae:["Lactic acidosis with liver enlargement (boxed warning)","Bone marrow suppression (zidovudine)","Peripheral neuropathy and pancreatitis (stavudine)","Hepatitis B flare when lamivudine is stopped"],
+     trap:"Stavudine is no longer used in the US. Tenofovir and emtricitabine, common NRTIs today, don't follow the -vudine stem."},
+    {name:"Non-nucleoside reverse transcriptase inhibitors (NNRTIs)", pharm:"Non-nucleoside reverse transcriptase inhibitor", ther:"Antiretroviral", stem:"-vir- (varies)", ex:["efavirenz","nevirapine","etravirine","delavirdine"],
+     how:"Bind directly to reverse transcriptase and change its shape, blocking it without acting as a building block. Many drug interactions through liver enzymes.",
+     mon:["Rash, especially in the first weeks (nevirapine: severe rash and hepatotoxicity in the first 18 weeks)","Liver function","Efavirenz: dizziness, vivid dreams, depression","Drug interactions"],
+     edu:["Efavirenz: take at bedtime on an empty stomach to lessen dizziness and dreams","Report any rash, fever, yellow skin or dark urine right away","Report mood changes or thoughts of self-harm","Check with the provider before any new drug or supplement"],
+     se:["Rash","Dizziness, vivid dreams (efavirenz)","Nausea"],
+     ae:["Severe rash, Stevens-Johnson syndrome (nevirapine boxed warning)","Hepatotoxicity (nevirapine boxed warning)","Depression, psychiatric symptoms (efavirenz)"],
+     trap:"Delavirdine is no longer available in the US."},
+    {name:"Protease inhibitors", pharm:"HIV protease inhibitor", ther:"Antiretroviral", stem:"-navir", ex:["ritonavir","saquinavir","indinavir"],
+     how:"Block HIV protease, the enzyme that cuts viral proteins into working pieces, so new virus particles can't mature. Ritonavir is now used mainly in low doses to “boost” other protease inhibitors by blocking the liver enzyme (CYP3A4) that breaks them down, which also causes many dangerous interactions.",
+     mon:["Blood glucose and lipids","Liver function","Fat redistribution","Saquinavir: ECG (QT and PR prolongation)","Indinavir: flank pain, hematuria (kidney stones)","Every drug on the med list (statins, sedatives, sildenafil, St. John's wort)"],
+     edu:["Never start a new drug or supplement without checking; St. John's wort is not allowed","Indinavir: drink at least 1.5 liters of water a day","Report increased thirst or urination","Take with or without food as directed for each drug"],
+     se:["Nausea, diarrhea","Altered taste","Headache"],
+     ae:["Hyperglycemia and diabetes","High cholesterol and triglycerides","Hepatotoxicity","Kidney stones (indinavir)","Life-threatening interactions"]},
+    {name:"Integrase strand transfer inhibitors (INSTIs)", pharm:"Integrase strand transfer inhibitor", ther:"Antiretroviral", stem:"-tegravir", ex:["dolutegravir","bictegravir","raltegravir","elvitegravir"],
+     how:"Block integrase, the enzyme HIV uses to insert its DNA into the host cell's DNA. Usually first-line, combined with two NRTIs, because they work quickly and are well tolerated. Elvitegravir needs a booster drug.",
+     mon:["Viral load and CD4 count","Weight","Sleep, mood","CK and muscle pain (raltegravir)","Renal function and metformin dose (dolutegravir raises metformin levels)"],
+     edu:["Take 2 hours before or 6 hours after antacids, calcium, iron or magnesium (or together with food if the label allows)","Report trouble sleeping, mood changes, rash or muscle pain","Take every dose at the same time daily"],
+     se:["Headache","Insomnia","Nausea","Weight gain"],
+     ae:["Hypersensitivity reactions","Hepatotoxicity","Rhabdomyolysis (raltegravir)","Depression, suicidal thoughts"],
+     trap:"Your list includes INSTIs twice and gives the stem -egravir; the full stem is -tegravir."},
+    {name:"Entry and fusion inhibitors", pharm:"CCR5 co-receptor antagonist (maraviroc); fusion inhibitor (enfuvirtide)", ther:"Antiretroviral", stem:"-viroc / -virtide", ex:["maraviroc","enfuvirtide"],
+     how:"Stop HIV from getting into the cell. Maraviroc blocks the CCR5 co-receptor HIV uses to attach; it works only if testing shows the virus uses CCR5. Enfuvirtide blocks the fusion of the virus with the cell membrane and is injected subcutaneously twice daily. Both are reserved for resistant virus.",
+     mon:["Maraviroc: liver function; orthostatic BP; tropism test before starting","Enfuvirtide: injection sites (reactions in nearly all patients); signs of pneumonia","Hypersensitivity"],
+     edu:["Enfuvirtide: rotate injection sites; nodules and redness are common; report fever, cough or trouble breathing","Maraviroc: rise slowly; report yellow skin or dark urine"],
+     se:["Injection-site reactions (enfuvirtide)","Dizziness (maraviroc)","Cough"],
+     ae:["Hepatotoxicity (maraviroc boxed warning)","Bacterial pneumonia (enfuvirtide)","Hypersensitivity"],
+     trap:"Your list gives “vir” as the stem for several HIV classes. It shows the drug is antiviral but doesn't tell the classes apart."}
+  ],
+  quiz:[
+    {t:"mc", s:"Why is HIV treated with several drugs from different classes at once?",
+     o:["To suppress the virus fully and prevent resistance","Because each drug only works for a few weeks at a time","To reduce the number of pills the patient takes","Because one drug alone always causes toxicity"],
+     a:[0], w:"Blocking several steps of the life cycle suppresses the virus to undetectable levels and keeps resistant strains from emerging."},
+    {t:"mc", s:"A patient asks what “undetectable” means. Which statement is accurate?",
+     o:["Undetectable on treatment means HIV isn't passed sexually","Undetectable means the HIV infection has been cured","Undetectable means you can safely stop taking your medicine","Undetectable means you no longer need lab tests"],
+     a:[0], w:"A durably undetectable viral load on treatment prevents sexual transmission (U=U). The virus remains in the body, so treatment and monitoring continue."},
+    {t:"mc", s:"A patient on zidovudine has a hemoglobin of 7.8 g/dL. What should the nurse suspect?",
+     o:["Bone marrow suppression from zidovudine","An expected effect of HIV infection only","Iron overload from the drug","Dehydration from the drug"],
+     a:[0], w:"Zidovudine commonly causes anemia and neutropenia. Report it; the regimen may need to change."},
+    {t:"mc", s:"A patient starting efavirenz asks when to take it. The nurse should say:",
+     o:["At bedtime on an empty stomach","With a high-fat breakfast","Midday with a large meal","Any time; timing doesn't matter"],
+     a:[0], w:"Efavirenz causes dizziness, vivid dreams and trouble concentrating. Bedtime dosing on an empty stomach makes these easier to tolerate."},
+    {t:"mc", s:"A patient on a ritonavir-boosted regimen wants to start St. John's wort for mood. The best response is:",
+     o:["Don't; it can make your HIV drugs stop working","It's natural, so it's safe with your HIV drugs","Take it at a different time of day than ritonavir","Take half the usual St. John's wort dose"],
+     a:[0], w:"St. John's wort speeds up the enzymes that clear protease inhibitors, dropping their levels and allowing resistance. Always check before starting any drug or supplement."},
+    {t:"mc", s:"A patient takes dolutegravir and an antacid for heartburn. What should the nurse teach?",
+     o:["Separate them by several hours","Take them together at bedtime","Take them together with milk","Stop dolutegravir until heartburn ends"],
+     a:[0], w:"Polyvalent cations in antacids bind integrase inhibitors and block absorption. Take dolutegravir 2 hours before or 6 hours after antacids."}
+  ]
+},
+{
+  id:"chemo", num:"04", group:"Immune & cancer therapy", title:"Chemotherapy", kind:"drug", theme:"heme",
+  lede:"Chemotherapy drugs kill rapidly dividing cells, so they share the same targets in healthy tissue: bone marrow, the GI lining and hair. Each class also has a signature toxicity. Safe handling protects the nurse as well as the patient.",
+  diagram:"chemo",
+  cards:[
+    {name:"Antimetabolites", pharm:"Antimetabolite (folate antagonist)", ther:"Cytotoxic chemotherapy", stem:"-trexed / -trexate", ex:["methotrexate","pemetrexed","pralatrexate"],
+     how:"Block enzymes that use folic acid to make DNA, so dividing cells stall (S phase). Methotrexate treats many cancers in high doses, followed by leucovorin “rescue.” In low weekly doses it treats rheumatoid arthritis and psoriasis. Pemetrexed (lung cancer, mesothelioma) and pralatrexate (T-cell lymphoma) are given with folic acid and vitamin B12 to reduce toxicity.",
+     mon:["CBC (nadir), liver function, renal function","Mouth sores, diarrhea","High-dose methotrexate: drug levels, urine pH, hydration, leucovorin timing","Cough or shortness of breath (lung toxicity)","Drugs that raise methotrexate levels (NSAIDs, PPIs, trimethoprim-sulfamethoxazole)"],
+     edu:["Low-dose methotrexate for arthritis is taken once a WEEK, not daily","Avoid alcohol","Use effective contraception","Report fever, sore throat, mouth sores, bleeding or cough","Pemetrexed: take folic acid and B12 as prescribed"],
+     se:["Nausea","Mouth sores","Fatigue","Hair thinning"],
+     ae:["Bone marrow suppression","Hepatotoxicity","Nephrotoxicity (high dose)","Pneumonitis","Birth defects and fetal death (boxed warning)"],
+     trap:"Daily instead of weekly methotrexate dosing has caused fatal overdoses. Your list gives the stem -trex."},
+    {name:"Alkylating agents", pharm:"Alkylating agent (cyclophosphamide); platinum compound (cisplatin)", ther:"Chemotherapy agent", stem:"n/a", ex:["cyclophosphamide","cisplatin"],
+     how:"Damage DNA by cross-linking its strands, killing cells at any point in the cycle (cell-cycle nonspecific). Cyclophosphamide treats lymphomas, leukemias and breast cancer and also suppresses the immune system. Cisplatin, a platinum drug, treats testicular, lung, bladder, head and neck cancers.",
+     mon:["CBC (nadir)","Cyclophosphamide: blood in urine (hemorrhagic cystitis)","Cisplatin: BUN, creatinine, magnesium, potassium; hearing; numbness and tingling","Nausea and vomiting (cisplatin is highly emetogenic)"],
+     edu:["Cyclophosphamide: drink 2–3 liters a day and urinate often; take oral doses early in the day","Report blood in the urine, ringing in the ears or numbness","Infection precautions","Discuss fertility preservation before treatment"],
+     se:["Nausea, vomiting","Hair loss","Fatigue"],
+     ae:["Hemorrhagic cystitis (cyclophosphamide; mesna protects the bladder)","Nephrotoxicity and ototoxicity (cisplatin)","Peripheral neuropathy (cisplatin)","Infertility; secondary cancers","Bone marrow suppression"]},
+    {name:"Antimitotics (vinca alkaloids)", pharm:"Vinca alkaloid (microtubule inhibitor)", ther:"Chemotherapy agent", stem:"vin-", ex:["vincristine","vinblastine","vinorelbine"],
+     how:"Bind tubulin and block the spindle that pulls chromosomes apart, stopping cells in mitosis (M phase). Vincristine treats leukemias and lymphomas; vinblastine treats Hodgkin lymphoma and testicular cancer; vinorelbine treats lung and breast cancer.",
+     mon:["Numbness, tingling, weakness, jaw pain (neurotoxicity, especially vincristine)","Bowel function: constipation can progress to paralytic ileus","CBC (vinblastine and vinorelbine)","IV site: all are vesicants"],
+     edu:["Report numbness, tingling, trouble buttoning or walking","Follow the bowel regimen; report no bowel movement in 2–3 days or abdominal pain","Report pain or burning at the IV site right away"],
+     se:["Constipation","Hair loss","Jaw pain"],
+     ae:["Peripheral neuropathy","Paralytic ileus","Tissue necrosis with extravasation","Bone marrow suppression (vinblastine, vinorelbine)"],
+     trap:"Vincristine is fatal if given intrathecally (into the spinal fluid). It is given IV only, in a minibag, labeled “for intravenous use only.”"},
+    {name:"Antitumor antibiotics (anthracyclines)", pharm:"Anthracycline", ther:"Chemotherapy agent", stem:"-rubicin", ex:["doxorubicin","daunorubicin","epirubicin"],
+     how:"Slip between DNA strands, block topoisomerase II and create damaging free radicals. Cell-cycle nonspecific. Doxorubicin treats breast cancer, lymphomas and sarcomas; daunorubicin treats leukemia; epirubicin treats breast cancer.",
+     mon:["Heart function: baseline and periodic ejection fraction (echocardiogram or MUGA)","Cumulative lifetime dose","IV site: vesicant","CBC (nadir); mouth sores"],
+     edu:["Urine may turn red for 1–2 days; this is harmless","Report shortness of breath, swelling or palpitations, even years later","Report pain or burning at the IV site right away","Hair loss is expected"],
+     se:["Red urine","Hair loss","Nausea, vomiting","Mouth sores"],
+     ae:["Cardiotoxicity and heart failure (cumulative, can appear years later)","Tissue necrosis with extravasation","Bone marrow suppression","Secondary leukemia"],
+     trap:"Dexrazoxane can protect the heart and treat extravasation. Bleomycin, which your Unit 1 list grouped with antibiotics, is another antitumor antibiotic; its signature toxicity is lung fibrosis."},
+    {name:"Topoisomerase inhibitors", pharm:"Topoisomerase I inhibitor", ther:"Chemotherapy agent", stem:"-tecan", ex:["topotecan"],
+     how:"Block topoisomerase I, the enzyme that relieves tension in DNA as it is copied, so DNA strands break. Used for small cell lung cancer, ovarian cancer and cervical cancer.",
+     mon:["CBC: severe neutropenia is the main dose-limiting effect","Diarrhea, hydration","Renal function (dose adjusted)"],
+     edu:["Report fever of 100.4°F (38°C) or higher, chills or sore throat right away","Infection precautions: handwashing, avoid crowds and sick contacts","Report diarrhea that doesn't stop"],
+     se:["Nausea, vomiting","Fatigue","Hair loss"],
+     ae:["Severe bone marrow suppression (boxed warning)","Neutropenic fever, sepsis","Interstitial lung disease (rare)"],
+     trap:"Your list gives the stem as topo-; the stem is -tecan (topotecan, irinotecan)."}
+  ],
+  quiz:[
+    {t:"mc", s:"A patient 10 days after chemotherapy has a temperature of 101.2°F. What is the priority?",
+     o:["Treat it as neutropenic fever: cultures and antibiotics fast","Give acetaminophen and recheck her temperature in four hours","Encourage oral fluids and rest at home","Wait until the next scheduled CBC to act"],
+     a:[0], w:"Days 7–14 are the usual nadir. Fever with neutropenia is an emergency: cultures and IV antibiotics are started promptly, often within an hour."},
+    {t:"mc", s:"A patient takes methotrexate for rheumatoid arthritis. Which statement shows correct understanding?",
+     o:["I take my dose once a week on the same day","I take one tablet every morning with breakfast","I take an extra tablet when my joints hurt","I take it with ibuprofen to boost the effect"],
+     a:[0], w:"Low-dose methotrexate for arthritis is taken once weekly. Daily dosing errors have caused fatal toxicity. NSAIDs can raise methotrexate levels."},
+    {t:"mc", s:"A patient receiving cyclophosphamide should be taught to report which finding?",
+     o:["Blood in the urine","Red-orange sweat","Darkening of the nails","Increased appetite"],
+     a:[0], w:"Cyclophosphamide metabolites irritate the bladder, causing hemorrhagic cystitis. High fluid intake, frequent voiding and mesna (with high doses) help prevent it."},
+    {t:"mc", s:"Before giving cisplatin, which assessment is most important?",
+     o:["Renal function and hydration status","Pupil size and reaction","Blood glucose and hemoglobin A1c levels","Skin turgor on the forehead"],
+     a:[0], w:"Cisplatin is highly nephrotoxic. Aggressive hydration before and after, plus monitoring of creatinine, magnesium and potassium, protects the kidneys."},
+    {t:"mc", s:"A patient receiving vincristine has had no bowel movement for 3 days and reports abdominal pain. What should the nurse suspect?",
+     o:["Paralytic ileus from neurotoxicity","Expected constipation that needs no action","Hemorrhagic cystitis","An allergic reaction"],
+     a:[0], w:"Vincristine damages the nerves of the gut, which can progress from constipation to paralytic ileus. A preventive bowel regimen is standard."},
+    {t:"mc", s:"A patient who received doxorubicin 2 years ago now has shortness of breath and ankle swelling. What should the nurse suspect?",
+     o:["Anthracycline-induced heart failure","An expected effect of normal aging over time","Late hair loss from the drug","Delayed hemorrhagic cystitis"],
+     a:[0], w:"Anthracycline cardiotoxicity is dose-related and can appear years after treatment. Report it; an echocardiogram is likely."},
+    {t:"mc", s:"During a vinorelbine infusion, the patient reports burning at the IV site and the area is swollen. What should the nurse do first?",
+     o:["Stop the infusion and follow the extravasation protocol","Slow the infusion and apply a warm compress for comfort","Flush the line with saline to push the drug through","Finish the dose, then remove the IV catheter"],
+     a:[0], w:"Vesicants cause tissue necrosis if they leak. Stop the infusion, leave the catheter in to aspirate per protocol, notify the provider and follow the antidote and compress guidance for that drug."}
+  ]
+},
+{
+  id:"immuno", num:"05", group:"Immune & cancer therapy", title:"Immunosuppressants & biologic response modifiers", kind:"drug", theme:"heme",
+  lede:"Cyclosporine quiets the immune system to protect a transplanted organ. Bevacizumab and interferon work through biology rather than direct cell killing: one starves tumors of blood vessels, the other boosts the immune response.",
+  cards:[
+    {name:"Calcineurin inhibitor", pharm:"Calcineurin inhibitor", ther:"Immunosuppressant", stem:"n/a", ex:["cyclosporine"],
+     how:"Blocks calcineurin in T cells, preventing interleukin-2 release and T-cell activation. Prevents rejection of kidney, liver and heart transplants; also treats severe rheumatoid arthritis and psoriasis, and (as eye drops) dry eye. Narrow therapeutic range; blood levels guide dosing.",
+     mon:["Trough blood levels","BUN, creatinine (nephrotoxicity)","BP; potassium and magnesium","Liver function; gum overgrowth; tremor","Signs of infection and skin cancer"],
+     edu:["Take at the same times daily, consistently with or without food","Don't drink grapefruit juice; mix the oral solution in a glass container with orange or apple juice","Don't switch brands or forms without the provider","Avoid crowds and sick contacts; no live vaccines","Use sunscreen; brush and floss carefully"],
+     se:["Hirsutism","Gum overgrowth","Tremor","Nausea"],
+     ae:["Nephrotoxicity","Hypertension","Serious infections and lymphoma or skin cancer (boxed warnings)","Hyperkalemia, hypomagnesemia","Hepatotoxicity"],
+     trap:"Your list calls cyclosporine a DMARD. It can be used in rheumatoid arthritis, but its main role is preventing transplant rejection."},
+    {name:"Monoclonal antibody (VEGF inhibitor)", pharm:"Monoclonal antibody (angiogenesis inhibitor)", ther:"Antineoplastic (biologic response modifier)", stem:"-mab", ex:["bevacizumab"],
+     how:"Binds vascular endothelial growth factor (VEGF), blocking the new blood vessel growth tumors need. Used for colorectal, lung, kidney, ovarian and cervical cancers and glioblastoma. Given by IV infusion.",
+     mon:["BP before each dose (hypertension is common)","Urine protein","Bleeding, including coughing up blood","Wound healing; planned surgery dates","Abdominal pain (GI perforation); infusion reactions"],
+     edu:["Report severe abdominal pain, vomiting blood, black stools or coughing up blood","Check BP at home if instructed","Tell the team about any planned surgery; it is held for weeks before and after"],
+     se:["Hypertension","Fatigue","Headache","Nosebleeds"],
+     ae:["GI perforation","Wound-healing complications","Hemorrhage","Arterial clots (MI, stroke)","Proteinuria"],
+     trap:"Usually stopped at least 28 days before elective surgery and not restarted until the wound has healed."},
+    {name:"Interferons", pharm:"Interferon (cytokine)", ther:"Immunomodulator", stem:"n/a", ex:["interferon"],
+     how:"Natural proteins that boost the immune response and slow viral replication and cell growth. Interferon alfa has been used for some cancers (melanoma, hairy cell leukemia, Kaposi sarcoma) and hepatitis B and C; interferon beta treats multiple sclerosis. Given by injection.",
+     mon:["Flu-like symptoms, fatigue","Mood: depression, suicidal thoughts","CBC, liver function, thyroid function","Signs of infection"],
+     edu:["Take acetaminophen beforehand and inject at bedtime to ease flu-like symptoms","Rotate injection sites; refrigerate","Report depression or thoughts of self-harm right away","Drink plenty of fluids"],
+     se:["Flu-like symptoms: fever, chills, muscle aches","Fatigue","Injection-site reactions"],
+     ae:["Depression and suicidal thoughts (boxed warning, interferon alfa)","Bone marrow suppression","Thyroid dysfunction","Autoimmune, ischemic and infectious disorders"],
+     trap:"Your list puts interferon under the -mab stem; interferon is not a monoclonal antibody."}
+  ],
+  quiz:[
+    {t:"mc", s:"A kidney transplant recipient on cyclosporine has a rising creatinine and BP of 168/98. What should the nurse suspect?",
+     o:["Cyclosporine nephrotoxicity","An expected sign of a healthy graft","Low cyclosporine levels","A urinary tract infection"],
+     a:[0], w:"Cyclosporine constricts kidney blood vessels, causing nephrotoxicity and hypertension. A trough level is checked; it can be hard to tell from rejection, so report promptly."},
+    {t:"mc", s:"Which beverage should a patient on cyclosporine avoid?",
+     o:["Grapefruit juice","Orange juice","Apple juice","Whole or skim milk"],
+     a:[0], w:"Grapefruit blocks the enzyme that clears cyclosporine and raises its levels unpredictably."},
+    {t:"mc", s:"A patient receiving bevacizumab is scheduled for elective hernia repair next week. What should the nurse do?",
+     o:["Confirm the drug is held well before surgery","Give the next dose as scheduled","Give the dose as scheduled, with extra IV fluids","Tell the patient to cancel the surgery"],
+     a:[0], w:"Bevacizumab impairs wound healing and is usually held for at least 28 days before elective surgery. The teams need to coordinate timing."},
+    {t:"mc", s:"Which assessment is done before each bevacizumab dose?",
+     o:["Blood pressure","Hearing test","Peak expiratory flow","Visual acuity"],
+     a:[0], w:"Hypertension is common with VEGF inhibitors. Urine protein is also checked regularly."},
+    {t:"mc", s:"A patient on interferon says, “I don't see the point of anything anymore.” What should the nurse do?",
+     o:["Assess for suicidal thoughts and report it","Reassure her that fatigue is expected on this drug","Suggest she take the dose in the morning","Encourage her to rest more this week"],
+     a:[0], w:"Interferons can cause depression and suicidal thoughts. Ask directly about self-harm, keep the patient safe and notify the provider."},
+    {t:"mc", s:"How can a patient reduce flu-like symptoms from interferon?",
+     o:["Take acetaminophen and inject at bedtime","Inject it in the morning before leaving for work","Take it with a high-fat meal","Skip doses on days with aches"],
+     a:[0], w:"Premedicating with acetaminophen and injecting at bedtime lets the patient sleep through the worst of the symptoms, which usually lessen over weeks."}
+  ]
+},
+{
+  id:"vaccine", num:"06", group:"Vaccines", title:"Vaccines", kind:"drug", theme:"cardiac",
+  lede:"Vaccines train the immune system before exposure. For nursing, the most important difference is live versus non-live, because it decides who can safely receive a vaccine. Schedules change, so always check the current CDC schedule and your program's guidance before giving one.",
+  diagram:"vaccinetable",
+  cards:[
+    {name:"Tetanus, diphtheria and pertussis vaccines", pharm:"Toxoid and acellular pertussis vaccine (non-live)", ther:"Vaccine", stem:"n/a", ex:["DTaP","Tdap","Td"],
+     how:"Toxoids (inactivated toxins) train the body to neutralize tetanus and diphtheria toxins; acellular pertussis proteins protect against whooping cough. Capital letters mean full-strength components. DTaP is the children's series; Tdap (lower-dose d and p) is for adolescents and adults, including in pregnancy to protect newborns from pertussis; Td is a tetanus-diphtheria booster, also used for wound management.",
+     mon:["Screen for prior severe reactions","Injection site","Fever, irritability in children","After DTaP: seizures, persistent crying over 3 hours, high fever"],
+     edu:["Redness, swelling and soreness at the site are common","Use acetaminophen for fever or discomfort if advised","Report seizures, high fever or unusual crying","Keep your own vaccination record"],
+     se:["Injection-site pain, redness, swelling","Low-grade fever","Fussiness (children)"],
+     ae:["Anaphylaxis (rare)","Encephalopathy within 7 days of a pertussis-containing vaccine (contraindicates further pertussis doses)","Extensive limb swelling after later doses"],
+     trap:"Given IM: anterolateral thigh in infants, deltoid in older children and adults."},
+    {name:"Live virus vaccines: MMR and varicella", pharm:"Live attenuated virus vaccine", ther:"Vaccine", stem:"n/a", ex:["MMR (measles, mumps, rubella)","varicella"],
+     how:"Contain weakened live viruses that cause a mild, usually unnoticed infection and strong, long-lasting immunity. Because the virus replicates, live vaccines are not given in pregnancy or to people with severe immune suppression.",
+     mon:["Screen: pregnancy, immune suppression, recent blood products or immune globulin, prior anaphylaxis (neomycin, gelatin)","Fever, rash 1–2 weeks later","TB skin test timing (same day or 4 weeks later)"],
+     edu:["Avoid pregnancy for 4 weeks after MMR or varicella","A mild rash or fever 1–2 weeks later can occur","Varicella: cover any rash and avoid contact with immunocompromised people until it heals","Varicella: avoid aspirin and salicylates for 6 weeks (Reye syndrome)"],
+     se:["Fever","Mild rash","Injection-site soreness","Joint pain (MMR, adult women)"],
+     ae:["Febrile seizures (rare)","Transient low platelets (MMR, rare)","Anaphylaxis (rare)","Disseminated infection in severely immunocompromised people"],
+     trap:"Egg allergy is not a contraindication to MMR. Two live vaccines not given on the same day are separated by at least 4 weeks."},
+    {name:"Rotavirus vaccine", pharm:"Live attenuated oral virus vaccine", ther:"Vaccine", stem:"n/a", ex:["rotavirus (RV)"],
+     how:"An oral live vaccine for infants that prevents severe rotavirus diarrhea and dehydration. Given by mouth only, with strict age limits for the first and last doses.",
+     mon:["Screen: severe combined immunodeficiency, history of intussusception","Vomiting, diarrhea","Signs of intussusception: severe crying, drawing legs up, vomiting, bloody stools"],
+     edu:["Wash hands well after diaper changes for about a week (vaccine virus is in the stool)","Seek care right away for severe belly pain, repeated vomiting or blood in the stool"],
+     se:["Irritability","Mild diarrhea or vomiting"],
+     ae:["Intussusception (rare)"]},
+    {name:"Pneumococcal conjugate vaccine", pharm:"Conjugate vaccine (non-live)", ther:"Vaccine", stem:"n/a", ex:["PCV"],
+     how:"Pneumococcal sugars linked to a carrier protein, which lets even infants form strong, lasting immunity. Protects against pneumococcal pneumonia, meningitis, bloodstream infection and ear infections. Used in young children, older adults and people with certain chronic conditions.",
+     mon:["Injection site","Fever, irritability"],
+     edu:["Soreness and mild fever are common","Report trouble breathing, hives or swelling of the face"],
+     se:["Injection-site pain and swelling","Low-grade fever","Irritability, decreased appetite"],
+     ae:["Anaphylaxis (rare)","Febrile seizures in young children (rare)"]},
+    {name:"Hepatitis A and B vaccines", pharm:"Inactivated (hepatitis A) and recombinant (hepatitis B) vaccines (non-live)", ther:"Vaccine", stem:"n/a", ex:["hepatitis A","hepatitis B"],
+     how:"Hepatitis A vaccine (inactivated virus) prevents the fecal-oral liver infection. Hepatitis B vaccine (a recombinant surface protein) prevents the blood- and body-fluid-borne infection that can become chronic and cause cirrhosis and liver cancer. Both are given IM as multi-dose series. Infants born to mothers with hepatitis B receive the vaccine plus hepatitis B immune globulin soon after birth.",
+     mon:["Series dates and completion","Healthcare workers: antibody titer (anti-HBs) after the hepatitis B series","Injection site"],
+     edu:["Complete every dose in the series","Healthcare workers: know your titer and report needlesticks right away","Soreness and low-grade fever can occur"],
+     se:["Injection-site soreness","Low-grade fever","Fatigue, headache"],
+     ae:["Anaphylaxis (rare; yeast allergy for hepatitis B)"],
+     trap:"The hepatitis B birth-dose recommendation was changed in December 2025 for infants of mothers who test negative. Check the current schedule; infants of positive mothers still need vaccine and immune globulin."},
+    {name:"Human papillomavirus vaccine", pharm:"Recombinant vaccine (non-live)", ther:"Vaccine", stem:"n/a", ex:["HPV"],
+     how:"Virus-like particles (no viral DNA) that prevent infection with the HPV types causing most cervical, anal, throat and genital cancers and genital warts. Works best before any exposure. Two or three IM doses depending on age at the start.",
+     mon:["Fainting after the injection (common in adolescents)","Injection site"],
+     edu:["Sit or lie down for 15 minutes after the shot","Cervical cancer screening is still needed","Finish the series"],
+     se:["Injection-site pain","Headache","Dizziness, fainting"],
+     ae:["Syncope with injury","Anaphylaxis (rare)"]},
+    {name:"Zoster vaccine", pharm:"Recombinant adjuvanted vaccine (non-live)", ther:"Vaccine", stem:"n/a", ex:["zoster (recombinant)"],
+     how:"A non-live vaccine that prevents shingles and the long-lasting nerve pain that can follow it. Two IM doses, 2–6 months apart, for older adults and adults with weakened immune systems. Because it isn't live, it is safe in immune suppression.",
+     mon:["Injection site","Systemic reactions for 2–3 days"],
+     edu:["Expect a sore arm and possibly fatigue, aches, chills or fever for 2–3 days","Get the second dose even if the first caused symptoms","Can be given even if you've had shingles"],
+     se:["Injection-site pain, redness, swelling","Muscle aches, fatigue","Fever, chills, headache"],
+     ae:["Anaphylaxis (rare)","Guillain-Barré syndrome (very rare)"],
+     trap:"The older live zoster vaccine is no longer available in the US."}
+  ],
+  quiz:[
+    {t:"mc", s:"Which patient should NOT receive the MMR vaccine today?",
+     o:["A woman who is 10 weeks pregnant","A child with a mild cold and no fever","An adult with an egg allergy","A child on antibiotics for an ear infection"],
+     a:[0], w:"MMR is a live vaccine and isn't given in pregnancy. Mild illness, egg allergy and antibiotic use are not contraindications."},
+    {t:"mc", s:"Which vaccine is safe for a patient receiving chemotherapy?",
+     o:["Recombinant zoster vaccine","Varicella (chickenpox) vaccine","MMR vaccine","Rotavirus vaccine"],
+     a:[0], w:"The recombinant zoster vaccine isn't live, so it can't cause infection in an immunocompromised patient. Varicella, MMR and rotavirus vaccines are live."},
+    {t:"mc", s:"A 14-year-old receives the HPV vaccine. What should the nurse do right after the injection?",
+     o:["Have her sit or lie down for 15 minutes","Send her back to class right away","Have her stand and walk around for 15 minutes","Give her a dose of acetaminophen"],
+     a:[0], w:"Fainting after vaccination is common in adolescents and can cause injury. Observing the patient seated or lying down for 15 minutes prevents falls."},
+    {t:"mc", s:"An infant received the rotavirus vaccine last week. The parent reports episodes of severe crying with legs drawn up and a bloody stool. What should the nurse suspect?",
+     o:["Intussusception","Normal teething","Colic","Lactose intolerance"],
+     a:[0], w:"Intussusception is a rare adverse effect of rotavirus vaccine. Severe crying, drawing legs up, vomiting and bloody stools need immediate evaluation."},
+    {t:"mc", s:"A nursing student completed the hepatitis B series. What should she know about her protection?",
+     o:["An antibody titer confirms she is immune","The series alone guarantees lifelong protection","She needs a booster dose every year","She no longer needs to report needlesticks"],
+     a:[0], w:"Healthcare workers have anti-HBs titers checked after the series to confirm immunity. All needlesticks are still reported for evaluation."},
+    {t:"mc", s:"Within minutes of a vaccine, a patient develops hives, wheezing and throat tightness. What is the priority?",
+     o:["Give IM epinephrine and call for help","Give oral diphenhydramine and observe","Have the patient lie flat and wait","Apply ice to the injection site"],
+     a:[0], w:"These are signs of anaphylaxis. Epinephrine is first-line; antihistamines don't treat airway swelling or shock. Clinics that vaccinate keep epinephrine on hand."},
+    {t:"sata", s:"Which steps are part of safe vaccine administration? Select all that apply.",
+     o:["Screen for contraindications and precautions","Give the current Vaccine Information Statement","Record the lot number, site and date","Withhold the vaccine whenever the patient has a mild cold","Give live vaccines to pregnant patients"],
+     a:[0,1,2], w:"Screening, giving the Vaccine Information Statement and documenting the product, lot, site, date and VIS edition are standard. Mild illness isn't a reason to delay, and live vaccines aren't given in pregnancy."}
+  ]
+},
+{
+  id:"final", num:"07", group:"Wrap-up", title:"Final review", kind:"final",
+  lede:"Mixed questions across every class. Most are NCLEX-style application items: read the scenario, then decide what matters most.",
+  quiz:[
+    {t:"mc", s:"Which patient should the nurse see first?",
+     o:["Day 10 after chemo, temperature of 101.4°F","On levofloxacin, asking about sunscreen","On efavirenz, reporting vivid dreams","Just had a zoster vaccine, with a sore arm"],
+     a:[0], w:"Fever during the chemotherapy nadir may be neutropenic sepsis, an emergency. The others are teaching needs or expected effects."},
+    {t:"mc", s:"What is the pharmacologic class of doxorubicin?",
+     o:["Chemotherapy agent","Anthracycline","Alkylating agent","Vinca alkaloid"],
+     a:[1], w:"Anthracycline (antitumor antibiotic) is the pharmacologic class; chemotherapy agent is the therapeutic class."},
+    {t:"mc", s:"Which drug and signature toxicity are correctly paired?",
+     o:["Cyclophosphamide – hemorrhagic cystitis","Vincristine – red urine","Doxorubicin – tendon rupture","Ciprofloxacin – heart failure with edema"],
+     a:[0], w:"Cyclophosphamide irritates the bladder. Vincristine's is neuropathy, doxorubicin's is cardiotoxicity (and red urine), and ciprofloxacin's is tendon rupture."},
+    {t:"sata", s:"Which drugs or vaccines are contraindicated in pregnancy? Select all that apply.",
+     o:["Ribavirin","Methotrexate","MMR vaccine","Tdap vaccine","Acyclovir"],
+     a:[0,1,2], w:"Ribavirin and methotrexate cause birth defects, and MMR is a live vaccine. Tdap has been recommended during pregnancy to protect newborns, and acyclovir is used in pregnancy when needed."},
+    {t:"mc", s:"A patient on a protease inhibitor is prescribed simvastatin. What should the nurse do?",
+     o:["Question the order; levels could become toxic","Give both drugs at the same time of day with food","Give simvastatin with grapefruit juice","No action; the drugs don't interact"],
+     a:[0], w:"Protease inhibitors (especially boosted with ritonavir) block CYP3A4 and can raise simvastatin to toxic levels, causing rhabdomyolysis. The combination is contraindicated."},
+    {t:"mc", s:"What is the therapeutic class of cyclosporine?",
+     o:["Immunosuppressant","Calcineurin inhibitor","T-cell blocker","DMARD only"],
+     a:[0], w:"Cyclosporine's therapeutic class is immunosuppressant; its pharmacologic class is calcineurin inhibitor."},
+    {t:"mc", s:"Which pair of drugs must be separated from antacids, calcium and iron?",
+     o:["Ciprofloxacin and dolutegravir","Acyclovir and oseltamivir capsules","Cyclosporine and interferon","Vincristine and topotecan"],
+     a:[0], w:"Fluoroquinolones and integrase inhibitors both bind polyvalent cations, which block their absorption."},
+    {t:"mc", s:"A nurse is preparing vincristine. Which safety check is most critical?",
+     o:["Confirm the route is IV only","Confirm it is mixed with dextrose","Confirm the patient ate breakfast","Confirm the infusion takes 4 hours"],
+     a:[0], w:"Vincristine given intrathecally is fatal. It is dispensed in a minibag labeled “for intravenous use only.”"},
+    {t:"mc", s:"An immunocompromised transplant recipient asks which vaccines to avoid. The nurse explains:",
+     o:["Avoid live vaccines such as MMR and varicella","Avoid every kind of vaccine for the rest of your life","Avoid only vaccines that are given by mouth","Avoid only vaccines that need two doses"],
+     a:[0], w:"Live vaccines can cause infection in people with weakened immune systems. Non-live vaccines are generally recommended, though the response may be weaker."},
+    {t:"mc", s:"A patient receiving chemotherapy has a platelet count of 22,000/mm³. Which teaching is most important?",
+     o:["Use a soft toothbrush and electric razor","Eat raw fruits and vegetables daily","Floss vigorously each day to prevent mouth sores","Take aspirin for any aches and pains"],
+     a:[0], w:"Thrombocytopenia raises bleeding risk. Bleeding precautions include a soft toothbrush, electric razor, no aspirin or NSAIDs and no rectal temperatures."}
+  ]
+},
+{ id:"summary", num:"08", group:"Wrap-up", title:"Your results", kind:"summary" },
+{ id:"stems", num:"09", group:"Wrap-up", title:"Stem cheat sheet", kind:"stems" }
+];
+
+/* ============================================================
+   STEM TABLE (from the Unit 2 medication list, with corrections)
+   ============================================================ */
+const STEMS = [
+  ["Antimicrobials",null],
+  ["Fluoroquinolone","Antibiotic","-oxacin","ciprofloxacin, levofloxacin","c"],
+  ["Nucleoside analog","Antiviral","-vir","acyclovir, ribavirin","c"],
+  ["Neuraminidase inhibitor (listed as nucleoside analog)","Antiviral","-amivir","oseltamivir","c"],
+  ["Tetracycline","Antibiotic","-cycline","tetracycline, chlortetracycline*, oxytetracycline*, doxycycline, methacycline*","c"],
+  ["HIV treatments",null],
+  ["CCR5 antagonist","Antiretroviral","-viroc (list: vir)","maraviroc","c"],
+  ["Fusion/entry inhibitor","Antiretroviral","-virtide (list: vir)","enfuvirtide","c"],
+  ["Integrase strand transfer inhibitor (listed twice)","Antiretroviral","-tegravir (list: -egravir)","raltegravir, bictegravir, dolutegravir, elvitegravir","c"],
+  ["NNRTI","Antiretroviral","varies (list: vir)","delavirdine*, efavirenz, nevirapine, etravirine","c"],
+  ["NRTI","Antiretroviral","-vudine","zidovudine, stavudine*, lamivudine","c"],
+  ["Protease inhibitor","Antiretroviral","-navir (list: -vir)","ritonavir, saquinavir, indinavir","c"],
+  ["Immunosuppressants",null],
+  ["Calcineurin inhibitor (list: DMARD)","Immunosuppressant","n/a","cyclosporine","h"],
+  ["Cancer treatments",null],
+  ["Antimetabolite","Cytotoxic chemotherapy","-trexed / -trexate (list: -trex)","methotrexate, pemetrexed, pralatrexate","h"],
+  ["Alkylating agent","Chemotherapy agent","n/a","cisplatin, cyclophosphamide","h"],
+  ["Antimitotic (vinca alkaloid)","Chemotherapy agent","vin-","vincristine, vinblastine, vinorelbine","h"],
+  ["Antitumor antibiotic (anthracycline)","Chemotherapy agent","-rubicin","doxorubicin, daunorubicin, epirubicin","h"],
+  ["Biologic response modifier","Immunomodulator / antineoplastic","-mab (bevacizumab only)","bevacizumab, interferon*","h"],
+  ["Topoisomerase inhibitor","Chemotherapy agent","-tecan (list: topo-)","topotecan","h"],
+  ["Vaccines",null],
+  ["Toxoid / acellular pertussis","Vaccine","n/a","DTaP, Tdap, Td","c"],
+  ["Live attenuated virus","Vaccine","n/a","MMR, varicella, rotavirus","c"],
+  ["Conjugate","Vaccine","n/a","pneumococcal conjugate (PCV)","c"],
+  ["Inactivated / recombinant","Vaccine","n/a","hepatitis A, hepatitis B, HPV, zoster (recombinant)","c"]
+];
+const DRILL_GROUPS = [];
+let drillGroup = "";
+let currentId = "start";
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const KEY = "prot-decoder-v1";
+let state = {answers:{}};   // answers[qid] = {sel:[...], done:true, ok:bool}
+try{ const s = localStorage.getItem(KEY); if(s){ state = JSON.parse(s) || state; if(!state.answers) state.answers = {}; } }catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+// stable shuffle of options per question (seeded by question id) so order is consistent across visits
+function seeded(str){ let h = 2166136261; for(const c of str){ h ^= c.charCodeAt(0); h = Math.imul(h,16777619); } return function(){ h ^= h<<13; h ^= h>>>17; h ^= h<<5; return ((h>>>0)%100000)/100000; }; }
+SECTIONS.forEach(sec=>{ (sec.quiz||[]).forEach((q,i)=>{
+  q.id = sec.id + "-" + (i+1);
+  const r = seeded(q.id); const order = q.o.map((_,k)=>k);
+  for(let k=order.length-1;k>0;k--){ const j = Math.floor(r()*(k+1)); [order[k],order[j]]=[order[j],order[k]]; }
+  q.order = order;
+});});
+
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const quizSections = SECTIONS.filter(s=>s.quiz);
+const totalQ = quizSections.reduce((n,s)=>n+s.quiz.length,0);
+
+function secStats(sec){
+  let done=0, ok=0;
+  (sec.quiz||[]).forEach(q=>{ const a = state.answers[q.id]; if(a&&a.done){ done++; if(a.ok) ok++; } });
+  return {done, ok, total:(sec.quiz||[]).length};
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function renderNav(current){
+  const nav = document.getElementById("nav");
+  let lastGroup = "";
+  nav.innerHTML = SECTIONS.map(s=>{
+    let head = "";
+    if(s.group && s.group!==lastGroup){ lastGroup = s.group; head = `<li class="navgroup">${esc(s.group)}</li>`; }
+    let chip = "";
+    if(s.quiz){ const st = secStats(s); chip = `<span class="chip ${st.done===st.total?'done':''}">${st.ok}/${st.total}</span>`; }
+    return head + `<li><a href="#${s.id}" ${s.id===current?'aria-current="page"':''}><span class="num">${s.num}</span><span>${esc(s.title)}</span>${chip}</a></li>`;
+  }).join("");
+  let done=0; quizSections.forEach(s=>done+=secStats(s).done);
+  document.getElementById("ovText").textContent = done + " / " + totalQ;
+  document.getElementById("ovBar").style.width = (100*done/totalQ) + "%";
+}
+
+function pager(idx){
+  const prev = SECTIONS[idx-1], next = SECTIONS[idx+1];
+  return `<div class="pager">${prev?`<a class="btn ghost" href="#${prev.id}">← ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a class="btn" href="#${next.id}">${esc(next.title)} →</a>`:''}</div>`;
+}
+
+function card(c, sid, ci){
+  const list = a => `<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  return `<article class="dcard">
+    <div class="dhead">
+      <h3>${esc(c.name)}</h3><div class="cardTools">${sid!==undefined?`<button type="button" class="printbtn" data-print-card="${sid}|${ci}" aria-label="Print ${esc(c.name)}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/></svg>Print</button>`:""}<span class="stemTag">${esc(c.stem)}</span></div>
+      <div class="meta"><span><b>Pharmacologic class:</b> ${esc(c.pharm)}</span><span><b>Therapeutic class:</b> ${esc(c.ther)}</span></div>
+      <div class="ex">${c.ex.map(e=>`<span>${esc(e)}</span>`).join("")}</div>
+    </div>
+    <div class="dbody">
+      <div class="cell wide"><h4>How it works</h4><p>${esc(c.how)}</p></div>
+      <div class="cell"><h4>Monitoring &amp; safe administration</h4>${list(c.mon)}</div>
+      <div class="cell"><h4>Patient education</h4>${list(c.edu)}</div>
+      <div class="cell"><h4>Side effects</h4>${list(c.se)}</div>
+      <div class="cell adv"><h4>Adverse effects</h4>${list(c.ae)}</div>
+    </div>
+    ${c.trap?`<div class="dtrap"><b>Watch for:</b> ${esc(c.trap)}</div>`:""}
+  </article>`;
+}
+
+function diagram(kind){
+  if(kind==="hivcycle") return `
+  <section class="panel" aria-labelledby="hvH">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <h3 id="hvH">Where each HIV drug class blocks the virus</h3>
+      <div class="flow">
+        <div class="node"><b>1. Attach</b><small>binds CD4 and the CCR5 co-receptor</small><span class="block">maraviroc</span></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node"><b>2. Fuse</b><small>viral envelope merges with the cell</small><span class="block">enfuvirtide</span></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node"><b>3. Reverse transcribe</b><small>viral RNA copied into DNA</small><span class="block">NRTIs (-vudine)</span><span class="block">NNRTIs</span></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node"><b>4. Integrate</b><small>viral DNA inserted into the cell's DNA</small><span class="block">INSTIs (-tegravir)</span></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="node"><b>5. Mature</b><small>new virus proteins cut into working pieces</small><span class="block">protease inhibitors (-navir)</span></div>
+      </div>
+      <p class="diagcap">A typical first regimen is an integrase inhibitor plus two NRTIs. Track viral load and CD4 count; ask about adherence and every new drug or supplement.</p>
+    </div>
+  </section>`;
+  if(kind==="chemo") return `
+  <section aria-labelledby="chH" style="display:flex;flex-direction:column;gap:10px">
+    <h3 id="chH">What every chemotherapy patient needs</h3>
+    <div class="lanes">
+      <div class="lane"><h4>Bone marrow (nadir, often days 7–14)</h4><ol>
+        <li>Low WBCs: infection precautions; fever of 100.4°F (38°C) or higher is an emergency</li>
+        <li>Low platelets: bleeding precautions</li>
+        <li>Low RBCs: fatigue, shortness of breath</li>
+      </ol></div>
+      <div class="lane"><h4>GI lining and hair</h4><ol>
+        <li>Nausea and vomiting: give antiemetics before chemo</li>
+        <li>Mouth sores: soft brush, bland rinses</li>
+        <li>Diarrhea; hair loss</li>
+      </ol></div>
+      <div class="lane"><h4>Safe handling</h4><ol>
+        <li>Chemo gloves (double) and gown; closed-system devices</li>
+        <li>Spill kit; hazardous waste</li>
+        <li>Body fluid precautions for about 48 hours</li>
+        <li>Vesicants: check blood return; stop at the first sign of leakage</li>
+      </ol></div>
+    </div>
+    <div class="tablewrap"><table class="receptor">
+      <thead><tr><th>Class</th><th>Stem</th><th>Signature toxicity</th></tr></thead>
+      <tbody>
+        <tr><td>Antimetabolites</td><td>-trexed</td><td>Mouth sores, liver; weekly (not daily) low-dose methotrexate</td></tr>
+        <tr><td>Alkylating agents</td><td>n/a</td><td>Hemorrhagic cystitis (cyclophosphamide); kidneys and hearing (cisplatin)</td></tr>
+        <tr><td>Vinca alkaloids</td><td>vin-</td><td>Neuropathy, ileus; fatal if given intrathecally</td></tr>
+        <tr><td>Anthracyclines</td><td>-rubicin</td><td>Heart failure; red urine; vesicant</td></tr>
+        <tr><td>Topoisomerase inhibitors</td><td>-tecan</td><td>Severe neutropenia, diarrhea</td></tr>
+      </tbody></table></div>
+  </section>`;
+  if(kind==="vaccinetable") return `
+  <section aria-labelledby="vcH" style="display:flex;flex-direction:column;gap:10px">
+    <h3 id="vcH">Live or non-live?</h3>
+    <div class="tablewrap"><table class="receptor">
+      <thead><tr><th>Type</th><th>Vaccines on your list</th><th>Route</th><th>Key rule</th></tr></thead>
+      <tbody>
+        <tr><td>Live attenuated</td><td>MMR, varicella, rotavirus</td><td>SC or IM (MMR, varicella); oral (rotavirus)</td><td>Not in pregnancy or severe immune suppression; separate two live injected vaccines by 4 weeks if not same day</td></tr>
+        <tr><td>Toxoid / acellular</td><td>DTaP, Tdap, Td</td><td>IM</td><td>Safe in immune suppression</td></tr>
+        <tr><td>Conjugate</td><td>PCV</td><td>IM</td><td>Works in infants</td></tr>
+        <tr><td>Inactivated / recombinant</td><td>Hepatitis A, hepatitis B, HPV, zoster</td><td>IM</td><td>Safe in immune suppression</td></tr>
+      </tbody></table></div>
+    <p class="diagcap">Every vaccine: screen for contraindications, give the Vaccine Information Statement, document product, lot, site and date, observe for 15 minutes with epinephrine available, and report adverse events to VAERS. The US childhood schedule changed several times in 2025–2026 and has faced court challenges, so check the current CDC schedule and your program's guidance for ages and timing.</p>
+  </section>`;
+  return "";
+}
+
+function renderQuiz(sec){
+  const st = secStats(sec);
+  return `<section class="quiz" aria-labelledby="qh-${sec.id}">
+    <div class="quizHead"><div><div class="eyebrow">CHECK YOUR UNDERSTANDING</div><h2 id="qh-${sec.id}">${sec.kind==="final"?"Final review":"Section check"}</h2></div>
+      <div style="display:flex;gap:10px;align-items:center"><span class="score">${st.ok} correct · ${st.done}/${st.total} answered</span><button class="btn ghost" type="button" data-reset="${sec.id}" style="font-size:.8rem;padding:6px 10px">Retry section</button></div></div>
+    ${sec.quiz.map((q,i)=>renderQ(q,i)).join("")}
+  </section>`;
+}
+
+function renderQ(q,i){
+  const a = state.answers[q.id] || {sel:[]};
+  const multi = q.t==="sata";
+  const opts = q.order.map(k=>{
+    let cls = "opt";
+    if(a.done){
+      const chosen = a.sel.includes(k), right = q.a.includes(k);
+      if(chosen && right) cls += " correct"; else if(chosen && !right) cls += " wrong"; else if(!chosen && right) cls += " missed";
+    }
+    return `<label class="${cls}"><input type="${multi?'checkbox':'radio'}" name="${q.id}" value="${k}" ${a.sel.includes(k)?'checked':''} ${a.done?'disabled':''} data-q="${q.id}"><span>${esc(q.o[k])}</span></label>`;
+  }).join("");
+  let foot = "";
+  if(a.done){
+    foot = `<div class="verdict ${a.ok?'ok':'no'}">${a.ok?'Correct.':(multi?'Not quite. Dashed outlines show answers you missed.':'Not quite. The correct answer is outlined in green.')}</div><div class="why">${esc(q.w)}</div>`;
+  } else {
+    foot = `<div class="qfoot"><button class="btn" type="button" data-check="${q.id}" ${a.sel.length?'':'disabled'}>Check answer</button></div>`;
+  }
+  return `<div class="q" id="q-${q.id}"><div class="qn">QUESTION ${i+1}${multi?'<span class="tag">SELECT ALL THAT APPLY</span>':''}</div><div class="stemQ">${esc(q.s)}</div><div class="opts" role="${multi?'group':'radiogroup'}" aria-label="Answer choices">${opts}</div>${foot}</div>`;
+}
+
+function stemTable(){
+  return `<div class="tablewrap"><table>
+    <thead><tr><th>Pharmacologic class</th><th>Therapeutic class</th><th>Stem</th><th>Examples on your list</th></tr></thead>
+    <tbody>${STEMS.map(r=> r[1]===null ? `<tr class="groupRow"><td colspan="4">${esc(r[0])}</td></tr>`
+      : `<tr class="${r[4]}"><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><span class="stem">${esc(r[2])}</span></td><td>${esc(r[3])}</td></tr>`).join("")}</tbody>
+  </table></div>
+  <p class="diagcap">* Does not follow the stem. Learn these by name; each one is flagged on its drug card.</p>`;
+}
+
+function render(){
+  let id = viewId;
+  if(!id){ try{ id = (location.hash||"").replace("#",""); }catch(e){} }
+  id = id || "start";
+  const idx = Math.max(0, SECTIONS.findIndex(s=>s.id===id));
+  const sec = SECTIONS[idx];
+  currentId = sec.id;
+  renderNav(sec.id);
+  const main = document.getElementById("main");
+  let h = "";
+  if(sec.kind==="intro"){
+    h = `<div class="view">
+      <header style="display:flex;flex-direction:column;gap:10px"><div class="eyebrow">UNIT 2 · PROTECTION</div><h1>Protection Drug Decoder</h1>
+      <p class="lede">Every medication on the Unit 2 list, organized by class: antibiotics and antivirals, HIV treatment, chemotherapy, immunosuppressants and biologics, and vaccines. Learn to read a drug name, then work through each class: how it works, what you monitor, what you teach, and what can go wrong. Each section ends with questions that explain the answer as soon as you check it.</p></header>
+      <section class="panel"><h3 style="margin-bottom:10px">By the end, you should be able to</h3><ol class="objectives">
+        <li>Use prefixes, roots and suffixes to identify the class of an antimicrobial, antiretroviral or cancer drug.</li>
+        <li>Tell the pharmacologic class (how it works) from the therapeutic class (what it treats).</li>
+        <li>Explain the mechanism of action of each class in plain language.</li>
+        <li>Identify the assessments, labs and hold parameters for safe administration.</li>
+        <li>Teach patients how to take each drug safely and what to report.</li>
+        <li>Distinguish common side effects from adverse effects that need action.</li>
+      </ol></section>
+      <div class="steps">
+        <div class="panel"><span class="eyebrow">STEP 1</span><b>Read the labels</b><p>Each drug class is a card with the same six parts, so you can compare classes side by side.</p></div>
+        <div class="panel"><span class="eyebrow">STEP 2</span><b>Check yourself</b><p>Answer every question at the end of the section. You'll see the rationale right away.</p></div>
+        <div class="panel"><span class="eyebrow">STEP 3</span><b>Review your results</b><p>The results page shows your score by section and lists the topics to revisit.</p></div>
+      </div>
+      <p class="diagcap">Your answers are saved in this browser only. Use “Retry section” to clear one section, or “Start over” to clear everything.</p>
+      ${pager(idx)}</div>`;
+  } else if(sec.kind==="decode"){
+    const g = DRILL_GROUPS.find(x=>x.id===drillGroup) || DRILL_GROUPS[0];
+    h = `<div class="view">
+      <header style="display:flex;flex-direction:column;gap:10px"><div class="eyebrow">SECTION ${sec.num}</div><h2>${esc(sec.title)}</h2><p class="lede">${esc(sec.lede)}</p></header>
+      <section class="panel" aria-labelledby="readH" style="display:flex;flex-direction:column;gap:14px">
+        <div><span class="eyebrow">HABIT 1</span><h3 id="readH">Learn the class, not the drug</h3></div>
+        <p class="prose" style="max-width:68ch">Drugs in a class share a mechanism, monitoring, teaching and adverse effects. Learn one key drug (the prototype) well, then notice how the others differ. The stem tells you which class you're looking at.</p>
+        <div class="decodeSteps">
+          <div class="dstep"><span class="eyebrow">1 · FIND THE STEM</span><p class="big mono">ciprofl<mark>oxacin</mark></p></div>
+          <div class="dstep"><span class="eyebrow">2 · PHARMACOLOGIC CLASS</span><p class="big">Fluoroquinolone</p><small>How it works</small></div>
+          <div class="dstep"><span class="eyebrow">3 · THERAPEUTIC CLASS</span><p class="big">Antibiotic</p><small>What it treats</small></div>
+        </div>
+        <p class="diagcap">Several pharmacologic classes can share one therapeutic class: six different mechanisms on this list are all antiretrovirals. Stems don't always hold, so each card flags the exceptions. The full list is on the <a href="#stems">Stem cheat sheet</a>.</p>
+      </section>
+      <section class="panel" aria-labelledby="mechH" style="display:flex;flex-direction:column;gap:14px">
+        <div><span class="eyebrow">HABIT 2</span><h3 id="mechH">Let the mechanism do the work</h3></div>
+        <p class="prose" style="max-width:68ch">Once you know how a drug works, most of the nursing care follows. Ask the same questions in the same order for every class, the way each drug card is laid out.</p>
+        <div class="flow">
+          <div class="node"><b>How it works</b><small>Methotrexate blocks the enzyme that uses <b>folic acid</b> to make DNA, so dividing cells can't copy themselves.</small></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="node"><b>Expected effect</b><small>Cancer cells stop dividing, and so do other fast-dividing cells: bone marrow, mouth and gut lining, hair.</small></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="node"><b>Too much of it</b><small>Low blood counts, mouth sores, liver and kidney injury (adverse effects)</small></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="node"><b>What you check</b><small>CBC at the nadir; mouth; liver and kidney labs; temperature</small></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="node"><b>What you teach</b><small>Report fever or sore throat; mouth care; avoid crowds; use contraception</small></div>
+        </div>
+        <p class="diagcap"><b>Side effects</b> are expected and usually mild (hair loss); teach patients to expect them. <b>Adverse effects</b> are harmful (neutropenic fever) and need action.</p>
+      </section>
+      <section aria-labelledby="studyH" style="display:flex;flex-direction:column;gap:12px">
+        <div><span class="eyebrow">HABIT 3</span><h3 id="studyH">Study in ways that stick</h3></div>
+        <div class="steps">
+          <div class="panel"><b>Quiz yourself</b><p>Answer the section check before you reread anything. Pulling facts out of memory builds recall far better than rereading or highlighting.</p></div>
+          <div class="panel"><b>Space it out</b><p>Several short sessions over a week beat one long one. Come back to a section a few days later and retry its questions.</p></div>
+          <div class="panel"><b>Mix it up</b><p>Once you know a few classes, practice them together. Telling an NRTI from an NNRTI is what exams test.</p></div>
+          <div class="panel"><b>Explain the why</b><p>Say out loud why a finding matters: “A fever on day 10 after chemo matters because…” If you can explain it, you can apply it.</p></div>
+        </div>
+      </section>
+      ${renderQuiz(sec)}
+      ${pager(idx)}</div>`;
+  } else if(sec.kind==="drug"){
+    h = `<div class="view ${sec.theme==='heme'?'heme':''}">
+      <header style="display:flex;flex-direction:column;gap:10px"><div class="secHead"><div class="eyebrow">SECTION ${sec.num}</div><button type="button" class="printbtn" data-print-section="${sec.id}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/></svg>Print this section</button></div><h2>${esc(sec.title)}</h2><p class="lede">${esc(sec.lede)}</p></header>
+      ${sec.diagram?sec.diagram.split(" ").map(diagram).join(""):""}
+      <div class="cards">${sec.cards.map((c,i)=>card(c,sec.id,i)).join("")}</div>
+      ${renderQuiz(sec)}
+      ${pager(idx)}</div>`;
+  } else if(sec.kind==="final"){
+    h = `<div class="view">
+      <header style="display:flex;flex-direction:column;gap:10px"><div class="eyebrow">SECTION ${sec.num}</div><h2>${esc(sec.title)}</h2><p class="lede">${esc(sec.lede)}</p></header>
+      ${renderQuiz(sec)}
+      ${pager(idx)}</div>`;
+  } else if(sec.kind==="stems"){
+    h = `<div class="view">
+      <header style="display:flex;flex-direction:column;gap:10px"><div class="secHead"><div class="eyebrow">REFERENCE</div><button type="button" class="printbtn" data-print-section="stems"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/></svg>Print cheat sheet</button></div><h2>Stem cheat sheet</h2>
+      <p class="lede">Every class in this activity, with its stem and the examples from your Unit 2 medication list. Use it to review, not as the place to start.</p></header>
+      ${stemTable()}
+      ${pager(idx)}</div>`;
+  } else {
+    let tot=0, ok=0, done=0;
+    const rows = quizSections.map(s=>{ const st = secStats(s); tot+=st.total; ok+=st.ok; done+=st.done;
+      const pct = st.done? Math.round(100*st.ok/st.total) : null;
+      const pill = st.done<st.total ? `<span class="pill none">${st.done}/${st.total} answered</span>` : pct>=80?`<span class="pill ok">Solid</span>`:pct>=60?`<span class="pill mid">Review</span>`:`<span class="pill low">Revisit</span>`;
+      return `<a class="sumcard" href="#${s.id}" style="text-decoration:none;color:inherit"><span class="eyebrow">${s.num}</span><b>${esc(s.title)}</b><span class="big">${st.ok}/${st.total}</span>${pill}</a>`; }).join("");
+    const misses = [];
+    quizSections.forEach(s=>s.quiz.forEach((q,i)=>{ const a = state.answers[q.id]; if(a&&a.done&&!a.ok) misses.push(`<li><a href="#${s.id}">${esc(s.title)}, question ${i+1}</a>: ${esc(q.s)}</li>`); }));
+    h = `<div class="view">
+      <header style="display:flex;flex-direction:column;gap:10px"><div class="eyebrow">RESULTS</div><h2>Your results</h2>
+      <p class="lede">${done===0?"You haven't answered any questions yet. Start with How to learn pharmacology.":`You've answered ${done} of ${tot} questions and got ${ok} correct (${Math.round(100*ok/Math.max(done,1))}% of those answered).`}</p></header>
+      <div class="sumgrid">${rows}</div>
+      <section class="panel" style="display:flex;flex-direction:column;gap:10px"><h3>Questions to revisit</h3>
+        ${misses.length?`<ol class="misslist">${misses.join("")}</ol>`:`<p class="diagcap">${done?"None. Nice work.":"Missed questions will be listed here."}</p>`}</section>
+      ${pager(idx)}</div>`;
+  }
+  main.innerHTML = h;
+  window.scrollTo(0,0);
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+document.addEventListener("change", e=>{
+  const inp = e.target.closest("input[data-q]"); if(!inp) return;
+  const qid = inp.dataset.q; const a = state.answers[qid] || {sel:[]}; if(a.done) return;
+  const k = +inp.value;
+  if(inp.type==="radio") a.sel = [k];
+  else a.sel = inp.checked ? [...new Set([...a.sel,k])] : a.sel.filter(x=>x!==k);
+  state.answers[qid] = a; save();
+  const btn = document.querySelector(`[data-check="${qid}"]`); if(btn) btn.disabled = !a.sel.length;
+});
+document.addEventListener("click", e=>{
+  const chk = e.target.closest("[data-check]");
+  if(chk){
+    const qid = chk.dataset.check; let q; SECTIONS.forEach(s=>(s.quiz||[]).forEach(x=>{ if(x.id===qid) q=x; }));
+    const a = state.answers[qid]; if(!a||!a.sel.length) return;
+    const sel = [...a.sel].sort(), ans = [...q.a].sort();
+    a.ok = sel.length===ans.length && sel.every((v,i)=>v===ans[i]); a.done = true; save();
+    const sec = SECTIONS.find(s=>(s.quiz||[]).includes(q));
+    document.getElementById("q-"+qid).outerHTML = renderQ(q, sec.quiz.indexOf(q));
+    renderNav(sec.id);
+    const st = secStats(sec); const sc = document.querySelector(".score"); if(sc) sc.textContent = `${st.ok} correct · ${st.done}/${st.total} answered`;
+    return;
+  }
+  const rs = e.target.closest("[data-reset]");
+  if(rs){ const sec = SECTIONS.find(s=>s.id===rs.dataset.reset); sec.quiz.forEach(q=>delete state.answers[q.id]); save(); render(); return; }
+  const tg = e.target.closest("[data-group]");
+  if(tg){ drillGroup = tg.dataset.group; const y = window.scrollY; render(); window.scrollTo(0,y); return; }
+  const fl = e.target.closest("[data-flip]");
+  if(fl){ const on = fl.getAttribute("aria-pressed")!=="true"; fl.setAttribute("aria-pressed", on); fl.querySelector(".back").hidden = !on; fl.querySelector(".hint").textContent = on?"Tap to hide":"Tap to reveal"; return; }
+});
+document.getElementById("resetAll").addEventListener("click", ()=>{
+  const b = document.getElementById("resetAll");
+  if(b.dataset.confirm){ state = {answers:{}}; save(); delete b.dataset.confirm; b.textContent="Start over"; render(); }
+  else { b.dataset.confirm = "1"; b.textContent = "Click again to clear all answers"; setTimeout(()=>{ delete b.dataset.confirm; b.textContent="Start over"; }, 4000); }
+});
+let viewId = "";
+/* ============================================================
+   PRINTING
+   Standalone file: prints from a hidden frame.
+   Published page (printing is blocked there): saves a print-ready copy
+   that opens its own print dialog.
+   ============================================================ */
+const UNIT_LABEL = "UNIT 2 · PROTECTION", APP_TITLE = "Protection Drug Decoder";
+function inViewer(){ try{ return !!(window.claude && typeof window.claude.use === "function"); }catch(e){ return false; } }
+function toast(msg){
+  const t = document.getElementById("toast"); if(!t) return;
+  t.textContent = msg; t.hidden = false; clearTimeout(toast._t);
+  toast._t = setTimeout(()=>{ t.hidden = true; }, 6000);
+}
+function fileSafe(x){ return String(x).replace(/[^A-Za-z0-9 &()-]+/g," ").replace(/\s+/g," ").trim().slice(0,80) || "Printout"; }
+function printDoc(title, bodyHtml, heme){
+  const css = document.querySelector("style").textContent;
+  return '<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="utf-8"><title>' + esc(title) + '</title>'
+   + '<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">'
+   + '<style>' + css + '\nbody{background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+   + 'main.printdoc{max-width:960px;margin:0 auto;padding:24px}.printbtn,.abcd,#toast{display:none !important}'
+   + '.dcard,.lane,.panel,tr{break-inside:avoid;page-break-inside:avoid}h2,h3{break-after:avoid}'
+   + '.printbar{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--rule);padding-bottom:10px}'
+   + '@media print{.printbar button{display:none}main.printdoc{padding:0}@page{margin:0.5in}}</style></head>'
+   + '<body><main class="printdoc"><div class="view' + (heme?' heme':'') + '">'
+   + '<div class="printbar"><span class="eyebrow">' + esc(UNIT_LABEL + " · " + APP_TITLE) + '</span><button class="btn" type="button" onclick="window.print()">Print</button></div>'
+   + bodyHtml + '</div></main>'
+   + '<scr'+'ipt>window.addEventListener("load",function(){setTimeout(function(){try{window.print()}catch(e){}},500)});</scr'+'ipt></body></html>';
+}
+async function doPrint(title, bodyHtml, heme){
+  const html = printDoc(title, bodyHtml, heme);
+  if(inViewer()){
+    let dl = null;
+    try{ dl = await window.claude.use("downloads"); }catch(e){}
+    if(!dl){ toast("Printing isn't available in this view. Open the downloaded HTML file in your browser to print."); return; }
+    try{
+      await dl.save({filename: fileSafe(title) + ".html", data: html});
+      toast("Saved. Open the file and the print window appears; choose Save as PDF if you'd rather keep a PDF.");
+    }catch(err){
+      if(err && err.code === "declined") return;
+      if(err && err.code === "rate_limited"){ toast("A save prompt is already open. Finish that one first."); return; }
+      toast("This view couldn't save the printable copy. Use the downloadable HTML file to print instead.");
+    }
+    return;
+  }
+  try{
+    let f = document.getElementById("printFrame"); if(f) f.remove();
+    f = document.createElement("iframe");
+    f.id = "printFrame"; f.title = "Print preview"; f.setAttribute("aria-hidden","true"); f.tabIndex = -1;
+    f.style.cssText = "position:fixed;left:-10000px;top:0;width:900px;height:1200px;border:0;";
+    document.body.appendChild(f);
+    f.srcdoc = html;
+  }catch(e){ toast("Your browser blocked printing. Try Ctrl+P (Cmd+P on a Mac)."); }
+}
+function sectionPrintBody(sec){
+  if(sec.kind==="stems") return '<header style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">REFERENCE</div><h2>Stem cheat sheet</h2></header>' + stemTable();
+  return '<header style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">SECTION ' + esc(sec.num) + '</div><h2>' + esc(sec.title) + '</h2><p class="lede">' + esc(sec.lede) + '</p></header>'
+    + (sec.diagram ? sec.diagram.split(" ").filter(d=>d!=="abcd").map(diagram).join("") : "")
+    + '<div class="cards">' + sec.cards.map(c=>card(c)).join("") + '</div>';
+}
+document.addEventListener("click", e=>{
+  const pc = e.target.closest("[data-print-card]");
+  if(pc){
+    const [sid, ci] = pc.dataset.printCard.split("|");
+    const sec = SECTIONS.find(x=>x.id===sid); const c = sec && sec.cards[+ci]; if(!c) return;
+    doPrint(c.name, '<div class="eyebrow">' + esc(sec.title.toUpperCase()) + '</div>' + card(c), sec.theme==="heme");
+    return;
+  }
+  const ps = e.target.closest("[data-print-section]");
+  if(ps){
+    const sec = SECTIONS.find(x=>x.id===ps.dataset.printSection); if(!sec) return;
+    doPrint(sec.kind==="stems" ? "Stem cheat sheet" : sec.title, sectionPrintBody(sec), sec.theme==="heme");
+  }
+});
+function go(id){
+  viewId = id; render();
+  try{ history.replaceState(null, "", "#"+id); }catch(e){}
+}
+// Navigate with script instead of relying on hash links, which some viewers block.
+document.addEventListener("click", e=>{
+  const a = e.target.closest('a[href^="#"]'); if(!a) return;
+  const id = a.getAttribute("href").slice(1);
+  if(!SECTIONS.some(s=>s.id===id)) return;
+  e.preventDefault(); go(id);
+}, true);
+window.addEventListener("hashchange", ()=>{ try{ const h = location.hash.replace("#",""); if(h && h!==viewId){ viewId = h; render(); } }catch(e){} });
+render();
+</script>
+</body>
+</html>

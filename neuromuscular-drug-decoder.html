@@ -220,6 +220,11 @@ nav .navgroup:first-child{padding-top:0}
 @media (prefers-reduced-motion:no-preference){
   .opt,.flip{transition:background .15s,border-color .15s}
 }
+
+/* narrow-screen fixes */
+*{min-width:0}
+.pager .btn{white-space:normal;max-width:100%}
+.opt span,.q,.lede{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -369,7 +374,7 @@ const SECTIONS = [
      o:["Spread protein through the day instead of one large meal","Stop eating meat entirely while taking this drug","Take an extra dose of the drug after any high-protein meal","Take it with a glass of milk to improve absorption"],
      a:[0], w:"Amino acids from protein compete with levodopa for absorption and for transport into the brain. Spreading protein out keeps doses working without cutting out needed nutrition."},
     {t:"mc", s:"The wife of a patient who started pramipexole says he has begun gambling heavily online. The nurse should:",
-     o:["Report it; this drug can cause impulse-control problems","Reassure her; this is unrelated to his Parkinson's medication","Suggest he take the dose at bedtime to reduce the urge","Tell her this means the dose should be increased"],
+     o:["Explain this is a known effect of the drug","Reassure her; this is unrelated to his Parkinson's medication","Suggest he take the dose at bedtime to reduce the urge","Tell her this means the dose should be increased"],
      a:[0], w:"Dopamine agonists can trigger compulsive gambling, shopping, eating and sexual behavior. It needs to be reported; the provider usually lowers the dose or changes drugs."},
     {t:"mc", s:"A patient taking selegiline asks about using dextromethorphan for a cough. The best response is:",
      o:["Avoid it; together they can cause serotonin syndrome","It's safe as long as you take it in the evening with food","Take it with food to prevent stomach upset","It's fine if you skip your selegiline that day"],
@@ -448,7 +453,7 @@ const SECTIONS = [
      o:["Pancreatitis","Gallstones from the drug","Expected GI upset","Kidney stones"],
      a:[0], w:"Valproic acid carries a boxed warning for pancreatitis. Severe abdominal pain with vomiting needs prompt evaluation, including amylase and lipase."},
     {t:"mc", s:"Two weeks after starting lamotrigine, a patient has a red rash on the chest. What should the nurse do?",
-     o:["Report it now; the drug may need to be stopped","Apply hydrocortisone cream and recheck in a week","Reassure the patient that rashes are expected","Increase the dose to the next step as planned"],
+     o:["Hold the next dose and assess the rash","Apply hydrocortisone cream and recheck in a week","Reassure the patient that rashes are expected","Increase the dose to the next step as planned"],
      a:[0], w:"Any rash with lamotrigine is treated as possible Stevens-Johnson syndrome until proven otherwise. The risk is highest in the first 8 weeks and with fast dose increases."},
     {t:"sata", s:"Which teaching points apply to patients taking any antiepileptic? Select all that apply.",
      o:["Never stop the drug suddenly","Report thoughts of self-harm or mood changes","Talk with the provider before a pregnancy","Double the dose after a missed day","Stop the drug once seizures have been controlled for a month"],
@@ -495,7 +500,7 @@ const SECTIONS = [
      o:["Barbiturates have no ceiling effect and no antidote","Barbiturates act on serotonin instead of GABA","Barbiturates are absorbed faster from the stomach","Barbiturates are cleared by the kidneys, not the liver"],
      a:[0], w:"At high doses barbiturates open chloride channels directly, so their CNS depression keeps deepening with dose. Benzodiazepines have a ceiling and can be reversed with flumazenil."},
     {t:"mc", s:"A patient taking zolpidem says she found her car keys in the freezer and doesn't remember using them. What should the nurse do?",
-     o:["Tell her to stop the drug and notify the provider","Reassure her that memory gaps are common at first","Suggest she take it earlier in the evening","Suggest she add a glass of wine to deepen sleep"],
+     o:["Advise her not to take another dose","Reassure her that memory gaps are common at first","Suggest she take it earlier in the evening","Suggest she add a glass of wine to deepen sleep"],
      a:[0], w:"Complex sleep behaviors such as sleepwalking, sleep-driving and doing tasks without memory are a boxed warning for Z drugs. The drug should be stopped."},
     {t:"mc", s:"Which instruction is correct for zolpidem?",
      o:["Take it right before bed when you can sleep 7–8 hours","Take it with a large dinner so it absorbs more slowly","Take it in the morning if you didn't sleep well","Take an extra dose if you wake up during the night"],
@@ -644,7 +649,7 @@ const SECTIONS = [
      o:["Osteonecrosis of the jaw","Expected post-extraction pain","Hypercalcemia","Esophagitis"],
      a:[0], w:"Bisphosphonates can cause osteonecrosis of the jaw, especially after dental surgery. A dental exam before therapy and good oral hygiene reduce the risk."},
     {t:"mc", s:"A patient taking raloxifene reports pain and swelling in one calf. What is the priority?",
-     o:["Report it right away; this may be a blood clot","Apply heat and elevate the leg overnight, then recheck","Massage the calf to relieve the cramp","Increase calcium intake to stop cramps"],
+     o:["Keep the leg still; it may be a clot","Apply heat and elevate the leg overnight, then recheck","Massage the calf to relieve the cramp","Increase calcium intake to stop cramps"],
      a:[0], w:"SERMs carry a boxed warning for venous thromboembolism. Unilateral calf pain and swelling suggest DVT, which needs prompt evaluation. Never massage a possible clot."},
     {t:"mc", s:"A patient takes calcium carbonate and omeprazole. Which suggestion is most appropriate?",
      o:["Ask the provider about switching to calcium citrate","Take the calcium carbonate on an empty stomach instead","Double the calcium carbonate dose at bedtime","Stop the omeprazole to absorb the calcium"],
