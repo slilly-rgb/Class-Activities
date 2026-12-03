@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memorize vs. Understand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Space+Grotesk:wght@500..700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a coach at the bedside, calm and direct, never punishing
+   IDEA: a study workbook that turns flashcard facts into chains of reasoning
+   PICTURE: the four-link Why Chain, filled in live as students work
+   COLOUR and TYPE: the class deck's cream, ink, orange and blue; Space Grotesk headings, Inter body
+   LAYOUT: one calm column, a part tracker on top, one question per screen */
+:root{color-scheme:light dark;
+--bg:light-dark(#F4F1EA,#141A24);--card:light-dark(#FBF9F4,#1E2633);--ink:light-dark(#1B2433,#EEE9DF);
+--soft:light-dark(#5E584D,#AEB4BF);--line:light-dark(#DCD4C3,#334055);--acc:light-dark(#A8461A,#F2A273);
+--org:#E8743B;--blue:light-dark(#2F6FA8,#6FA8DC);--blueBg:light-dark(#E3EDF7,#1C3350);
+--bad:light-dark(#B23A2E,#F08C80);--badBg:light-dark(#F8E4E1,#3A2220);--good:light-dark(#2F6FA8,#6FA8DC)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,52px)}h2{font-size:clamp(26px,4vw,34px)}h3{font-size:21px}
+p{margin:0}
+.top{background:#1B2433;color:#EEE9DF;padding:14px max(5vw,16px)}
+.top .row{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px}
+.who{font-size:14px;color:#F2A273}
+.parts{max-width:760px;margin:12px auto 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.pt{font-size:13px;color:#AEB4BF}.pt i{display:block;height:6px;border-radius:3px;background:#334055;margin-bottom:5px;overflow:hidden}
+.pt i b{display:block;height:100%;background:#E8743B;width:0}
+.pt.on{color:#EEE9DF;font-weight:600}
+main{max-width:760px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 120px;display:flex;flex-direction:column;gap:22px}
+.kick{font-size:14px;font-weight:700;color:var(--acc)}
+.lede{font-size:19px;color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.stem{font-size:19px}
+.ask{font-weight:700;font-size:19px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;width:100%;min-height:56px;padding:14px 18px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.opt .l{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--acc);flex:none;width:22px}
+.opt.right{border-color:var(--good);background:var(--blueBg)}
+.opt.wrong{border-color:var(--bad);background:var(--badBg)}
+.opt.dim{opacity:.55}
+.opt:disabled{cursor:default}
+.tag{display:block;font-size:13px;font-weight:700;color:var(--acc)}
+.timer{display:flex;flex-direction:column;gap:6px}.tlab{display:flex;justify-content:space-between;font-weight:700;font-size:15px}.tlab #tn{font-family:'Space Grotesk',sans-serif;font-size:20px}
+.tbar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.tbar b{display:block;height:100%;width:100%;background:var(--blue)}.tbar.rd b{background:var(--soft);opacity:.5}.tbar.low b{background:var(--bad)}
+.opts.wait .opt{opacity:.45}
+.fb{border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.fb.ok{background:var(--blueBg)}.fb.no{background:var(--badBg)}
+.fb h3{font-size:19px}
+.chainbox{background:#1B2433;color:#EEE9DF;border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.chainbox h3{color:#F2A273}
+.lk{display:grid;grid-template-columns:28px 1fr;gap:10px}
+.lk b{font-family:'Space Grotesk',sans-serif;color:#F2A273}
+.lk small{display:block;color:#AEB4BF;font-size:13px}
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rv{border:2px dashed var(--line);border-radius:14px;padding:16px 18px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.rv.open{border:2px solid var(--blue);cursor:default}
+.rv .n{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--blue);line-height:1}
+.rv .q{font-weight:700}.rv .a{color:var(--soft)}
+.ordl{display:flex;flex-direction:column;gap:10px}
+.oi{display:flex;gap:14px;align-items:center;min-height:56px;padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;width:100%}
+.oi .num{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-family:'Space Grotesk',sans-serif}
+.oi.set .num{background:var(--blue);border-color:var(--blue);color:#fff}
+.oi.bad{border-color:var(--bad)}.oi.good{border-color:var(--good)}
+.score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.sc .big{font-family:'Space Grotesk',sans-serif;font-size:44px;font-weight:700;line-height:1.1}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:8px}.bar b{display:block;height:100%;background:var(--blue)}
+.sc.b2 .bar b{background:var(--org)}
+label{font-weight:600;display:block;margin-bottom:6px}
+label small{font-weight:400;color:var(--soft)}
+input,textarea,select{width:100%;font:16px/1.5 Inter,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+.count{font-size:13px;color:var(--soft);margin-top:4px}
+.radios{display:flex;flex-direction:column;gap:8px}
+.radios label{font-weight:400;display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:10px;margin:0;cursor:pointer}
+.radios input{width:20px;height:20px;flex:none}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px max(5vw,16px)}
+.nav .row{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.btn{min-height:48px;padding:12px 22px;border-radius:12px;border:0;font:600 16px Inter,sans-serif;cursor:pointer}
+.go{background:var(--org);color:#1B2433}.go:disabled{opacity:.4;cursor:not-allowed}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.hint{font-size:14px;color:var(--soft)}
+.due{background:#1B2433;color:#EEE9DF;border-radius:16px;padding:18px 22px;display:flex;flex-direction:column;gap:4px}
+.due b{color:#F2A273}
+ol.plan{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.cert{background:#FBF9F4;color:#1B2433;border:10px solid #1B2433;outline:3px solid #E8743B;outline-offset:-20px;border-radius:6px;padding:44px clamp(20px,5vw,48px);display:flex;flex-direction:column;gap:16px;text-align:center}
+.cert h1{font-size:clamp(30px,5vw,42px)}
+.cert .nm{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,5vw,40px);font-weight:700;border-bottom:2px solid #1B2433;padding-bottom:6px;margin:0 auto;max-width:520px}
+.cert .k{font-size:14px;font-weight:700;color:#A8461A}
+.cert table{width:100%;border-collapse:collapse;text-align:left;font-size:15px}
+.cert td{padding:8px 6px;border-bottom:1px solid #DCD4C3;vertical-align:top}
+.cert td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.cert .mine{text-align:left;background:#F1ECE1;border-radius:10px;padding:14px 16px;font-size:15px;display:flex;flex-direction:column;gap:6px}
+.stamp{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.stamp.on{background:#E3EDF7;color:#1E4E7C}.stamp.late{background:#F8E4E1;color:#8E2A20}
+.code{font-family:'Space Grotesk',monospace;font-size:20px;letter-spacing:.08em;font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(10,14,20,.6);display:grid;place-items:center;padding:16px;z-index:9}
+.modal .card{max-width:420px}
+.modal .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:600px){.links,.score{grid-template-columns:1fr}.pt span{display:none}}
+@media(prefers-reduced-motion:no-preference){main>*{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+@media print{.top,.nav,.noprint{display:none!important}body{background:#fff}main{padding:0;max-width:none}.cert{border-width:8px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="row"><span class="brand">Memorize vs. Understand</span><span class="who" id="who"></span></div><div class="parts" id="parts"></div></header>
+<main id="main"><p>Loading the activity…</p></main>
+<nav class="nav"><div class="row"><button class="btn ghost" id="back">Back</button><span class="hint" id="navhint"></span><button class="btn go" id="next">Next</button></div></nav>
+<div id="modal"></div>
+<script>
+{
+const DUE=new Date(2026,11,4,23,59,59);
+const DUE_TXT='Friday, December 4, 2026, by 11:59 PM';
+const KEY='mvu-nu201-dec2026';
+const PARTS=['Recall','Apply','Learn the chain','Chain it','Your turn'];
+const L=['A','B','C','D'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const R1=[
+{u:'Unit 1 · Perioperative',s:'What is the normal serum potassium range?',o:['1.5–2.5 mEq/L','3.5–5.0 mEq/L','135–145 mEq/L','8.5–10.5 mg/dL'],a:1},
+{u:'Unit 1 · Perioperative',s:'What is the minimum acceptable urine output for an adult?',o:['10 mL/hr','100 mL/hr','30 mL/hr','5 mL/hr'],a:2},
+{u:'Unit 1 · Perioperative',s:'Which drug reverses opioid-induced respiratory depression?',o:['Naloxone','Flumazenil','Protamine','Atropine'],a:0},
+{u:'Unit 2 · Protection',s:'Neutropenia is a low count of which white blood cell?',o:['Lymphocytes','Monocytes','Eosinophils','Neutrophils'],a:3},
+{u:'Unit 2 · Protection',s:'Which lab is used to screen for poor tissue perfusion in sepsis?',o:['Serum amylase','Serum lactate','Serum sodium','Troponin'],a:1},
+{u:'Unit 3 · Respiratory',s:'In which part of a chest tube system should you see tidaling?',o:['Suction-control chamber','Collection chamber','Water-seal chamber','Drainage tubing'],a:2},
+{u:'Unit 4 · Cardio/Heme',s:'What is the antidote for heparin?',o:['Protamine sulfate','Vitamin K','Naloxone','Aminocaproic acid'],a:0},
+{u:'Unit 4 · Cardio/Heme',s:'For an adult client, hold digoxin if the apical pulse is below what?',o:['40 bpm','80 bpm','100 bpm','60 bpm'],a:3}];
+
+const R2=[
+{u:'Unit 4 · Cardio/Heme',s:'A client on a continuous heparin infusion has an aPTT of 110 seconds (goal 60–80). The nurse notes new pink-tinged urine in the catheter bag.',k:'What should the nurse do first?',
+o:['Give protamine sulfate IV right away','Stop the heparin infusion','Recheck the aPTT in six hours','Give vitamin K subcutaneously'],a:1,trap:[0,'The memorized answer'],
+why:'Protamine really is the antidote, but it needs an order and does nothing while heparin keeps running. Stop the source first.',
+ch:['Heparin activates antithrombin, which blocks thrombin and factor Xa, so new clots can’t form.','With too much heparin the blood can’t clot at all, and bleeding can start anywhere.','Blood in the urine, bleeding gums, black stools, bruising, rising HR, falling BP.','Stop the infusion, assess bleeding and vitals, check the aPTT, then give protamine as ordered. Vitamin K reverses warfarin, not heparin.']},
+{u:'Unit 1 · Perioperative',s:'A client is post-op day 1 after bowel surgery. The NG tube is on low intermittent suction, and this morning’s potassium is 3.1 mEq/L.',k:'Which finding should the nurse expect?',
+o:['Tall, peaked T waves on the monitor','Hyperactive deep tendon reflexes','Hypoactive bowel sounds and leg weakness','A positive Chvostek’s sign at the cheek'],a:2,trap:[0,'That’s HIGH potassium'],
+why:'Knowing 3.1 is low isn’t enough. You need to know what low potassium does to muscle.',
+ch:['NG suction pulls out stomach fluid, and potassium goes with it.','Muscles and nerves need potassium to fire. When it’s low, they fire weakly.','Weak gut (hypoactive bowel sounds), weak legs, flat T waves and U waves. Hyperreflexia and Chvostek’s point to low calcium.','Replace potassium as ordered, put the client on a cardiac monitor, and recheck the level.']},
+{u:'Unit 1 · Perioperative',s:'A post-op client on a morphine PCA was hard to arouse with a respiratory rate of 8. After naloxone, the client is alert with a respiratory rate of 14.',k:'Which plan is most appropriate for the next hour?',
+o:['Resume vital signs every 4 hours','Restart the PCA at the same settings','Give another naloxone dose right now','Recheck RR and sedation every 15 min'],a:3,trap:[0,'The memorized answer: “naloxone fixed it”'],
+why:'Naloxone reverses opioids, but it wears off before the morphine does.',
+ch:['Naloxone blocks opioid receptors, pushing the morphine off them.','Naloxone lasts about 30–90 minutes, often less time than the opioid. When it wears off, the morphine can take over again.','Sedation and a falling respiratory rate can come back within the hour.','Monitor RR, SpO₂ and sedation closely, keep the PCA off until reassessed, and repeat naloxone as ordered.']},
+{u:'Unit 2 · Protection',s:'A client with pneumonia has BP 84/50, HR 124 and temperature 101.8°F (38.8°C). Serum lactate is 4.2 mmol/L.',k:'What does the lactate level tell the nurse?',
+o:['Tissues aren’t getting enough oxygen','The kidneys can’t clear the antibiotic','The infection is limited to the lungs','The liver is making too much glucose'],a:0,trap:null,
+why:'You memorized “lactate screens for sepsis.” Understanding why it rises tells you how serious this is.',
+ch:['Infection triggers a body-wide inflammatory response. Vessels dilate and leak.','BP drops, less blood reaches the tissues, and starved cells switch to anaerobic metabolism, which makes lactate.','Hypotension, tachycardia, mottled or cool skin, low urine output, confusion, and a rising lactate.','Act fast on the sepsis bundle: cultures before antibiotics, antibiotics, IV fluids, and trend the lactate.']}];
+
+const CASES=[
+{u:'Unit 1 · Perioperative',s:'Four hours after abdominal surgery, a client’s HR is 118 (was 84), BP is 96/60 (was 128/76), and urine output has been 20 mL/hr for two hours.',
+steps:[
+{n:1,k:'What’s going wrong?',o:['The client is retaining too much fluid','The client is losing circulating volume','The kidneys are making excess urine'],a:1,h:'Look at the trend: HR up, BP down, urine down. What one problem causes all three?'},
+{n:2,k:'So what happens in the body?',o:['Extra fluid backs up into the lungs and slows the heart','The kidneys sense high pressure and stop filtering blood','Organs get less blood, so the heart speeds up'],a:2,h:'When volume drops, what does the heart do to keep blood moving?'},
+{n:3,k:'What else would you expect to find?',o:['Warm, flushed skin and bounding pulses','Cool, pale skin and slow capillary refill','Crackles in the lungs and distended neck veins'],a:1,h:'The body pulls blood away from the skin to protect the vital organs.'},
+{n:4,k:'What should the nurse do first?',o:['Encourage oral fluids to improve urine output','Give the scheduled dose of furosemide','Inspect the dressing and drains for blood','Help the client walk to the bathroom'],a:2,h:'Find the source of the volume loss.'}],
+sum:'Bleeding lowers circulating volume. The heart speeds up to compensate, BP and urine output fall, and the skin turns cool and pale. Find the source first. Furosemide would make it worse.'},
+{u:'Unit 2 · Protection',s:'A client is 10 days out from a chemotherapy cycle. The absolute neutrophil count (ANC) is 400/mm³.',
+steps:[
+{n:1,k:'What’s going wrong?',o:['Chemo has made the client’s blood clot too fast','Chemo has destroyed infection-fighting cells','Chemo has caused an allergic skin reaction'],a:1,h:'ANC stands for absolute neutrophil count.'},
+{n:2,k:'So what happens in the body?',o:['Infections spread without the usual redness or pus','The body overreacts with large pockets of pus','Red blood cells take over the job of fighting infection'],a:0,h:'Neutrophils are what make pus and redness.'},
+{n:3,k:'What would you see?',o:['A large, red, swollen wound would show first','A high WBC count would show on the next CBC','Fever may be the only sign of an infection'],a:2,h:'If the body can’t make its usual signs of inflammation, what’s left?'},
+{n:4,k:'Which finding should the nurse act on first?',o:['Thinning hair across the scalp','Temperature of 100.6°F (38.1°C)','Nausea after eating breakfast','Fatigue rated 6 out of 10'],a:1,h:'Which of these is dangerous right now, and which are expected chemo effects?'}],
+sum:'Chemo destroys the bone marrow cells that make neutrophils. Without them, infection spreads quietly and fever may be the only sign. Treat it as an emergency: start the neutropenic fever protocol, with cultures, then antibiotics quickly.'},
+{u:'Unit 3 · Respiratory',s:'A client with a left chest tube for a pneumothorax turns in bed, and the tubing comes apart from the drainage system.',
+steps:[
+{n:1,k:'What does a chest tube do?',o:['Pushes oxygen into the lung to keep it inflated','Keeps the airway open during deep breathing','Removes pleural air so the lung can re-expand'],a:2,h:'Where does the tube actually sit? Not in the lung.'},
+{n:2,k:'So what happens if it comes apart?',o:['Air gets pulled back in and the lung collapses','Fluid drains faster and the lung heals sooner','Nothing changes as long as the dressing is dry'],a:0,h:'The pleural space needs negative pressure. What happens when it’s open to the room?'},
+{n:3,k:'What would you see?',o:['Improved breath sounds on that side','Worsening dyspnea and falling SpO₂','Slower breathing and a lower heart rate'],a:1,h:'A collapsing lung means less surface for gas exchange.'},
+{n:4,k:'What should the nurse do first?',o:['Clamp the tube close to the chest wall','Place the tube end in sterile water','Cover the insertion site with gauze','Raise the drainage unit above the chest'],a:1,h:'The water seal is a one-way valve. How can you recreate it right now?'}],
+sum:'The water seal works as a one-way valve: air can leave the chest but can’t get back in. Sterile water recreates that valve. Clamping traps air inside and can cause a tension pneumothorax.'},
+{u:'Unit 4 · Cardio/Heme',s:'A client with heart failure takes digoxin and furosemide daily. This morning’s potassium is 3.0 mEq/L, and the client reports nausea and “yellowish” vision.',
+steps:[
+{n:1,k:'What’s going wrong?',o:['Furosemide is building up and causing dehydration','Low potassium is making digoxin act more strongly','Heart failure is worsening with fluid overload'],a:1,h:'Digoxin and potassium compete for the same spot on the heart cell’s sodium-potassium pump.'},
+{n:2,k:'So what happens in the body?',o:['The heart pumps harder and BP spikes','Fluid shifts out of the lungs into the legs','Heart conduction slows and becomes irritable'],a:2,h:'Digoxin slows conduction through the AV node. What does too much of that do?'},
+{n:3,k:'What would you see on the monitor?',o:['Bounding pulses and flushed skin','Slow or irregular heart rhythm','Wheezing and a productive cough'],a:1,h:'Think about what digoxin acts on.'},
+{n:4,k:'Which assessment is the priority before the next digoxin dose?',o:['Weight compared with yesterday','Urine output over the past shift','Lung sounds for new crackles','Apical pulse for one full minute'],a:3,h:'You need to know whether it’s safe to give the next dose.'}],
+sum:'Furosemide lowers potassium, and low potassium lets digoxin bind more strongly. Nausea and visual changes are early signs of toxicity. Take the apical pulse first, hold the dose if it’s unsafe, and check the digoxin level and potassium.'}];
+
+const LINKQ=['What does it do, or what’s going wrong?','So what happens in the body?','What would I see?','What would I do?'];
+const HEP=['Activates antithrombin, which blocks thrombin and factor Xa. New clots can’t form.','With too much, the blood can’t clot at all, so bleeding can start anywhere.','Blood in the urine, bleeding gums, black stools, bruising, rising HR, falling BP, headache or LOC changes.','Stop the source first. Then assess bleeding and vitals, check the aPTT, and give protamine as ordered.'];
+const ORD=[{t:'Weak muscles, hypoactive bowel sounds, flat T waves and U waves',c:3},{t:'NG suction removes stomach fluid, and potassium goes with it',c:1},{t:'Replace potassium as ordered and put the client on a cardiac monitor',c:4},{t:'Muscles and nerves can’t fire normally without enough potassium',c:2}];
+const TOPICS={'Unit 1 · Perioperative':['Hyperkalemia','Hyponatremia','Hypocalcemia','Post-op atelectasis','Opioid PCA','Metabolic acidosis','Malignant hyperthermia'],'Unit 2 · Protection':['Anaphylaxis','Sepsis','Tumor lysis syndrome','Immunosuppression','Inflammation','Neutropenic precautions'],'Unit 3 · Respiratory':['COPD','Asthma','Pulmonary embolism','Pneumothorax','ARDS','Pneumonia'],'Unit 4 · Cardio/Heme':['Heart failure','Myocardial infarction','Warfarin','DVT','Anemia','Hypertensive crisis']};
+
+// build the flow
+const F=[{t:'welcome'}];
+F.push({t:'info',p:0,id:'r1i'});
+R1.forEach((q,i)=>F.push({t:'mcq',p:0,id:'r1-'+i,q,mode:'once',hide:true}));
+F.push({t:'info',p:1,id:'r2i'});
+R2.forEach((q,i)=>F.push({t:'mcq',p:1,id:'r2-'+i,q,mode:'once'}));
+F.push({t:'pause',p:1});
+F.push({t:'learn',p:2});F.push({t:'heparin',p:2});F.push({t:'order',p:2});
+F.push({t:'info',p:3,id:'r3i'});
+CASES.forEach((c,ci)=>{c.steps.forEach((s,si)=>F.push({t:'mcq',p:3,id:`c${ci}-${si}`,q:{u:c.u,s:c.s,k:s.k,o:s.o,a:s.a},link:s.n,hint:s.h,mode:'retry',ci,si}));F.push({t:'sum',p:3,ci});});
+F.push({t:'write',p:4});F.push({t:'reflect',p:4});F.push({t:'cert',p:5});
+
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
+if(!S)S={i:0,first:{},pick:{},tries:{},solved:{},chain:{},refl:{},order:[],orderFirst:null,orderDone:false,rev:[],pause:''};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const M=$('main');
+
+const count=pre=>Object.keys(S.first).filter(k=>k.startsWith(pre)&&S.first[k]).length;
+const answered=pre=>Object.keys(S.first).filter(k=>k.startsWith(pre)).length;
+
+function parts(){const cur=F[S.i].p??-1;
+$('parts').innerHTML=PARTS.map((n,pi)=>{const tot=F.filter(f=>f.p===pi).length,idx=F.slice(0,S.i+1).filter(f=>f.p===pi).length;const w=S.i>=F.length-1?100:Math.round(100*Math.min(idx,tot)/tot);return `<div class="pt ${pi===cur?'on':''}"><i><b style="width:${w}%"></b></i><span>${pi+1}. ${n}</span></div>`}).join('');
+$('who').textContent=S.name?S.name:'';}
+
+function canNext(){const f=F[S.i];
+if(f.t==='welcome')return !!(S.fn&&S.fn.trim().length>1&&S.ln&&S.ln.trim().length>1);
+if(f.t==='mcq')return f.mode==='once'?S.pick[f.id]!=null:!!S.solved[f.id];
+if(f.t==='pause')return (S.pause||'').trim().length>=20;
+if(f.t==='heparin')return S.rev.length===4;
+if(f.t==='order')return S.orderDone;
+if(f.t==='write'){const c=S.chain;return !!(c.topic&&[c.l1,c.l2,c.l3,c.l4,c.wi].every(x=>(x||'').trim().length>=20));}
+if(f.t==='reflect')return !!(S.refl.how&&(S.refl.change||'').trim().length>=20);
+return true;}
+
+function nav(){const f=F[S.i];document.querySelector('.nav').style.display=f.t==='cert'?'none':'';$('back').style.visibility=S.i>0&&f.t!=='cert'?'visible':'hidden';
+const n=$('next');n.style.display=f.t==='cert'?'none':'';n.disabled=!canNext();
+n.textContent=f.t==='welcome'?'Start':F[S.i+1]?.t==='cert'?'Finish and get my certificate':'Next';
+$('navhint').textContent=n.disabled?(f.t==='mcq'&&f.mode==='retry'?'Keep trying until you find it':f.t==='mcq'?'Choose an answer':f.t==='welcome'?'Enter your name':'Finish this step'):'';}
+
+function mcqHTML(f){const q=f.q,pk=S.pick[f.id],tr=S.tries[f.id]||[],done=f.mode==='once'?pk!=null:!!S.solved[f.id];
+const timed=f.hide&&!done;let reading=false,tim='';
+if(timed){S.ts=S.ts||{};if(!S.ts[f.id])S.ts[f.id]=Date.now();reading=Date.now()-S.ts[f.id]<5000;tim=`<div class="timer" aria-live="polite"><div class="tlab"><span id="tl">${reading?'Read the question':'Answer now'}</span><span id="tn"></span></div><div class="tbar ${reading?'rd':''}" id="tbar"><b id="tb"></b></div></div>`;}
+const opts=q.o.map((o,i)=>{let c='';if(f.mode==='once'&&done){c=i===q.a?'right':i===pk?'wrong':'dim'}else if(f.mode==='retry'){if(tr.includes(i))c=i===q.a?'right':'wrong';else if(done)c='dim'}
+const tag=f.mode==='once'&&done&&!f.hide&&q.trap&&q.trap[0]===i?`<span class="tag">${esc(q.trap[1])}</span>`:'';
+return `<button class="opt ${c}" data-o="${i}" ${done||reading||(f.mode==='retry'&&tr.includes(i))?'disabled':''}><span class="l">${L[i]}</span><span>${tag}${esc(o)}</span></button>`}).join('');
+let head=`<p class="kick">${esc(q.u)}${f.link?` · Link ${f.link} of 4`:''}</p>`;
+let body=f.link?`<div class="card"><p class="stem">${esc(q.s)}</p></div>${prevLinks(f)}<h2>${esc(q.k)}</h2>`:`${q.k?`<div class="card"><p class="stem">${esc(q.s)}</p><p class="ask">${esc(q.k)}</p></div>`:`<h2>${esc(q.s)}</h2>`}`;
+let fb='';
+if(f.mode==='once'&&done){const ok=pk===q.a;
+if(f.hide)fb=`<div class="fb ${ok?'ok':'no'}"><h3>${ok?'Correct.':pk===-1?'Time’s up.':'Not quite.'}</h3><p>The answer is <b>${esc(q.o[q.a])}</b>.</p></div>`;
+else fb=`<div class="fb ${ok?'ok':'no'}"><h3>${ok?'Correct.':'Not this time.'} The answer is ${L[q.a]}.</h3><p>${esc(q.why)}</p></div><div class="chainbox"><h3>The chain behind it</h3>${q.ch.map((c,i)=>`<div class="lk"><b>${i+1}</b><p><small>${esc(LINKQ[i])}</small>${esc(c)}</p></div>`).join('')}</div>`;}
+if(f.mode==='retry'){if(done)fb=`<div class="fb ok"><h3>${tr.length===1?'Correct on the first try.':'You got there.'}</h3></div>`;else if(tr.length)fb=`<div class="fb no"><h3>Not that one. Think it through.</h3><p>${esc(f.hint)}</p></div>`;}
+return head+body+tim+`<div class="opts ${reading?'wait':''}">${opts}</div>`+fb;}
+
+function prevLinks(f){const c=CASES[f.ci];if(!f.si)return '';
+return `<div class="chainbox"><h3>Your chain so far</h3>${c.steps.slice(0,f.si).map(s=>`<div class="lk"><b>${s.n}</b><p><small>${esc(s.k)}</small>${esc(s.o[s.a])}</p></div>`).join('')}</div>`;}
+
+let TMR=null;
+function startTimer(f){const rd=Date.now()-S.ts[f.id]<5000;
+const tick=()=>{if(S.pick[f.id]!=null){clearInterval(TMR);return;}const el=Date.now()-S.ts[f.id];const tb=$('tb'),tn=$('tn'),bar=$('tbar');if(!tb)return;
+if(el<5000){tb.style.width=(el/5000*100)+'%';tn.textContent=Math.ceil((5000-el)/1000)+'s';return;}
+if(rd){clearInterval(TMR);render();return;}
+if(el<15000){const left=15000-el;tb.style.width=(left/10000*100)+'%';tn.textContent=Math.ceil(left/1000)+'s';bar.classList.toggle('low',left<=3000);return;}
+clearInterval(TMR);S.pick[f.id]=-1;S.first[f.id]=false;render();};
+tick();TMR=setInterval(tick,100);}
+function render(){clearInterval(TMR);const f=F[S.i];let h='';
+if(f.t==='welcome')h=`<p class="kick">NU201 · Units 1–4 review</p><h1>Memorize vs. Understand</h1>
+<p class="lede">You know a lot of facts. This activity checks whether you can use them, then shows you a way to study that makes them stick.</p>
+<div class="due"><span>Due <b>${DUE_TXT}</b></span><span>When you finish, you’ll get a certificate of completion. Save it as a PDF or take a screenshot and submit it as your instructor directs.</span></div>
+<div class="card"><h3>What you’ll do (about 40 minutes)</h3><ol class="plan"><li><b>Recall:</b> 8 timed fact questions (10 seconds each)</li><li><b>Apply:</b> 4 NCLEX-style questions using those same facts</li><li><b>Learn the chain:</b> four questions that turn a fact into understanding</li><li><b>Chain it:</b> four cases you work through link by link</li><li><b>Your turn:</b> build your own chain and plan your studying</li></ol><p class="hint">Your progress saves in this browser, so you can stop and come back. Use the same device and browser to finish.</p></div>
+<div class="card"><div><label for="fn">First name</label><input id="fn" autocomplete="given-name" value="${esc(S.fn||'')}"></div><div><label for="ln">Last name</label><input id="ln" autocomplete="family-name" value="${esc(S.ln||'')}"></div><p class="hint">Use the name your instructor has on file. It will appear on your certificate.</p></div>`;
+else if(f.t==='info'&&f.id==='r1i')h=`<p class="kick">Part 1 · Recall</p><h1>Quick recall</h1><p class="lede">Eight fact questions from Units 1–4. For each one, you get <b>5 seconds to read</b> the question, then <b>10 seconds to answer</b>. Watch the countdown bar. If time runs out, you’ll see the correct answer and move on. One try per question.</p>`;
+else if(f.t==='info'&&f.id==='r2i'){const r=count('r1-');h=`<p class="kick">Part 2 · Apply</p><h1>You got ${r} of 8.</h1><p class="lede">${r>=6?'Nice. You clearly know these facts.':'You know more of these than you think.'} Now the same facts come back as NCLEX-style questions. One try each. Read every option before you choose.</p>`;}
+else if(f.t==='mcq')h=mcqHTML(f);
+else if(f.t==='pause'){const a=count('r1-'),b=count('r2-');h=`<p class="kick">Pause</p><h1>Same facts. Different results?</h1>
+<div class="score"><div class="sc"><p>Recall</p><p class="big">${a}/8</p><div class="bar"><b style="width:${a/8*100}%"></b></div></div><div class="sc b2"><p>Applying those facts</p><p class="big">${b}/4</p><div class="bar"><b style="width:${b/4*100}%"></b></div></div></div>
+<p class="lede">${b/4<a/8?'Your application score was lower than your recall score. That gap is exactly what this activity is about.':'You held up well when the questions got harder. Let’s make that reasoning a habit you can use every time.'} Recall questions ask <b>what</b>. NCLEX asks <b>so what</b> and <b>now what</b>.</p>
+<div class="card"><label for="pz">In your own words, why are application questions harder than recall questions? <small>(at least 20 characters)</small></label><textarea id="pz">${esc(S.pause)}</textarea><p class="count" id="pzc"></p></div>`;}
+else if(f.t==='learn')h=`<p class="kick">Part 3 · Learn the chain</p><h1>The Why Chain</h1><p class="lede">Four questions that turn any fact into a decision. A memorized fact usually answers one of them. The exam question asks about another.</p>
+<div class="chainbox">${LINKQ.map((q,i)=>`<div class="lk"><b>${i+1}</b><p>${esc(q)}</p></div>`).join('')}</div>
+<p class="lede">If you can answer all four, you don’t need to memorize the fact. You can work it out.</p>`;
+else if(f.t==='heparin')h=`<p class="kick">Part 3 · Worked example</p><h1>Heparin, worked through all four</h1><p class="lede">Before you open each card, try to answer it in your head. Then tap to check.</p>
+<div class="links">${LINKQ.map((q,i)=>{const o=S.rev.includes(i);return `<button class="rv ${o?'open':''}" data-r="${i}" ${o?'disabled':''}><span class="n">${i+1}</span><span class="q">${esc(q)}</span><span class="a">${o?esc(HEP[i]):'Tap to reveal'}</span></button>`}).join('')}</div>
+${S.rev.length===4?'<div class="fb ok"><h3>Protamine is a fact. “Stop the drip first” comes from understanding the chain.</h3><p>The answer to the heparin question came from link 4, and you only get to link 4 by going through links 1 to 3.</p></div>':''}`;
+else if(f.t==='order'){const picked=S.order;h=`<p class="kick">Part 3 · Build a chain</p><h1>Put the potassium chain in order</h1><p class="lede">Remember the post-op client with the NG tube and a potassium of 3.1? Tap the four statements in order, from link 1 (what’s going wrong) to link 4 (what you’d do).</p>
+<div class="ordl">${ORD.map((o,i)=>{const pos=picked.indexOf(i);const chk=S.orderChecked;let c=pos>=0?'set':'';if(chk&&pos>=0)c+=ORD[i].c===pos+1?' good':' bad';return `<button class="oi ${c}" data-i="${i}" ${S.orderDone?'disabled':''}><span class="num">${pos>=0?pos+1:''}</span><span>${esc(o.t)}</span></button>`}).join('')}</div>
+${S.orderDone?`<div class="fb ok"><h3>${S.orderFirst?'Perfect on the first try.':'You got it.'}</h3><p>Fluid loss leads to weak muscle and nerve firing, which leads to the findings, which tells you the action. That’s a chain.</p></div>`:S.orderChecked?`<div class="fb no"><h3>Not quite. The red ones are out of place.</h3><p>Start with the cause: what is the NG tube doing?</p></div><button class="btn ghost" id="ordReset">Clear and try again</button>`:picked.length===4?'<button class="btn go" id="ordCheck">Check my order</button>':picked.length?'<button class="btn ghost" id="ordReset">Clear</button>':''}`;}
+else if(f.t==='info'&&f.id==='r3i')h=`<p class="kick">Part 4 · Chain it</p><h1>Now you build the chain</h1><p class="lede">Four cases, one from each unit. For each case, you’ll work through links 1, 2 and 3 before you answer the NCLEX-style question in link 4.</p><div class="card"><p>If you pick a wrong answer, you’ll get a hint. Keep going until you find the right one. Your first-try score goes on your certificate, so think before you tap.</p><p class="hint">You knew every fact behind these cases back in Part 1.</p></div>`;
+else if(f.t==='sum'){const c=CASES[f.ci];const ft=c.steps.filter((s,si)=>S.first[`c${f.ci}-${si}`]).length;h=`<p class="kick">${esc(c.u)} · Case complete</p><h1>${ft} of 4 links on the first try</h1>
+<div class="chainbox"><h3>The full chain</h3>${c.steps.map(s=>`<div class="lk"><b>${s.n}</b><p><small>${esc(s.k)}</small>${esc(s.o[s.a])}</p></div>`).join('')}</div><div class="card"><p>${esc(c.sum)}</p></div>`;}
+else if(f.t==='write'){const c=S.chain;h=`<p class="kick">Part 5 · Your turn</p><h1>Build your own chain</h1><p class="lede">Pick a topic from Units 1–4 that you memorized for the test. Write a chain for it in your own words, using at least 20 characters per box. This goes on your certificate, so your instructor will see it.</p>
+<div class="card"><div><label for="tp">Topic</label><select id="tp"><option value="">Choose a topic…</option>${Object.entries(TOPICS).map(([u,ts])=>`<optgroup label="${esc(u)}">${ts.map(t=>`<option ${c.topic===t?'selected':''}>${esc(t)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+${['l1','l2','l3','l4'].map((k,i)=>`<div><label for="${k}">${i+1}. ${esc(LINKQ[i])}</label><textarea id="${k}" data-k="${k}">${esc(c[k]||'')}</textarea></div>`).join('')}
+<div><label for="wi">Change one detail: “What if…?” <small>Change one thing about this topic and explain how the chain changes.</small></label><textarea id="wi" data-k="wi">${esc(c.wi||'')}</textarea></div></div>`;}
+else if(f.t==='reflect'){const r=S.refl;h=`<p class="kick">Part 5 · Your plan</p><h1>Change how you study</h1>
+<div class="card"><p class="ask">How did you mostly study for the last exam?</p><div class="radios">${['Rereading notes or slides','Flashcards and memorizing lists','Practice questions','Explaining concepts out loud or to others'].map(o=>`<label><input type="radio" name="how" value="${esc(o)}" ${r.how===o?'checked':''}>${esc(o)}</label>`).join('')}</div></div>
+<div class="chainbox"><h3>A better way to study, starting tonight</h3><div class="lk"><b>1</b><p>Pick one fact: a flashcard, a lab value or a drug.</p></div><div class="lk"><b>2</b><p>Write out all four links.</p></div><div class="lk"><b>3</b><p>Change one detail. “What if the K⁺ were 6.2?” NCLEX questions do exactly this.</p></div><div class="lk"><b>4</b><p>Explain the chain out loud in 60 seconds.</p></div></div>
+<div class="card"><label for="chg">What is one thing you’ll do differently when you study for the next exam? <small>(at least 20 characters)</small></label><textarea id="chg">${esc(r.change||'')}</textarea></div>`;}
+else if(f.t==='cert')h=certHTML();
+M.innerHTML=h;bind();parts();nav();save();if(f.t==='mcq'&&f.hide&&S.pick[f.id]==null)startTimer(f);}
+
+function hash(s){let h=5381;for(const ch of s)h=((h<<5)+h+ch.codePointAt(0))>>>0;return h.toString(36).toUpperCase().padStart(7,'0');}
+function certHTML(){if(!S.done){S.done=Date.now();}
+const d=new Date(S.done),on=d<=DUE;
+const r1=count('r1-'),r2=count('r2-'),r3=count('c');
+const code=S.code||(S.code=('MVU-'+hash(`${S.name}|${S.done}|${r1}${r2}${r3}`)).replace(/(.{8})/,'$1-'));
+const c=S.chain;
+return `<div class="cert" id="cert"><p class="k">MVCC Nursing · NU201 · Units 1–4</p><h1>Certificate of Completion</h1><p>This certifies that</p><p class="nm">${esc(S.name)}</p><p>completed the activity <b>Memorize vs. Understand: The Why Chain</b></p>
+<p>${esc(d.toLocaleString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}))}</p>
+<p><span class="stamp ${on?'on':'late'}">${on?'Completed on time':'Completed after the due date'}</span></p>
+<table><tr><td>Part 1 · Recall (first try)</td><td>${r1} / 8</td></tr><tr><td>Part 2 · Application (first try)</td><td>${r2} / 4</td></tr><tr><td>Part 3 · Potassium chain order</td><td>${S.orderFirst?'First try':'Completed'}</td></tr><tr><td>Part 4 · Chain links (first try)</td><td>${r3} / 16</td></tr></table>
+<div class="mine"><b>My Why Chain: ${esc(c.topic)}</b><span>1. ${esc(c.l1)}</span><span>2. ${esc(c.l2)}</span><span>3. ${esc(c.l3)}</span><span>4. ${esc(c.l4)}</span><span><b>What if:</b> ${esc(c.wi)}</span></div>
+<div class="mine"><b>My study plan</b><span>Studied last exam by: ${esc(S.refl.how)}</span><span>Next time I will: ${esc(S.refl.change)}</span></div>
+<p class="hint" style="color:#5E584D">Due ${DUE_TXT}</p><p>Completion code <span class="code">${esc(code)}</span></p></div>
+<div class="card noprint"><h3>Submit your certificate</h3><p>Save this certificate as a PDF or take a screenshot that shows the whole certificate, including your completion code. Then submit it as your instructor directs by ${DUE_TXT}.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn go" id="prt">Print or save as PDF</button><button class="btn ghost" id="rst">Start over</button></div><p class="hint" id="prth"></p></div>`;}
+
+function bind(){const f=F[S.i];
+M.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=+b.dataset.o;
+if(f.mode==='once'){if(S.pick[f.id]!=null)return;S.pick[f.id]=o;S.first[f.id]=o===f.q.a;}
+else{const tr=S.tries[f.id]||(S.tries[f.id]=[]);if(tr.includes(o)||S.solved[f.id])return;tr.push(o);if(tr.length===1)S.first[f.id]=o===f.q.a;if(o===f.q.a)S.solved[f.id]=true;}
+render();});
+const fn=$('fn'),ln=$('ln');if(fn){const up=()=>{S.fn=fn.value;S.ln=ln.value;S.name=(fn.value.trim()+' '+ln.value.trim()).trim();save();nav();parts();};fn.oninput=up;ln.oninput=up;}
+const pz=$('pz');if(pz){const up=()=>{S.pause=pz.value;$('pzc').textContent=pz.value.trim().length+' characters';save();nav();};pz.oninput=up;up();}
+M.querySelectorAll('.rv').forEach(b=>b.onclick=()=>{const r=+b.dataset.r;if(!S.rev.includes(r))S.rev.push(r);render();});
+M.querySelectorAll('.oi').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(S.orderDone)return;if(S.orderChecked){S.order=[];S.orderChecked=false;}if(S.order.includes(i))S.order=S.order.filter(x=>x!==i);else if(S.order.length<4)S.order.push(i);render();});
+const oc=$('ordCheck');if(oc)oc.onclick=()=>{const ok=S.order.every((x,p)=>ORD[x].c===p+1);if(S.orderFirst===null)S.orderFirst=ok;if(ok)S.orderDone=true;S.orderChecked=true;render();};
+const or=$('ordReset');if(or)or.onclick=()=>{S.order=[];S.orderChecked=false;render();};
+const tp=$('tp');if(tp){tp.onchange=()=>{S.chain.topic=tp.value;save();nav();};M.querySelectorAll('textarea[data-k]').forEach(t=>t.oninput=()=>{S.chain[t.dataset.k]=t.value;save();nav();});}
+const chg=$('chg');if(chg){chg.oninput=()=>{S.refl.change=chg.value;save();nav();};M.querySelectorAll('input[name=how]').forEach(r=>r.onchange=()=>{S.refl.how=r.value;save();nav();});}
+const prt=$('prt');if(prt)prt.onclick=()=>{try{window.print();}catch(e){}$('prth').textContent='If no print window opened, take a screenshot of the certificate instead.';};
+const rst=$('rst');if(rst)rst.onclick=()=>{$('modal').innerHTML=`<div class="modal"><div class="card"><h3>Start over?</h3><p>This erases your answers and your certificate on this device. You’d need to finish again to get a new certificate.</p><div class="row"><button class="btn ghost" id="mNo">Keep my certificate</button><button class="btn go" id="mYes">Erase and start over</button></div></div></div>`;$('mNo').onclick=()=>$('modal').innerHTML='';$('mYes').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload();};};}
+
+$('next').onclick=()=>{if(!canNext())return;S.i=Math.min(S.i+1,F.length-1);render();scrollTo(0,0);};
+$('back').onclick=()=>{S.i=Math.max(S.i-1,0);render();scrollTo(0,0);};
+if(S.done)S.i=F.length-1;
+render();
+}
+</script>
+</body>
+</html>
