@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<title data-keep="">Endocrine Jeopardy</title>
+<meta data-keep name="claude:search" content="A Jeopardy-style review game for nursing students covering endocrine and diabetes topics. Teams or a solo player pick dollar-value clues from a blue game board across two rounds, with Daily Doubles, Final Jeopardy and a final score screen. Solo players type answers against a timer. Also known as a quiz show or trivia board game.">
+<meta data-keep="" name="claude:viewport-fit-sides" content="cover">
+<link data-keep="" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Libre+Baskerville:wght@400;700&amp;family=Oswald:wght@500;600;700&amp;display=swap">
+<style data-keep="">
+/* Layout: one stage-sized screen at a time — title, 6×5 board with team podiums along the bottom, full-screen clue card, editor drawer. Single dark "studio" look. */
+:root{
+  color-scheme:dark;
+  --stage:#030a3f;        /* deep studio navy */
+  --board:#0b1aa6;        /* tile blue */
+  --board-hi:#2134d6;
+  --grid:#000521;         /* gaps between tiles */
+  --card:#08126b;         /* clue card navy, matched to the deck */
+  --gold:#f2c14e;         /* dollar values */
+  --ink:#ffffff;
+  --muted:#aeb6ea;
+  --good:#3ddc84;
+  --bad:#ff5a6e;
+  --sweep-a:#ff3db8; --sweep-b:#ff9b3d; --sweep-c:#6a3dff;
+  --f-display:"Anton","Impact","Arial Narrow Bold",sans-serif;
+  --f-cat:"Oswald","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --f-clue:"Libre Baskerville","Georgia","Times New Roman",serif;
+  --f-ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0}
+body{background:var(--stage);color:var(--ink);font-family:var(--f-ui);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.app{height:100%;display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px;box-sizing:border-box;gap:12px}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+
+/* Buttons */
+.btn{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);border-radius:6px;padding:.5em 1em;font-weight:600;letter-spacing:.02em}
+.btn:hover{background:rgba(255,255,255,.16)}
+.btn.primary{background:var(--gold);color:#1a1300;border-color:var(--gold)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn.small{padding:.3em .7em;font-size:13px}
+
+/* Title */
+.title-screen{align-items:center;justify-content:safe center;text-align:center;position:relative;overflow:auto}
+.sweep{position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(120% 60% at 50% 55%,rgba(255,155,61,.55),transparent 60%),
+  radial-gradient(90% 50% at 20% 40%,rgba(255,61,184,.45),transparent 65%),
+  radial-gradient(90% 60% at 85% 35%,rgba(106,61,255,.55),transparent 65%),
+  linear-gradient(180deg,#05103f 0%,#0b1fa8 55%,#061266 100%)}
+.sweep::after{content:"";position:absolute;inset:55% 0 0;background:repeating-linear-gradient(100deg,transparent 0 38px,rgba(255,255,255,.06) 38px 39px),repeating-linear-gradient(80deg,transparent 0 46px,rgba(255,255,255,.05) 46px 47px)}
+.show-name{font-family:var(--f-display);font-size:clamp(44px,8.5vw,120px);line-height:.9;margin:0;letter-spacing:.01em;text-transform:uppercase;
+  background:linear-gradient(180deg,#fff 0%,#dfe6ff 45%,#9fb0e8 52%,#eef2ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 0 #000a4a) drop-shadow(0 12px 22px rgba(0,0,0,.5));text-wrap:balance}
+.show-sub{font-family:var(--f-cat);text-transform:uppercase;letter-spacing:.3em;color:var(--gold);font-size:clamp(14px,2vw,22px);margin:.6em 0 1.6em}
+.panel{background:rgba(3,10,63,.72);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:18px;max-width:560px;width:100%;box-sizing:border-box;backdrop-filter:blur(6px)}
+.panel h2{font-family:var(--f-cat);text-transform:uppercase;letter-spacing:.12em;font-size:15px;margin:0 0 10px;color:var(--muted);font-weight:600}
+.team-setup{display:grid;gap:8px}
+.team-row{display:flex;gap:8px}
+.team-row input{flex:1;min-width:0}
+input,textarea{background:#020730;border:1px solid rgba(255,255,255,.25);color:var(--ink);border-radius:6px;padding:.5em .7em;font:inherit;box-sizing:border-box}
+.start-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.start-row .btn{font-size:16px;padding:.7em 1.3em}
+
+/* Top bar */
+.topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.round-name{font-family:var(--f-display);font-size:26px;letter-spacing:.03em;text-transform:uppercase;margin-right:auto;color:var(--ink)}
+.round-name span{color:var(--gold)}
+
+/* Board */
+.board-wrap{flex:1;min-height:0;overflow-x:auto}
+.board{min-width:720px;height:100%;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:1.15fr repeat(5,1fr);gap:6px;background:var(--grid);padding:6px;border-radius:6px;box-sizing:border-box;border:4px solid #000}
+.cat,.tile{border:0;background:linear-gradient(180deg,var(--board-hi),var(--board) 70%);box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;min-height:0;overflow:hidden}
+.cat{font-family:var(--f-cat);font-weight:700;text-transform:uppercase;font-size:clamp(13px,1.9vw,26px);line-height:1.05;letter-spacing:.02em;text-shadow:2px 2px 0 #000;border-bottom:4px solid #000;perspective:600px}
+.cat.hidden-cat{background:linear-gradient(135deg,#1a2bd8,#0a159a);color:var(--gold);font-family:var(--f-display);font-size:clamp(22px,3vw,40px);text-shadow:3px 3px 0 #000}
+.cat.flip{animation:flip .55s ease}
+@keyframes flip{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.tile{font-family:var(--f-display);color:var(--gold);font-size:clamp(22px,4.2vw,58px);text-shadow:3px 3px 0 #000;letter-spacing:.02em}
+.tile:hover:not(.used){background:linear-gradient(180deg,#3448ff,#1626c4 70%)}
+.tile.used{color:transparent;text-shadow:none;background:var(--board);opacity:.55}
+.tile.used:hover{opacity:.8}
+
+/* Scoreboard */
+.podiums{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.podium{flex:1 1 150px;max-width:260px;background:linear-gradient(180deg,#6b3d16,#3d2008);border-radius:6px;padding:4px;box-shadow:0 3px 0 #000}
+.podium-inner{background:var(--board);border-radius:3px;padding:6px 8px;text-align:center;display:grid;gap:2px}
+.p-score{font-family:var(--f-display);font-size:clamp(22px,2.6vw,34px);letter-spacing:.02em;border:0;background:none;padding:0;line-height:1.1;font-variant-numeric:tabular-nums}
+.p-score.neg{color:var(--bad)}
+.p-name{font-family:var(--f-cat);text-transform:uppercase;letter-spacing:.08em;font-size:14px;color:var(--muted);background:#020730;border-radius:3px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adj{display:flex;gap:6px;justify-content:center}
+.adj input{width:110px;padding:.25em .4em;text-align:center}
+
+/* Clue overlay */
+.overlay{position:fixed;inset:0;z-index:20;background:var(--card);display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));box-sizing:border-box;gap:14px}
+.overlay.zoom{animation:zoom .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes zoom{from{transform:scale(.12);opacity:.3}to{transform:none;opacity:1}}
+.clue-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:var(--f-cat);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-size:clamp(13px,1.6vw,20px)}
+.clue-meta b{color:var(--gold);font-family:var(--f-display);letter-spacing:.04em;font-weight:400;font-size:1.4em}
+.clue-body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:20px;text-align:center}
+.clue-text{font-family:var(--f-clue);text-transform:uppercase;font-size:clamp(20px,3.5vw,54px);line-height:1.25;max-width:30ch;margin:0;text-shadow:3px 3px 0 #000;text-wrap:balance}
+.clue-text.long{font-size:clamp(18px,3vw,46px);max-width:36ch}
+.answer{font-family:var(--f-clue);text-transform:uppercase;color:var(--gold);font-size:clamp(20px,3.2vw,46px);margin:0;max-width:32ch;text-shadow:3px 3px 0 #000;text-wrap:balance}
+.answer.pop{animation:pop .35s ease}
+@keyframes pop{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.play{display:inline-flex;align-items:center;gap:12px;background:var(--gold);color:#1a1300;border:0;border-radius:999px;padding:.7em 1.5em;font-family:var(--f-cat);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:clamp(15px,1.8vw,22px)}
+.play svg{width:1.3em;height:1.3em}
+.play.on{background:#fff}
+.clue-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.judge{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.jt{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.25);border-radius:8px;padding:6px 8px}
+.jt span{font-family:var(--f-cat);text-transform:uppercase;letter-spacing:.06em;font-size:14px;max-width:12ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jbtn{border:2px solid rgba(255,255,255,.3);background:transparent;border-radius:6px;padding:.25em .6em;font-weight:700;font-variant-numeric:tabular-nums}
+.jbtn.plus.on{background:var(--good);border-color:var(--good);color:#002b14}
+.jbtn.minus.on{background:var(--bad);border-color:var(--bad);color:#2b0007}
+.hint{color:var(--muted);font-size:13px;text-align:center}
+
+/* Daily double */
+.dd-splash{font-family:var(--f-display);text-transform:uppercase;font-size:clamp(64px,15vw,200px);line-height:.88;margin:0;background:linear-gradient(180deg,#fff,#dfe6ff 45%,#8ea2e6 52%,#f3f5ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 #000a4a) drop-shadow(0 0 40px rgba(255,155,61,.6));animation:ddspin .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes ddspin{from{transform:scale(.2) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
+.overlay.dd-bg{background:radial-gradient(80% 60% at 50% 50%,rgba(255,155,61,.4),transparent 70%),radial-gradient(60% 50% at 20% 30%,rgba(255,61,184,.35),transparent 70%),linear-gradient(180deg,#05103f,#0b1fa8 60%,#061266)}
+.wager{display:grid;gap:12px;justify-items:center}
+.wager .teams{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wager .teams .btn.sel{background:var(--gold);color:#1a1300;border-color:var(--gold)}
+.wager input{font-size:24px;width:180px;text-align:center}
+.wager label{font-family:var(--f-cat);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+
+/* Final */
+.final-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;width:min(100%,900px)}
+.ft{background:rgba(0,0,0,.25);border-radius:8px;padding:10px;display:grid;gap:6px;justify-items:center}
+.ft .nm{font-family:var(--f-cat);text-transform:uppercase;letter-spacing:.08em}
+.ft input{width:130px;text-align:center}
+.timer{font-family:var(--f-display);font-size:42px;color:var(--gold);font-variant-numeric:tabular-nums}
+.timer-bar{width:min(100%,600px);height:10px;background:rgba(255,255,255,.15);border-radius:5px;overflow:hidden}
+.timer-bar i{display:block;height:100%;background:var(--gold);transition:width 1s linear}
+
+/* Editor */
+.editor{position:fixed;inset:0;z-index:30;background:#020624;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.ed-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid rgba(255,255,255,.15);background:#040a3a}
+.ed-head h2{margin:0 auto 0 0;font-family:var(--f-cat);text-transform:uppercase;letter-spacing:.1em;font-size:18px}
+.tabs{display:flex;gap:4px}
+.tab{border:1px solid rgba(255,255,255,.2);background:transparent;border-radius:6px;padding:.35em .8em;font-weight:600}
+.tab[aria-selected="true"]{background:var(--gold);color:#1a1300;border-color:var(--gold)}
+.ed-status{font-size:13px;color:var(--muted);width:100%}
+.ed-status.dirty{color:var(--gold)}
+.ed-body{flex:1;overflow:auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.ed-inner{max-width:1100px;margin:0 auto;display:grid;gap:18px}
+.ed-values{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:13px}
+.ed-values input{width:80px}
+.ed-cat{border:1px solid rgba(255,255,255,.15);border-radius:10px;overflow:hidden}
+.ed-cat-head{background:var(--board);padding:10px 12px;display:flex;gap:10px;align-items:center}
+.ed-cat-head label{font-family:var(--f-cat);text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--muted);white-space:nowrap}
+.ed-cat-head input{flex:1;min-width:0;font-family:var(--f-cat);font-weight:700;text-transform:uppercase;font-size:17px}
+.ed-clue{display:grid;grid-template-columns:70px minmax(0,2fr) minmax(0,1fr);gap:10px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.08);align-items:start}
+.ed-val{font-family:var(--f-display);color:var(--gold);font-size:22px;padding-top:4px}
+.ed-clue textarea{width:100%;min-height:72px;resize:vertical}
+.ed-clue input[type=text]{width:100%}
+.ed-col{display:grid;gap:6px;min-width:0}
+.ed-col small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+.ed-opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.ed-opts label{display:flex;gap:5px;align-items:center}
+.chip{background:rgba(242,193,78,.15);color:var(--gold);border-radius:999px;padding:2px 8px;font-size:12px}
+@media (max-width:700px){.ed-clue{grid-template-columns:1fr}.ed-val{padding:0}}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* Mode switch + solo play */
+.seg{display:inline-flex;background:#020730;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:3px;margin-bottom:14px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:.45em 1.2em;font-family:var(--f-cat);font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.seg button[aria-selected="true"]{background:var(--gold);color:#1a1300}
+.mode-note{color:var(--muted);font-size:13px;margin:10px 0 0;line-height:1.45;text-wrap:pretty}
+.solo-box{display:grid;gap:12px;justify-items:center;width:min(100%,760px)}
+.solo-box .solo-form{display:flex;gap:8px;width:100%}
+.solo-box .solo-form input{flex:1;min-width:0;font-size:clamp(18px,2vw,24px);padding:.6em .8em}
+.clock{display:flex;align-items:center;gap:12px;width:100%}
+.clock .timer-bar{flex:1;width:auto}
+.clock .t{font-family:var(--f-display);font-size:30px;color:var(--gold);font-variant-numeric:tabular-nums;min-width:3.2ch;text-align:right}
+.clock.low .t{color:var(--bad)}
+.clock.low .timer-bar i{background:var(--bad)}
+.verdict{font-family:var(--f-cat);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:clamp(18px,2.4vw,30px);padding:.3em 1em;border-radius:6px;font-variant-numeric:tabular-nums}
+.verdict.right{background:var(--good);color:#002b14}
+.verdict.wrong{background:var(--bad);color:#2b0007}
+.verdict.none{background:rgba(255,255,255,.15)}
+.typed{color:var(--muted);font-size:16px}
+.typed b{color:var(--ink);font-weight:600}
+/* Results */
+.results{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;text-align:center;overflow:auto;box-sizing:border-box;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.results.fanfare{background:radial-gradient(120% 60% at 50% 60%,rgba(255,155,61,.6),transparent 60%),radial-gradient(80% 50% at 15% 30%,rgba(255,61,184,.5),transparent 65%),radial-gradient(80% 60% at 85% 30%,rgba(106,61,255,.6),transparent 65%),linear-gradient(180deg,#05103f,#0b1fa8 55%,#061266)}
+.results.small{background:radial-gradient(70% 50% at 50% 45%,rgba(242,193,78,.28),transparent 70%),linear-gradient(180deg,#05103f,#0a1890 60%,#061266)}
+.results.shame{background:linear-gradient(180deg,#14162a,#0a0b15)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:1}
+.results > :not(canvas){position:relative;z-index:2}
+.r-kicker{font-family:var(--f-cat);text-transform:uppercase;letter-spacing:.3em;color:var(--gold);margin:0;font-size:clamp(14px,1.8vw,20px)}
+.r-title{font-family:var(--f-display);text-transform:uppercase;font-size:clamp(56px,12vw,170px);line-height:.9;margin:0;
+  background:linear-gradient(180deg,#fff,#dfe6ff 45%,#9fb0e8 52%,#eef2ff);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 0 #000a4a) drop-shadow(0 12px 22px rgba(0,0,0,.5))}
+.fanfare .r-title{animation:ddspin 1s cubic-bezier(.2,.8,.2,1)}
+.small .r-title{animation:pop .5s ease}
+.shame .r-title{background:linear-gradient(180deg,#c8ccda,#7c8299);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 6px 0 #000);animation:droop 2.4s ease-in .3s forwards;transform-origin:15% 50%;margin-bottom:34px}
+@keyframes droop{0%{transform:none}60%{transform:rotate(7deg) translateY(10px)}75%{transform:rotate(5deg) translateY(8px)}100%{transform:rotate(9deg) translateY(16px)}}
+.r-score{font-family:var(--f-display);color:var(--gold);font-size:clamp(56px,10vw,130px);line-height:1;font-variant-numeric:tabular-nums;text-shadow:4px 4px 0 #000}
+.r-score.neg,.shame .r-score{color:var(--bad)}
+.r-name{font-family:var(--f-cat);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0;font-size:18px}
+.r-line{font-family:var(--f-clue);font-size:clamp(16px,1.8vw,22px);margin:0;max-width:38ch;text-wrap:balance}
+.shame .r-line{color:#aab0c4}
+.r-winner{font-family:var(--f-cat);text-transform:uppercase;letter-spacing:.08em;font-size:clamp(20px,2.6vw,32px);margin:0;font-weight:700}
+.r-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;width:min(100%,520px)}
+.r-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(0,0,0,.3);border-radius:8px;padding:10px 14px;border-left:6px solid var(--gold)}
+.r-list li.small{border-left-color:var(--good)}
+.r-list li.shame{border-left-color:var(--bad);opacity:.8}
+.r-list .nm{font-family:var(--f-cat);text-transform:uppercase;letter-spacing:.06em;font-size:18px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r-list .sc{font-family:var(--f-display);font-size:28px;font-variant-numeric:tabular-nums;color:var(--gold)}
+.r-list li.shame .sc{color:var(--bad)}
+.results .btn.primary{font-size:18px;padding:.75em 1.6em;margin-top:8px}
+/* Round intro */
+#intro{align-items:center;justify-content:safe center;text-align:center;gap:18px;overflow:auto}
+#intro .r-kicker{animation:pop .5s ease}
+#intro .dd-splash{font-size:clamp(56px,12vw,170px)}
+.intro-note{font-family:var(--f-cat);text-transform:uppercase;letter-spacing:.12em;color:var(--gold);font-size:clamp(16px,2vw,24px);margin:0}
+.intro-scores{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:min(100%,900px)}
+.intro-scores .podium{flex:0 1 180px}
+#intro .btn.primary{font-size:18px;padding:.75em 1.6em}
+.clue-body:has(.answer) .clue-img{max-height:15vh}
+.clue-img{max-width:min(100%,900px);max-height:26vh;width:auto;height:auto;border-radius:4px;box-shadow:0 6px 0 rgba(0,0,0,.45);background:#fff}
+.ed-thumb{max-height:48px;max-width:160px;border-radius:3px;background:#fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div class="app" id="app" data-keep="">
+  <section class="screen title-screen" id="s-title">
+    <div class="sweep"></div>
+    <h1 class="show-name" id="t-name">Endocrine Jeopardy</h1>
+    <p class="show-sub">Nursing review game</p>
+    <div class="panel">
+      <div class="seg" role="tablist" aria-label="Game mode" id="mode-seg"></div>
+      <div id="setup"></div>
+      <div class="start-row">
+        <button class="btn primary" data-act="go-round" data-r="0">Start Jeopardy round</button>
+        <button class="btn" data-act="go-round" data-r="1">Double Jeopardy</button>
+        <button class="btn" data-act="go-final">Final Jeopardy</button>
+      </div>
+      <div class="start-row">
+        <button class="btn small ghost" data-act="edit" data-edit-only="" hidden="">Edit questions</button>
+        <span id="reset-slot"><button class="btn small ghost" data-act="reset-ask">New game (clear scores)</button></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-board" hidden="">
+    <div class="topbar">
+      <div class="round-name" id="round-name"></div>
+      <button class="btn small" data-act="next-round" id="next-btn"></button>
+      <button class="btn small ghost" data-act="edit" data-edit-only="" hidden="">Edit</button>
+      <button class="btn small ghost" data-act="home">Menu</button>
+    </div>
+    <div class="board-wrap"><div class="board" id="board"></div></div>
+    <div class="podiums" id="podiums"></div>
+  </section>
+</div>
+<div class="overlay" id="clue" hidden="" data-keep=""></div>
+<div class="overlay dd-bg" id="final" hidden="" data-keep=""></div>
+<div class="overlay dd-bg" id="intro" hidden="" data-keep=""></div>
+<div class="results" id="results" hidden="" data-keep=""></div>
+<div class="editor" id="editor" hidden="" data-keep=""></div>
+<script type="application/json" id="game-data" data-keep>{"title": "Endocrine Jeopardy", "rounds": [{"name": "Jeopardy!", "values": [100, 200, 300, 400, 500], "categories": [{"name": "Who Dunnit?", "clues": [{"q": "If not enough insulin is produced, it is probably a problem with this endocrine gland", "a": "What is the pancreas?", "dd": false, "accept": ["pancreas"]}, {"q": "If the hypothalamus or the anterior pituitary gland are not the cause of high levels of cortisol, look to this gland as the culprit.", "a": "What are the adrenal glands?", "dd": false, "accept": ["adrenal", "adrenal gland", "adrenals", "adrenal cortex"]}, {"q": "Hyperpigmentation is the effect of the anterior pituitary gland’s hypersecretion of this hormone.", "a": "What is melanocyte stimulating hormone (MSH)?", "dd": false, "accept": ["msh", "melanocyte stimulating hormone"]}, {"q": "In the hypothalamus, it’s known as GHIH. In the pancreas, we call it this.", "a": "What is somatostatin?", "dd": false, "accept": ["somatostatin", "growth hormone inhibiting hormone"]}, {"q": "Phosphorus levels usually rise when calcium levels fall, especially if this gland releases too much calcitonin.", "a": "What is the thyroid gland?", "dd": false, "accept": ["thyroid"]}]}, {"name": "Hypo", "clues": [{"q": "One of the two more common names for acute adrenocortical insufficiency.", "a": "What are adrenal crisis and Addisonian crisis?", "dd": false, "accept": ["adrenal crisis", "addisonian crisis", "addison crisis", "acute adrenal insufficiency"]}, {"q": "Lethargy is a common precursor to this condition that usually happens with hypothyroidism.", "a": "What is myxedema?", "dd": false, "accept": ["myxedema", "myxedema coma"]}, {"q": "Hypoosmolarity may occur when this posterior pituitary hormone is hypersecreted.", "a": "What is antidiuretic hormone (ADH)?", "dd": false, "accept": ["adh", "antidiuretic hormone", "vasopressin"]}, {"q": "It is the decrease of these two hormones that makes hypopituitarism a life-threatening condition.", "a": "What are thyroid stimulating hormone (TSH) and adrenocorticotropic hormone (ACTH)?", "dd": false, "accept": ["tsh and acth", "acth and tsh", "tsh acth", "thyroid stimulating hormone and adrenocorticotropic hormone"]}, {"q": "The most common form of this disorder is considered to be iatrogenic, or due to treatment, and can happen after thyroid gland removal.", "a": "What is hypoparathyroidism?", "dd": false, "accept": ["hypoparathyroidism"]}]}, {"name": "Hyper", "clues": [{"q": "It’s the most common cause of hyperpituitarism.", "a": "What is a pituitary adenoma?", "dd": false, "accept": ["pituitary adenoma", "pituitary tumor", "adenoma"]}, {"q": "It’s the hypersecretion of vasopressin that gives the name to this disorder, also known as Schwartz-Bartter syndrome.", "a": "What is syndrome of inappropriate antidiuretic hormone (SIADH)?", "dd": false, "accept": ["siadh", "syndrome of inappropriate antidiuretic hormone", "syndrome of inappropriate adh"]}, {"q": "Even though hypercortisolism is the main feature of this disorder, clients should be on sodium restriction to help control fluid volume.", "a": "What is Cushing’s?", "dd": false, "accept": ["cushings", "cushing", "cushings syndrome", "cushings disease", "cushing syndrome"]}, {"q": "Clients with hyperthyroidism should check this vital sign regularly for dysrhythmias.", "a": "What is an apical pulse?", "dd": false, "accept": ["apical pulse", "heart rate", "pulse", "apical heart rate", "apical"]}, {"q": "Hypercalcemia, due to hyperparathyroidism, causes an increase in bones doing this.", "a": "What is resorption (bone breakdown)?", "dd": false, "accept": ["resorption", "bone breakdown", "bone resorption", "breaking down", "demineralization"]}]}, {"name": "Drugs", "clues": [{"q": "Overdoses of this hormone replacement drug for hypothyroidism can cause signs and symptoms of hyperthyroidism.", "a": "What is levothyroxine (Synthroid)?", "dd": false, "accept": ["synthroid", "levothyroxine", "levoxyl"]}, {"q": "Though rare, thiazolidinediones can have an adverse effect on this organ.", "a": "What is the liver?", "dd": false, "accept": ["liver"]}, {"q": "This medication, used to treat various pituitary gland tumors, has constipation as a side effect.", "a": "What is bromocriptine (Parlodel)?", "dd": false, "accept": ["bromocriptine", "parlodel"]}, {"q": "Dosing for these oral replacement hormones becomes very difficult in hot weather.", "a": "What are steroids?", "dd": true, "accept": ["steroids", "corticosteroids", "glucocorticoids", "hydrocortisone", "prednisone"]}, {"q": "This medication, used to treat hyperthyroidism, can cause birth defects.", "a": "What is methimazole (Tapazole)?", "dd": false, "accept": ["methimazole", "tapazole"]}]}, {"name": "Hormones", "clues": [{"q": "Also known as thyrotropin, this hormone stimulates the thyroid to produce T3 and T4.", "a": "What is thyroid stimulating hormone (TSH)?", "dd": false, "accept": ["tsh", "thyroid stimulating hormone", "thyrotropin"]}, {"q": "This hormone is not the cause of gynecomastia, but will contribute to a man’s ability to lactate.", "a": "What is prolactin (PRL)?", "dd": false, "accept": ["prolactin", "prl"]}, {"q": "The hypothalamus produces both the releasing and inhibiting form of this hormone.", "a": "What is growth hormone (GH)?", "dd": false, "accept": ["gh", "growth hormone", "somatotropin"]}, {"q": "It’s the hypo or hyper secretion of this hormone that has a direct effect on a client’s circadian rhythm and mood.", "a": "What are glucocorticoids (cortisol)?", "dd": false, "accept": ["cortisol", "glucocorticoids", "glucocorticoid"]}, {"q": "Also known as Leydig cell-stimulating hormone (LCSH), in males this hormone is responsible for the production of testosterone.", "a": "What is luteinizing hormone (LH)?", "dd": false, "accept": ["lh", "luteinizing hormone"]}]}, {"name": "DI", "clues": [{"q": "Diabetes insipidus is either caused by an ADH deficiency or the failure of these organs to respond to ADH.", "a": "What are the kidneys?", "dd": false, "accept": ["kidneys", "kidney", "renal"]}, {"q": "This clinical presentation will be the same in a client with DI as well as in SIADH.", "a": "What is tachycardia?", "dd": false, "accept": ["tachycardia"]}, {"q": "Used to treat DI, desmopressin acetate is also known as 1-desamino-8-d-arginine vasopressin, or more simply, these initials.", "a": "What is DDAVP?", "dd": false, "accept": ["ddavp"]}, {"q": "Though serum osmolarity will increase in clients with DI, this value, another type of osmolarity which ranges from 1.005-1.030, will decrease.", "a": "What is urine specific gravity?", "dd": false, "accept": ["urine specific gravity", "specific gravity", "usg", "sg"]}, {"q": "Clients with permanent DI may be prescribed fluid retaining medications for the rest of their lives, and are instructed to monitor this closely.", "a": "What is weight?", "dd": false, "accept": ["weight", "daily weight", "daily weights", "weights"]}]}]}, {"name": "Double Jeopardy!", "values": [200, 400, 600, 800, 1000], "categories": [{"name": "-Ectomies", "clues": [{"q": "One of two signs that is monitored for in a client who has had a thyroid or a parathyroidectomy.", "a": "What are Chvostek’s or Trousseau’s sign?", "dd": false, "accept": ["chvostek", "trousseau", "chvosteks sign", "trousseaus sign", "chvosteks", "trousseaus"]}, {"q": "Adrenalectomy is the main treatment for this catecholamine-producing disorder which is usually caused by a benign tumor.", "a": "What is pheochromocytoma?", "dd": false, "accept": ["pheochromocytoma", "pheo"]}, {"q": "After a hypophysectomy, clients are cautioned not to perform tasks or movements that do this.", "a": "What is increase intracranial pressure?", "dd": false, "accept": ["increase icp", "increased icp", "icp", "increase intracranial pressure", "intracranial pressure"]}, {"q": "This brain infection is a possible side effect of a client after a transsphenoidal surgical approach to the pituitary gland.", "a": "What is meningitis?", "dd": false, "accept": ["meningitis"]}, {"q": "This substance may be given prior to a thyroidectomy in order to decrease bleeding of the thyroid.", "a": "What is iodine?", "dd": false, "accept": ["iodine", "lugols solution", "potassium iodide", "ssKI", "sski"]}]}, {"name": "Meds", "clues": [{"q": "This class of medication, which includes glipizide, works by reducing glucose output by the liver as well as stimulating the pancreas to release insulin.", "a": "What are sulfonylureas?", "dd": false, "accept": ["sulfonylureas", "sulfonylurea"]}, {"q": "Disulfiram is a drug used to treat alcoholism. This drug, if taken with alcohol, can cause adverse reactions that are similar to those of disulfiram.", "a": "What is glimepiride?", "dd": false, "accept": ["glimepiride", "amaryl"]}, {"q": "When giving a client potassium, this organ function is important to monitor to prevent hyperkalemia.", "a": "What is renal/kidney function?", "dd": false, "accept": ["renal function", "kidney function", "kidneys", "renal"]}, {"q": "Clients taking these medications are also at risk for immunosuppression.", "a": "What are corticosteroids?", "dd": false, "accept": ["corticosteroids", "steroids", "glucocorticoids"]}, {"q": "This medication’s metabolism is changed in the kidneys when iodinated contrast is used. Lactic acidosis is the result.", "a": "What is metformin (Glucophage)?", "dd": false, "accept": ["metformin", "glucophage"]}]}, {"name": "Tests", "clues": [{"q": "This type of test measures the level of a specific hormone in blood or other body fluid.", "a": "What is an assay?", "dd": false, "accept": ["assay", "immunoassay"]}, {"q": "Because many endocrine hormones are secreted in a pulsatile, or circadian, fashion, this type of urine test is a better indicator of overall glandular function.", "a": "What is a 24-hour urine collection?", "dd": false, "accept": ["24 hour urine", "24 hour urine collection", "24 hr urine", "24-hour urine"]}, {"q": "Fasting glucose levels greater than this may be indicative of diabetes mellitus.", "a": "What is above 126mg/dl?", "dd": false, "accept": ["126", "126 mg/dl", "greater than 126", "above 126", "over 126"]}, {"q": "Unlike fasting glucose levels, this blood test’s results are not altered by eating habits the day before the test.", "a": "What is a glycosylated hemoglobin test (HbA1c)?", "dd": false, "accept": ["a1c", "hba1c", "hemoglobin a1c", "glycosylated hemoglobin", "glycated hemoglobin"]}, {"q": "This test can be used to evaluate the position, size, and functioning of the thyroid gland using radioactive iodine.", "a": "What is a thyroid scan?", "dd": true, "accept": ["thyroid scan", "radioactive iodine uptake", "rai uptake", "thyroid uptake scan"]}]}, {"name": "You Can’t Touch This!", "clues": [{"q": "I just had a radioactive iodine therapy. Stay away from these.", "a": "What are body fluids?", "dd": false, "accept": ["body fluids", "bodily fluids", "urine", "saliva"]}, {"q": "If you are immunosuppressed, stay away from this.", "a": "What are large crowds or sick people?", "dd": false, "accept": ["crowds", "large crowds", "sick people", "crowds and sick people", "people who are sick"]}, {"q": "In clients with pheochromocytoma, don’t touch this!", "a": "What is the abdomen?", "dd": false, "accept": ["abdomen", "belly", "stomach"]}, {"q": "Too much T3 and T4 production with normal TRH and TSH levels? Don’t touch this!", "a": "What is the thyroid gland?", "dd": false, "accept": ["thyroid", "thyroid gland"]}, {"q": "If a diabetic is applying lotion to his/her feet, educate him/her to stay away from this area on the foot.", "a": "What is between the toes?", "dd": false, "accept": ["between the toes", "between toes"]}]}, {"name": "This and That", "clues": [{"q": "If ACTH levels are high, and it’s not the hypothalamus, check this.", "a": "What is the anterior pituitary gland?", "dd": false, "accept": ["anterior pituitary", "pituitary", "pituitary gland", "adenohypophysis"]}, {"q": "If a client has low estrogen levels, but levels rise when you give them GnRH, check this.", "a": "What is the hypothalamus?", "dd": false, "accept": ["hypothalamus"]}, {"q": "Vitiligo, a skin pigmentation disorder, can be caused by a decrease in MSH or an increase in this hormone.", "a": "What is melanocyte inhibiting hormone (MIH)?", "dd": false, "accept": ["mih", "melanocyte inhibiting hormone"]}, {"q": "Aldosterone tells the kidneys to retain sodium, while getting rid of this.", "a": "What is potassium?", "dd": false, "accept": ["potassium", "k"]}, {"q": "The pancreas secretes insulin, which decrease blood glucose levels. It also secretes this to increase blood glucose levels.", "a": "What is glucagon?", "dd": false, "accept": ["glucagon"]}]}, {"name": "Dibeetus", "clues": [{"q": "The three “poly”s of diabetes.", "a": "What are polyuria, polydipsia, and polyphagia?", "dd": false, "accept": ["polyuria polydipsia polyphagia", "polyuria polydipsia and polyphagia"]}, {"q": "It’s the name of the type of respirations common in clients experiencing DKA.", "a": "What are Kussmaul respirations?", "dd": false, "accept": ["kussmaul", "kussmauls", "kussmaul respirations", "kussmaul breathing"]}, {"q": "It’s the type of insulin that is used in an insulin pump.", "a": "What is short-acting insulin, regular insulin, or Novolin r?", "dd": true, "accept": ["rapid acting", "rapid acting insulin", "regular", "regular insulin", "short acting", "short acting insulin", "novolin r", "humulin r", "lispro", "humalog", "aspart", "novolog"]}, {"q": "Though hyperglycemia is the hallmark of diabetes, too much insulin can cause this, making you feel shaky and sweaty.", "a": "What is hypoglycemia?", "dd": false, "accept": ["hypoglycemia", "low blood sugar", "low blood glucose"]}, {"q": "Diabetic clients are recommended to avoid drinking these types of beverages. No happy hour for you!", "a": "What are alcoholic beverages?", "dd": false, "accept": ["alcohol", "alcoholic beverages", "alcoholic drinks", "beer", "alcoholic"]}]}]}], "final": {"category": "Scientists", "q": "This thyroid disorder was published in Germany in 1912 by a Japanese scientist, and is the first disease to be identified as being autoimmune.", "a": "What is Hashimoto’s thyroiditis?", "accept": ["hashimoto", "hashimotos", "hashimotos disease", "hashimoto thyroiditis", "chronic lymphocytic thyroiditis"]}}</script>
+<script data-keep="">
+(() => {
+// Capture the page source before anything is rendered, so a save can regenerate it.
+const KEEP = [...document.querySelectorAll('[data-keep]')].filter(el => el.parentElement === document.body || el.parentElement === document.head);
+const SOURCE = KEEP.map(el => el.id === 'game-data' ? null : el.outerHTML);
+
+let DATA = JSON.parse(document.getElementById('game-data').textContent);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = n => (n < 0 ? '−$' : '$') + Math.abs(n).toLocaleString('en-US');
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+// ---------- Game state (kept on this device only) ----------
+const LS = 'endo-jeopardy-state-v1';
+const fresh = () => ({ mode: 'team', solo: {id:'solo', name:'Player'}, teams: [{id:uid(),name:'Team 1'},{id:uid(),name:'Team 2'},{id:uid(),name:'Team 3'}], history: [], used: {}, revealed: {}, round: 0, screen: 'title' });
+let S = fresh();
+function load(d){ try { const raw = d && d.teams ? d : JSON.parse(localStorage.getItem(LS) || 'null'); if (raw && raw.teams) S = Object.assign(fresh(), raw); } catch(e){} }
+function save(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e){} }
+const players = () => S.mode === 'solo' ? [S.solo] : S.teams;
+const score = tid => S.history.reduce((a, h) => h.t === tid ? a + h.d : a, 0);
+const entry = (k, tid) => S.history.find(h => h.k === k && h.t === tid);
+function setResult(k, tid, d){
+  const cur = entry(k, tid);
+  S.history = S.history.filter(h => !(h.k === k && h.t === tid));
+  if (!cur || Math.sign(cur.d) !== Math.sign(d) || cur.d !== d) S.history.push({k, t: tid, d});
+  save();
+}
+
+// ---------- Answer checking (solo play) ----------
+// Forgives spelling slips, plurals, "what is" phrasing, hyphens/spacing, number words, and abbreviations.
+const NUMW = {zero:'0',one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',seven:'7',eight:'8',nine:'9',ten:'10',eleven:'11',twelve:'12',twenty:'20',thirty:'30'};
+const STOP = new Set('a an the of is are was were what whats who whos it its to and in for on my be this that these those ie'.split(' '));
+const GENERIC = new Set(['system','test','therapy','disease','nerve','solution','oral','precaution','nurse','respiration','sound','syndrome','medication','drug','procedure','condition','level']);
+function toks(str){
+  const t = String(str || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[®™]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+  if (!t) return [];
+  return t.split(' ').map(w => NUMW[w] || w)
+    .map(w => (w.length > 3 && w.endsWith('s') && !/(ss|us|is)$/.test(w)) ? w.slice(0, -1) : w)
+    .filter(w => !STOP.has(w));
+}
+function lev(a, b){
+  const m = a.length, n = b.length; let prev = Array.from({length: n + 1}, (_, j) => j);
+  for (let i = 1; i <= m; i++){ const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+function close(a, b){
+  if (a === b) return true;
+  // Never treat opposite prefixes as typos (hypo- vs hyper-, brady- vs tachy-).
+  const OPP = [/h[iy]p[o0](?!e)/, /h[iy]per/, /brad[iy]/, /tach[iy]/, /ascend/, /descend/, /intra/, /inter/, /left/, /right/, /anterior/, /posterior/, /superior/, /inferior/, /afferent/, /efferent/, /flexion/, /extension/, /dominant/, /recessive/]; if (OPP.some(re => re.test(a) !== re.test(b))) return false;
+  // Numbers have to match exactly (two-point vs three-point gait, BRCA1 vs BRCA2).
+  if ((a.match(/\d+/g) || []).join(',') !== (b.match(/\d+/g) || []).join(',')) return false;
+  if (/^\d+$/.test(a) || /^\d+$/.test(b)) return false;
+  if (Math.min(a.length, b.length) <= 3) return false;
+  const L = Math.max(a.length, b.length);
+  return lev(a, b) <= (L <= 4 ? 1 : Math.floor(L * 0.3));
+}
+function variants(ans, extra){
+  const s = String(ans || '').trim().replace(/\?+$/, '').replace(/^(what|who)\s*('s|\s+is|\s+are|\s+was|\s+were)\s+/i, '');
+  const out = [];
+  s.replace(/\(([^)]*)\)/g, (_, p) => { out.push(...p.split(/,|\bor\b|\//i)); return ''; });
+  out.push(...s.replace(/\([^)]*\)/g, ' ').split(/\bi\.?\s?e\.?|,|\bor\b|\//i));
+  out.push(...(extra || []));
+  return out.map(v => v.trim()).filter(Boolean);
+}
+function isCorrect(input, ans, extra){
+  const it = toks(input); if (!it.length) return false;
+  const ij = it.join('');
+  for (const v of variants(ans, extra)){
+    const vt = toks(v); if (!vt.length) continue;
+    if (vt.some(w => /^\d+$/.test(w) && !it.includes(w))) continue;   // every number in the answer must be in the guess
+    // Short letter tokens (hepatitis C, vitamin K) must be present exactly.
+    const shortOk = vt.filter(w => w.length <= 2 && /^[a-z]+$/.test(w)).every(w => it.includes(w));
+    if (shortOk && close(ij, vt.join(''))) return true;
+    if (vt.length >= 2 && !vt.some(w => /^\d+$/.test(w)) && it.length === 1 && it[0] === vt.map(w => w[0]).join('')) return true;
+    const need = vt.filter(w => !GENERIC.has(w)), req = need.length ? need : vt;
+    const hit = req.filter(w => it.some(x => close(x, w)) || (w.length >= 5 && ij.includes(w))).length;
+    if (hit > 0 && hit >= req.length - (req.length >= 3 ? 1 : 0)) return true;
+  }
+  return false;
+}
+const SOLO_SECONDS = 120;
+let tId = null;
+const fmtClock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const clockHTML = (left, total) => `<div class="clock${left <= 15 ? ' low' : ''}" id="clock" role="timer" aria-label="Time left"><span class="t" id="clock-t">${fmtClock(left)}</span><div class="timer-bar"><i id="clock-bar" style="width:${left / total * 100}%"></i></div></div>`;
+function stopTimer(){ clearInterval(tId); tId = null; }
+function startTimer(obj, total, onEnd){
+  stopTimer(); if (obj.left == null) obj.left = total;
+  tId = setInterval(() => {
+    obj.left = Math.max(0, obj.left - 1);
+    const t = $('#clock-t'), b = $('#clock-bar'), c = $('#clock');
+    if (t) t.textContent = fmtClock(obj.left); if (b) b.style.width = (obj.left / total * 100) + '%'; if (c) c.classList.toggle('low', obj.left <= 15);
+    if (obj.left === 0){ stopTimer(); onEnd(); }
+  }, 1000);
+}
+function applySolo(k, verdict, amt){
+  S.history = S.history.filter(h => !(h.k === k && h.t === S.solo.id));
+  if (verdict === 'right') S.history.push({k, t: S.solo.id, d: amt});
+  else if (verdict === 'wrong') S.history.push({k, t: S.solo.id, d: -amt});
+  save();
+}
+function verdictHTML(o, amt, overrideAct){
+  const label = o.verdict === 'right' ? `Correct · +${money(amt)}` : o.verdict === 'wrong' ? `Not quite · −${money(amt)}` : 'Time’s up · no change';
+  return `<div class="typed">${o.typed ? `You answered: <b>${esc(o.typed)}</b>` : 'No answer was entered.'}</div>
+    <div class="verdict ${o.verdict}">${label}</div>
+    ${o.typed ? `<div class="clue-actions">${o.verdict === 'right'
+      ? `<button class="btn small ghost" data-act="${overrideAct}" data-v="wrong">Count it wrong</button>`
+      : `<button class="btn small ghost" data-act="${overrideAct}" data-v="right">I was right, count it</button>`}</div>` : ''}`;
+}
+// "What is…?", "What are…?", "Who is…?" — taken from how the correct response is phrased.
+function askPrefix(ans){
+  const m = String(ans || '').trim().match(/^(what|who)\s+(is|are|was|were)\b/i);
+  if (!m) return 'What is…?';
+  const cap = w => w[0].toUpperCase() + w.slice(1).toLowerCase();
+  return cap(m[1]) + ' ' + m[2].toLowerCase() + '…?';
+}
+function soloForm(o, total, ans){
+  return `<div class="solo-box">
+    <div class="solo-form"><input type="text" id="solo-ans" placeholder="${esc(askPrefix(ans))}" aria-label="Your answer, phrased as ${esc(askPrefix(ans))}" value="${esc(o.typed || '')}" spellcheck="false" autocomplete="off" enterkeyhint="send"><button class="btn primary" type="button" data-act="solo-submit">Submit</button></div>
+    ${clockHTML(o.left ?? total, total)}
+    <div class="hint">Spelling slips and abbreviations are fine, and you don’t need to phrase it as a question.</div></div>`;
+}
+
+// ---------- Title ----------
+function renderTitle(){
+  $('#t-name').textContent = DATA.title || 'Endocrine Jeopardy';
+  const solo = S.mode === 'solo';
+  $('#mode-seg').innerHTML = `<button role="tab" aria-selected="${!solo}" data-act="mode" data-m="team">Team play</button><button role="tab" aria-selected="${solo}" data-act="mode" data-m="solo">Solo play</button>`;
+  $('#setup').innerHTML = solo
+    ? `<div class="team-setup"><div class="team-row"><input type="text" id="solo-name" value="${esc(S.solo.name)}" aria-label="Your name" placeholder="Your name"></div></div>
+       <p class="mode-note">Type your answer to each clue. You have 2 minutes per clue. Spelling slips and abbreviations don’t count against you; wrong answers subtract the clue’s value.</p>`
+    : `<div class="team-setup">${S.teams.map((t, i) => `
+        <div class="team-row">
+          <input type="text" id="tn-${t.id}" value="${esc(t.name)}" data-team="${t.id}" aria-label="Team ${i+1} name">
+          ${S.teams.length > 1 ? `<button class="btn small ghost" data-act="del-team" data-t="${t.id}" aria-label="Remove ${esc(t.name)}">Remove</button>` : ''}
+        </div>`).join('')}</div>
+       <div class="start-row"><button class="btn small ghost" data-act="add-team">+ Add team</button></div>
+       <p class="mode-note">Teams shout out their answers. You reveal the correct response and award or deduct points.</p>`;
+}
+
+// ---------- Board ----------
+function renderBoard(){
+  const R = DATA.rounds[S.round];
+  $('#round-name').innerHTML = S.round === 0 ? 'Jeopardy <span>Round</span>' : 'Double Jeopardy <span>Round</span>';
+  $('#next-btn').textContent = S.round === 0 ? 'Double Jeopardy →' : 'Final Jeopardy →';
+  const rev = S.revealed[S.round] || [];
+  let h = '';
+  R.categories.forEach((c, ci) => {
+    h += rev[ci]
+      ? `<button class="cat" style="grid-column:${ci+1};grid-row:1" data-act="cat" data-c="${ci}">${esc(c.name)}</button>`
+      : `<button class="cat hidden-cat" style="grid-column:${ci+1};grid-row:1" data-act="cat" data-c="${ci}" aria-label="Reveal category ${ci+1}">?</button>`;
+  });
+  R.values.forEach((v, i) => R.categories.forEach((c, ci) => {
+    const k = `${S.round}-${ci}-${i}`;
+    const used = S.used[k];
+    h += `<button class="tile${used ? ' used' : ''}" style="grid-column:${ci+1};grid-row:${i+2}" data-act="tile" data-c="${ci}" data-i="${i}" aria-label="${esc(c.name)} for ${money(v)}${used ? ' (played — reopen)' : ''}">${money(v)}</button>`;
+  }));
+  $('#board').innerHTML = h;
+  renderPodiums();
+}
+function renderPodiums(){
+  $('#podiums').innerHTML = players().map(t => {
+    const s = score(t.id);
+    return adjusting === t.id
+      ? `<div class="podium"><div class="podium-inner">
+          <div class="adj"><input type="number" id="adj-in" value="${s}" step="100" aria-label="New score for ${esc(t.name)}"><button class="btn small primary" data-act="adj-set" data-t="${t.id}">Set</button><button class="btn small ghost" data-act="adj-cancel">✕</button></div>
+          <div class="p-name">${esc(t.name)}</div></div></div>`
+      : `<div class="podium"><div class="podium-inner">
+          <button class="p-score${s < 0 ? ' neg' : ''}" data-act="adj" data-t="${t.id}" title="Click to change score">${money(s)}</button>
+          <div class="p-name">${esc(t.name)}</div></div></div>`;
+  }).join('');
+}
+let adjusting = null;
+
+// ---------- Clue ----------
+let clueCtx = null; // {r,c,i,k,value,stage:'dd'|'q'|'a', ddTeam, wager}
+let audioEl = null;
+function stopAudio(){ if (audioEl){ audioEl.pause(); audioEl = null; } }
+function openClue(ci, i, fromEl){
+  const R = DATA.rounds[S.round], clue = R.categories[ci].clues[i];
+  const k = `${S.round}-${ci}-${i}`;
+  S.used[k] = true; save();
+  clueCtx = { r:S.round, c:ci, i, k, value: R.values[i], stage: clue.dd ? 'dd' : 'q', ddTeam: null, wager: null };
+  const ov = $('#clue');
+  if (fromEl){ const b = fromEl.getBoundingClientRect(); ov.style.transformOrigin = `${b.left + b.width/2}px ${b.top + b.height/2}px`; }
+  ov.hidden = false; ov.classList.remove('zoom'); void ov.offsetWidth; ov.classList.add('zoom');
+  renderClue();
+  if (S.mode === 'solo' && clueCtx.stage === 'q') startTimer(clueCtx, SOLO_SECONDS, submitSolo);
+}
+function renderClue(){
+  const x = clueCtx, R = DATA.rounds[x.r], cat = R.categories[x.c], clue = cat.clues[x.i];
+  const solo = S.mode === 'solo', ps = players();
+  const ov = $('#clue');
+  ov.classList.toggle('dd-bg', x.stage === 'dd');
+  const amount = x.wager ?? x.value;
+  const meta = `<div class="clue-meta"><span>${esc(cat.name)}</span><b>${clue.dd && x.wager != null ? 'Wager ' + money(x.wager) : money(x.value)}</b></div>`;
+  if (x.stage === 'dd'){
+    if (solo) x.ddTeam = S.solo.id;
+    const max = Math.max(R.values[R.values.length-1], ...ps.map(t => score(t.id)));
+    ov.innerHTML = meta + `<div class="clue-body">
+      <h2 class="dd-splash">Daily<br>Double</h2>
+      <div class="wager">
+        ${solo ? '' : `<label>Which team found it?</label>
+        <div class="teams">${ps.map(t => `<button class="btn${x.ddTeam === t.id ? ' sel' : ''}" data-act="dd-team" data-t="${t.id}">${esc(t.name)}</button>`).join('')}</div>`}
+        <label for="dd-wager">${solo ? 'Your wager' : 'Wager'} (up to ${money(max)})</label>
+        <input type="number" id="dd-wager" min="0" max="${max}" step="100" value="${x.wagerDraft ?? R.values[R.values.length-1]}">
+        <button class="btn primary" data-act="dd-go" ${x.ddTeam ? '' : 'disabled'}>Show the clue</button>
+      </div></div>
+      <div class="clue-actions"><button class="btn ghost" data-act="close-clue">Back to board</button></div>`;
+    return;
+  }
+  const long = clue.q.length > 150;
+  const teams = clue.dd && x.ddTeam ? ps.filter(t => t.id === x.ddTeam) : ps;
+  const soloPart = !solo ? '' : x.stage === 'q' ? soloForm(x, SOLO_SECONDS, clue.a) : `<div class="solo-box">${verdictHTML(x, amount, 'override')}</div>`;
+  ov.innerHTML = meta + `<div class="clue-body">
+      <p class="clue-text${long ? ' long' : ''}">${esc(clue.q)}</p>
+      ${clue.img ? `<img class="clue-img" src="${clue.img}" alt="${esc(clue.imgAlt || 'Image for this clue')}">` : ''}
+      ${clue.audio ? `<button class="play" data-act="play" id="play-btn">${playIcon(false)}<span>Play ${esc(clue.audioLabel || 'sound')}</span></button>` : ''}
+      ${x.stage === 'a' ? `<p class="answer pop">${esc(clue.a)}</p>` : ''}
+      ${soloPart}
+    </div>
+    ${solo ? '' : `<div class="judge">${teams.map(t => {
+      const e = entry(x.k, t.id);
+      return `<div class="jt"><span>${esc(t.name)}</span>
+        <button class="jbtn plus${e && e.d > 0 ? ' on' : ''}" data-act="judge" data-t="${t.id}" data-s="1" aria-label="${esc(t.name)} correct">+${money(amount)}</button>
+        <button class="jbtn minus${e && e.d < 0 ? ' on' : ''}" data-act="judge" data-t="${t.id}" data-s="-1" aria-label="${esc(t.name)} incorrect">−${money(amount)}</button></div>`;
+    }).join('')}</div>`}
+    <div class="clue-actions">
+      ${!solo && x.stage === 'q' ? `<button class="btn primary" data-act="reveal">Reveal answer</button>` : ''}
+      ${solo && x.stage === 'q' ? `<button class="btn ghost" data-act="solo-pass">Pass</button>` : ''}
+      <button class="btn" data-act="close-clue">Back to board</button>
+    </div>
+    <div class="hint">${solo ? (x.stage === 'q' ? 'Enter: submit · Esc: back to board' : `Score: ${money(score(S.solo.id))} · Esc: back to board`) : 'Space: reveal answer · Esc: back to board'}</div>`;
+  if (solo && x.stage === 'q'){ const inp = $('#solo-ans'); if (inp){ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }
+}
+function submitSolo(){
+  const x = clueCtx; if (!x || x.stage !== 'q') return;
+  stopTimer();
+  const clue = DATA.rounds[x.r].categories[x.c].clues[x.i];
+  const inp = $('#solo-ans'); x.typed = (inp ? inp.value : (x.typed || '')).trim();
+  x.verdict = !x.typed ? 'none' : isCorrect(x.typed, clue.a, clue.accept) ? 'right' : 'wrong';
+  applySolo(x.k, x.verdict, x.wager ?? x.value);
+  x.stage = 'a'; renderClue();
+}
+const playIcon = on => on
+  ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" fill="currentColor"/><rect x="14" y="5" width="4" height="14" fill="currentColor"/></svg>'
+  : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg>';
+function togglePlay(){
+  const clue = DATA.rounds[clueCtx.r].categories[clueCtx.c].clues[clueCtx.i];
+  const btn = $('#play-btn');
+  if (audioEl && !audioEl.paused){ audioEl.pause(); btn.classList.remove('on'); btn.firstElementChild.outerHTML = playIcon(false); return; }
+  if (!audioEl){ audioEl = new Audio(clue.audio); audioEl.onended = () => { const b = $('#play-btn'); if (b){ b.classList.remove('on'); b.firstElementChild.outerHTML = playIcon(false); } }; }
+  audioEl.play().then(() => { btn.classList.add('on'); btn.firstElementChild.outerHTML = playIcon(true); }).catch(() => {});
+}
+function closeClue(){
+  stopTimer(); stopAudio(); clueCtx = null; $('#clue').hidden = true; renderBoard();
+  // When every clue on the board has been played, move on to the next round.
+  const R = DATA.rounds[S.round];
+  const done = R.categories.every((c, ci) => R.values.every((v, i) => S.used[`${S.round}-${ci}-${i}`]));
+  S.advanced = S.advanced || {};
+  if (done && !S.advanced[S.round]){ S.advanced[S.round] = true; save(); setTimeout(nextRound, 600); }
+}
+function nextRound(){ if (S.round === 0) showIntro(1); else openFinal(); }
+function showIntro(r){
+  const R = DATA.rounds[r], ov = $('#intro');
+  const lo = R.values[0], hi = R.values[R.values.length - 1];
+  ov.innerHTML = `<p class="r-kicker">Round ${r + 1}</p>
+    <h2 class="dd-splash">${r === 1 ? 'Double<br>Jeopardy!' : 'Jeopardy!'}</h2>
+    <p class="intro-note">${r === 1 ? 'Clue values are doubled' : 'Clue values'}: ${money(lo)} to ${money(hi)}</p>
+    <div class="intro-scores">${players().map(t => { const sc = score(t.id); return `<div class="podium"><div class="podium-inner"><div class="p-score${sc < 0 ? ' neg' : ''}">${money(sc)}</div><div class="p-name">${esc(t.name)}</div></div></div>`; }).join('')}</div>
+    <div class="clue-actions"><button class="btn primary" data-act="intro-go" data-r="${r}">Start ${r === 1 ? 'Double Jeopardy' : 'the round'}</button></div>`;
+  ov.hidden = false;
+  playSting();
+}
+function playSting(){
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { return; }
+  const t0 = actx.currentTime + .05;
+  [[523,0],[659,.12],[784,.24],[1047,.36]].forEach(([f, st]) => {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t0 + st); g.gain.linearRampToValueAtTime(.14, t0 + st + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + st + (st > .3 ? 1.1 : .35));
+    o.connect(g); g.connect(actx.destination); o.start(t0 + st); o.stop(t0 + st + 1.2);
+  });
+}
+
+// ---------- Final ----------
+let F = null; // {stage:'cat'|'wager'|'clue'|'answer', t0, left}
+let timerId = null;
+function openFinal(){ S.screen = 'final'; save(); F = { stage:'cat', wagers: S.finalWagers || {} }; $('#final').hidden = false; renderFinal(); }
+function renderFinal(){
+  const fin = DATA.final, ov = $('#final'), solo = S.mode === 'solo', ps = players();
+  const onCard = F.stage === 'clue' || F.stage === 'answer';
+  ov.classList.toggle('dd-bg', !onCard); ov.style.background = onCard ? 'var(--card)' : '';
+  const head = `<div class="clue-meta"><span>Final Jeopardy</span><b>${esc(fin.category)}</b></div>`;
+  if (F.stage === 'cat'){
+    ov.innerHTML = head + `<div class="clue-body"><h2 class="dd-splash" style="font-size:clamp(40px,9vw,120px)">Final<br>Jeopardy</h2>
+      <p class="answer" style="color:#fff">Category: ${esc(fin.category)}</p></div>
+      <div class="clue-actions"><button class="btn primary" data-act="f-next" data-to="wager">${solo ? 'Enter your wager' : 'Enter wagers'}</button><button class="btn ghost" data-act="close-final">Back</button></div>`;
+    return;
+  }
+  if (F.stage === 'wager'){
+    ov.innerHTML = head + `<div class="clue-body"><div class="final-grid"${solo ? ' style="width:min(100%,320px)"' : ''}>${ps.map(t => {
+      const s = score(t.id);
+      return `<div class="ft"><div class="nm">${esc(t.name)}</div><div>${money(s)}</div>
+        <label for="fw-${t.id}" class="hint">Wager (0–${money(Math.max(0, s))})</label>
+        <input type="number" id="fw-${t.id}" data-fw="${t.id}" min="0" max="${Math.max(0,s)}" step="100" value="${F.wagers[t.id] ?? 0}"></div>`;
+    }).join('')}</div></div>
+      <div class="clue-actions"><button class="btn primary" data-act="f-next" data-to="clue">Show the clue</button><button class="btn ghost" data-act="f-next" data-to="cat">Back</button></div>`;
+    return;
+  }
+  const showA = F.stage === 'answer';
+  let mid = '', judge = '', actions = '';
+  if (solo){
+    const w = Number(F.wagers[S.solo.id] || 0);
+    mid = showA ? `<div class="solo-box">${verdictHTML(F, w, 'f-override')}<div class="verdict none">Final score: ${money(score(S.solo.id))}</div></div>` : soloForm(F, SOLO_SECONDS, fin.a);
+  } else {
+    mid = showA ? '' : `<div class="timer" id="f-timer">${F.left ?? 30}</div><div class="timer-bar"><i id="f-bar" style="width:${((F.left ?? 30)/30)*100}%"></i></div>`;
+    judge = showA ? `<div class="judge">${ps.map(t => {
+      const w = Number(F.wagers[t.id] || 0), e = entry('final', t.id);
+      return `<div class="jt"><span>${esc(t.name)}</span>
+        <button class="jbtn plus${e && e.d > 0 ? ' on' : ''}" data-act="f-judge" data-t="${t.id}" data-s="1">+${money(w)}</button>
+        <button class="jbtn minus${e && e.d < 0 ? ' on' : ''}" data-act="f-judge" data-t="${t.id}" data-s="-1">−${money(w)}</button></div>`; }).join('')}</div>
+      <div class="judge">${ps.map(t => `<div class="jt"><span>${esc(t.name)}</span><b style="font-family:var(--f-display);font-size:22px;font-variant-numeric:tabular-nums">${money(score(t.id))}</b></div>`).join('')}</div>` : '';
+    actions = showA ? '' : `<button class="btn" data-act="f-timer">${timerId ? 'Pause timer' : (F.left === 0 ? 'Restart timer' : 'Start 30-second timer')}</button><button class="btn primary" data-act="f-next" data-to="answer">Reveal answer</button>`;
+  }
+  ov.innerHTML = head + `<div class="clue-body">
+      <p class="clue-text${fin.q.length > 150 ? ' long' : ''}">${esc(fin.q)}</p>
+      ${showA ? `<p class="answer pop">${esc(fin.a)}</p>` : ''}
+      ${mid}
+    </div>
+    ${judge}
+    <div class="clue-actions">${showA ? `<button class="btn primary" data-act="results">${solo ? 'See final score' : 'See final scores'}</button>` : ''}${actions}<button class="btn ghost" data-act="close-final">Back to board</button></div>`;
+  if (solo && !showA){ const inp = $('#solo-ans'); inp && inp.focus(); }
+}
+function submitSoloFinal(){
+  if (!F || F.stage !== 'clue') return;
+  stopTimer();
+  const inp = $('#solo-ans'); F.typed = (inp ? inp.value : (F.typed || '')).trim();
+  F.verdict = !F.typed ? 'none' : isCorrect(F.typed, DATA.final.a, DATA.final.accept) ? 'right' : 'wrong';
+  applySolo('final', F.verdict, Number(F.wagers[S.solo.id] || 0));
+  F.stage = 'answer'; renderFinal();
+}
+// ---------- Results ----------
+const tierOf = n => n > 5000 ? 'fanfare' : n > 0 ? 'small' : 'shame';
+const TIERS = {
+  fanfare: { title: 'Champion!', line: 'Over $5,000. That’s a board-clearing performance.' },
+  small:   { title: 'Nice work!', line: 'You finished in the black. Keep building on it.' },
+  shame:   { title: 'Shame!', line: '$0 or less. Back to the books, then try again.' }
+};
+function showResults(){
+  stopTimer(); clearInterval(timerId); timerId = null;
+  $('#final').hidden = true; F = null;
+  const solo = S.mode === 'solo';
+  const ps = players().map(t => ({ name: t.name, s: score(t.id) })).sort((a, b) => b.s - a.s);
+  const top = ps.length ? ps[0].s : 0, tier = tierOf(top);
+  const leaders = ps.filter(p => p.s === top);
+  S.screen = 'title'; save();
+  const r = $('#results'); r.className = 'results ' + tier; r.hidden = false;
+  r.innerHTML = `<canvas id="confetti" aria-hidden="true"></canvas>
+    <p class="r-kicker">${solo ? 'Final score' : 'Final scores'}</p>
+    <h2 class="r-title">${TIERS[tier].title}</h2>
+    ${solo
+      ? `<div class="r-score">${money(top)}</div><p class="r-name">${esc(S.solo.name)}</p>`
+      : `<p class="r-winner">${leaders.length > 1 ? 'It’s a tie: ' + leaders.map(p => esc(p.name)).join(' & ') : esc(leaders[0].name) + ' wins'}</p>
+         <ol class="r-list">${ps.map(p => `<li class="${tierOf(p.s)}"><span class="nm">${esc(p.name)}</span><span class="sc">${money(p.s)}</span></li>`).join('')}</ol>`}
+    <p class="r-line">${TIERS[tier].line}</p>
+    <div class="clue-actions"><button class="btn primary" data-act="main-menu">Return to Main Menu</button></div>`;
+  playTier(tier); startConfetti(tier);
+}
+let confRAF = null;
+function stopConfetti(){ cancelAnimationFrame(confRAF); confRAF = null; }
+function startConfetti(tier){
+  stopConfetti();
+  if (tier === 'shame' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = $('#confetti'); if (!cv) return;
+  const ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const colors = ['#f2c14e', '#ffffff', '#ff3db8', '#6a8dff', '#3ddc84', '#ff9b3d'], big = tier === 'fanfare', parts = [];
+  const burst = (n, x, y, spread) => { for (let i = 0; i < n; i++){ const a = -Math.PI / 2 + (Math.random() - .5) * spread, v = 6 + Math.random() * (big ? 11 : 6);
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 6 + Math.random() * 7, h: 3 + Math.random() * 5, r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: colors[i % colors.length] }); } };
+  if (big){ burst(140, W * .15, H, 1.1); burst(140, W * .85, H, 1.1); setTimeout(() => burst(180, W * .5, H, 1.5), 700); setTimeout(() => { burst(120, W * .25, H, 1.1); burst(120, W * .75, H, 1.1); }, 1500); }
+  else burst(70, W * .5, H * .9, 1.3);
+  const stopAt = performance.now() + (big ? 9000 : 5000);
+  const step = t => {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of parts){ p.vy += .18; p.vx *= .99; p.vy *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); }
+    if (t < stopAt) confRAF = requestAnimationFrame(step); else ctx.clearRect(0, 0, W, H);
+  };
+  confRAF = requestAnimationFrame(step);
+}
+let actx = null;
+function playTier(tier){
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { return; }
+  const t0 = actx.currentTime + .05;
+  const note = (f, start, dur, type, vol, glideTo, vib) => {
+    const o = actx.createOscillator(), g = actx.createGain(), lp = actx.createBiquadFilter();
+    o.type = type; o.frequency.setValueAtTime(f, start); if (glideTo) o.frequency.linearRampToValueAtTime(glideTo, start + dur);
+    if (vib){ const l = actx.createOscillator(), lg = actx.createGain(); l.frequency.value = 5; lg.gain.value = vib; l.connect(lg); lg.connect(o.frequency); l.start(start); l.stop(start + dur); }
+    lp.type = 'lowpass'; lp.frequency.value = type === 'sine' ? 8000 : 2400;
+    g.gain.setValueAtTime(0, start); g.gain.linearRampToValueAtTime(vol, start + .03); g.gain.setValueAtTime(vol, start + dur * .7); g.gain.exponentialRampToValueAtTime(.0001, start + dur);
+    o.connect(lp); lp.connect(g); g.connect(actx.destination); o.start(start); o.stop(start + dur + .05);
+  };
+  if (tier === 'fanfare'){
+    [[392,0,.13],[392,.15,.13],[392,.3,.13],[523,.45,.45],[466,.95,.2],[523,1.17,.2],[659,1.4,1.4]].forEach(([f, st, d]) => { note(f, t0 + st, d, 'sawtooth', .11); note(f / 2, t0 + st, d, 'square', .045); });
+    [523, 784].forEach(f => note(f, t0 + 1.4, 1.4, 'sawtooth', .06));
+  } else if (tier === 'small'){
+    [[784,0],[988,.12],[1175,.24],[1568,.38]].forEach(([f, st]) => note(f, t0 + st, .7, 'sine', .15));
+  } else {
+    [[311,0],[294,.5],[277,1]].forEach(([f, st]) => note(f, t0 + st, .45, 'sawtooth', .15, f * .97));
+    note(262, t0 + 1.5, 1.7, 'sawtooth', .15, null, 7);
+  }
+}
+
+function tickFinal(){
+  F.left = Math.max(0, (F.left ?? 30) - 1);
+  const t = $('#f-timer'), b = $('#f-bar'); if (t) t.textContent = F.left; if (b) b.style.width = (F.left/30*100) + '%';
+  if (F.left === 0){ clearInterval(timerId); timerId = null; renderFinal(); }
+}
+function closeFinal(){ stopTimer(); clearInterval(timerId); timerId = null; F = null; $('#final').hidden = true; S.screen = 'board'; save(); show('board'); }
+
+// ---------- Screens ----------
+function show(which){
+  S.screen = which; save();
+  $('#s-title').hidden = which !== 'title';
+  $('#s-board').hidden = which !== 'board';
+  if (which === 'title') renderTitle(); else { renderBoard(); autoReveal(); }
+}
+// Flip each unrevealed category in, left to right, when a round's board appears.
+let revealRun = 0;
+function autoReveal(){
+  const run = ++revealRun, round = S.round;
+  const rv = S.revealed[round] = S.revealed[round] || [];
+  let d = 500;
+  DATA.rounds[round].categories.forEach((c, ci) => {
+    if (rv[ci]) return;
+    setTimeout(() => {
+      if (run !== revealRun || S.round !== round || $('#s-board').hidden) return;
+      rv[ci] = true; save(); renderBoard();
+      const el = $(`.cat[data-c="${ci}"]`); el && el.classList.add('flip');
+    }, d);
+    d += 550;
+  });
+}
+
+// ---------- Editor ----------
+let standalone = false;
+let edTab = 0, dirty = false, saving = false, artifactApi = undefined, saveMsg = '';
+let mayEdit = false;
+function openEditor(){ if (!mayEdit) return; $('#editor').hidden = false; renderEditor(); }
+function renderEditor(){
+  const ed = $('#editor');
+  const status = saving ? 'Saving…' : saveMsg ? saveMsg : standalone
+    ? (dirty ? 'Unsaved changes. They show in the game now; select Download updated file, then upload it to Netlify to make them permanent.' : 'Edits apply to the game right away. To keep them, download the updated file and upload it to your Netlify site.')
+    : dirty
+    ? (artifactApi ? 'Unsaved changes. They show in the game now; select Save to keep them in this page.' : 'Unsaved changes. They show in the game now but will be lost when the page reloads.')
+    : (artifactApi === null ? 'Edits apply right away. Saving into the page isn’t available in this view, so changes last until reload.' : 'Edits apply to the game right away. Save keeps them in this page for next time.');
+  let body = '';
+  if (edTab < 2){
+    const R = DATA.rounds[edTab];
+    body = `<div class="ed-values">Dollar values:
+      ${R.values.map((v, i) => `<input type="number" id="ev-${edTab}-${i}" data-ed="val" data-i="${i}" value="${v}" step="100" aria-label="Row ${i+1} value">`).join('')}</div>` +
+      R.categories.map((c, ci) => `<div class="ed-cat">
+        <div class="ed-cat-head"><label for="ec-${edTab}-${ci}">Category ${ci+1}</label><input type="text" id="ec-${edTab}-${ci}" data-ed="cat" data-c="${ci}" value="${esc(c.name)}"></div>
+        ${c.clues.map((q, i) => `<div class="ed-clue">
+          <div class="ed-val">${money(R.values[i])}</div>
+          <div class="ed-col"><small>Clue</small><textarea id="eq-${edTab}-${ci}-${i}" data-ed="q" data-c="${ci}" data-i="${i}">${esc(q.q)}</textarea></div>
+          <div class="ed-col"><small>Correct response</small><input type="text" id="ea-${edTab}-${ci}-${i}" data-ed="a" data-c="${ci}" data-i="${i}" value="${esc(q.a)}">
+            <small>Also accept in solo play (separate with ;)</small><input type="text" id="ex-${edTab}-${ci}-${i}" data-ed="acc" data-c="${ci}" data-i="${i}" value="${esc((q.accept || []).join('; '))}">
+            <div class="ed-opts">
+              <label><input type="checkbox" id="ed-${edTab}-${ci}-${i}" data-ed="dd" data-c="${ci}" data-i="${i}" ${q.dd ? 'checked' : ''}> Daily Double</label>
+              ${q.audio ? `<span class="chip">Sound attached</span><button class="btn small ghost" data-act="ed-audio-del" data-c="${ci}" data-i="${i}">Remove sound</button>` : ''}
+              ${q.img ? `<img class="ed-thumb" src="${q.img}" alt=""><button class="btn small ghost" data-act="ed-img-del" data-c="${ci}" data-i="${i}">Remove image</button>` : ''}
+              <label class="btn small ghost" style="cursor:pointer">${q.img ? 'Replace image' : 'Add image'}<input type="file" accept="image/*" hidden id="eg-${edTab}-${ci}-${i}" data-ed="img" data-c="${ci}" data-i="${i}"></label>
+              <label class="btn small ghost" style="cursor:pointer">${q.audio ? 'Replace sound' : 'Add sound'}<input type="file" accept="audio/*" hidden id="ef-${edTab}-${ci}-${i}" data-ed="audio" data-c="${ci}" data-i="${i}"></label>
+            </div></div>
+        </div>`).join('')}
+      </div>`).join('');
+  } else {
+    const f = DATA.final;
+    body = `<div class="ed-cat"><div class="ed-cat-head"><label for="ef-cat">Final category</label><input type="text" id="ef-cat" data-ed="f-cat" value="${esc(f.category)}"></div>
+      <div class="ed-clue"><div class="ed-val">Final</div>
+        <div class="ed-col"><small>Clue</small><textarea id="ef-q" data-ed="f-q">${esc(f.q)}</textarea></div>
+        <div class="ed-col"><small>Correct response</small><input type="text" id="ef-a" data-ed="f-a" value="${esc(f.a)}">
+          <small>Also accept in solo play (separate with ;)</small><input type="text" id="ef-x" data-ed="f-acc" value="${esc((f.accept || []).join('; '))}"></div></div></div>
+      <div class="ed-cat"><div class="ed-cat-head"><label for="ef-title">Game title</label><input type="text" id="ef-title" data-ed="title" value="${esc(DATA.title)}"></div></div>`;
+  }
+  ed.innerHTML = `<div class="ed-head">
+      <h2>Edit questions</h2>
+      <div class="tabs" role="tablist">${['Jeopardy','Double Jeopardy','Final'].map((n, i) => `<button class="tab" role="tab" aria-selected="${edTab === i}" data-act="ed-tab" data-i="${i}">${n}</button>`).join('')}</div>
+      ${artifactApi ? `<button class="btn primary" data-act="ed-save" ${dirty && !saving ? '' : 'disabled'}>Save</button>` : ''}
+      ${standalone ? `<button class="btn primary" data-act="ed-download">Download updated file</button>` : ''}
+      ${editorRemembered() ? `<button class="btn small ghost" data-act="ed-forget" title="Use this on a shared or classroom computer">Hide Edit on this device</button>` : ''}
+      <button class="btn" data-act="ed-close">Done</button>
+      <div class="ed-status${dirty ? ' dirty' : ''}">${status}</div>
+    </div>
+    <div class="ed-body"><div class="ed-inner">${body}</div></div>`;
+}
+function markDirty(){ dirty = true; saveMsg = ''; const st = $('.ed-status'); if (st){ st.classList.add('dirty'); st.textContent = standalone ? 'Unsaved changes. They show in the game now; select Download updated file, then upload it to Netlify to make them permanent.' : artifactApi ? 'Unsaved changes. They show in the game now; select Save to keep them in this page.' : 'Unsaved changes. They show in the game now but will be lost when the page reloads.'; } const sb = $('[data-act="ed-save"]'); if (sb) sb.disabled = false; }
+function buildDocument(){
+  const json = JSON.stringify(DATA).replace(/</g, '\\u003c');
+  const parts = KEEP.map((el, i) => el.id === 'game-data' ? `<script type="application/json" id="game-data" data-keep>${json}<\/script>` : SOURCE[i]);
+  if (standalone) return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n</head>\n<body>\n' + parts.join('\n') + '\n</body>\n</html>\n';
+  return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>' + parts.join('\n') + '</body></html>';
+}
+async function saveToPage(){
+  if (!artifactApi || saving) return;
+  saving = true; renderEditor();
+  try { await artifactApi.publish(buildDocument()); dirty = false; saveMsg = 'Saved. The page reloads with your changes.'; }
+  catch (e) {
+    const code = e && (e.code || e.message) || '';
+    saveMsg = /not_writer|not_granted/.test(code) ? 'You can’t save this page. Ask its owner for edit access.'
+      : /conflict/.test(code) ? 'Someone saved a newer version first. Make your change again after the page reloads.'
+      : 'Save didn’t go through. Check your connection and select Save again.';
+  }
+  saving = false; renderEditor();
+}
+
+// ---------- Events ----------
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act, R = DATA.rounds[S.round];
+  switch (act){
+    case 'add-team': S.teams.push({id: uid(), name: 'Team ' + (S.teams.length + 1)}); save(); renderTitle(); break;
+    case 'del-team': S.teams = S.teams.filter(t => t.id !== b.dataset.t); S.history = S.history.filter(h => h.t !== b.dataset.t); save(); renderTitle(); break;
+    case 'reset-ask': $('#reset-slot').innerHTML = `<span class="confirm">Clear all scores and played clues? <button class="btn small primary" data-act="reset-yes">Clear</button><button class="btn small ghost" data-act="reset-no">Keep</button></span>`; break;
+    case 'reset-yes': { const teams = S.teams, mode = S.mode, solo = S.solo; S = fresh(); Object.assign(S, {teams, mode, solo}); save(); renderTitle(); }
+    // falls through
+    case 'reset-no': $('#reset-slot').innerHTML = `<button class="btn small ghost" data-act="reset-ask">New game (clear scores)</button>`; break;
+    case 'go-round': S.round = +b.dataset.r; show('board'); break;
+    case 'go-final': show('board'); openFinal(); break;
+    case 'home': show('title'); break;
+    case 'next-round': nextRound(); break;
+    case 'intro-go': $('#intro').hidden = true; S.round = +b.dataset.r; show('board'); break;
+    case 'cat': { const rv = S.revealed[S.round] = S.revealed[S.round] || []; if (!rv[+b.dataset.c]){ rv[+b.dataset.c] = true; save(); renderBoard(); const el = $(`.cat[data-c="${b.dataset.c}"]`); el && el.classList.add('flip'); } break; }
+    case 'reveal-all': { const rv = S.revealed[S.round] = S.revealed[S.round] || []; let d = 0;
+      R.categories.forEach((c, ci) => { if (!rv[ci]){ setTimeout(() => { rv[ci] = true; save(); renderBoard(); const el = $(`.cat[data-c="${ci}"]`); el && el.classList.add('flip'); }, d); d += 450; } }); break; }
+    case 'tile': openClue(+b.dataset.c, +b.dataset.i, b); break;
+    case 'adj': adjusting = b.dataset.t; renderPodiums(); const inp = $('#adj-in'); inp && (inp.focus(), inp.select()); break;
+    case 'adj-set': { const v = Number($('#adj-in').value); if (!Number.isNaN(v)){ const d = v - score(b.dataset.t); if (d) S.history.push({k:'adj-' + uid(), t:b.dataset.t, d}); save(); } adjusting = null; renderPodiums(); break; }
+    case 'adj-cancel': adjusting = null; renderPodiums(); break;
+    case 'dd-team': clueCtx.wagerDraft = $('#dd-wager').value; clueCtx.ddTeam = b.dataset.t; renderClue(); break;
+    case 'dd-go': { const w = Math.max(0, Number($('#dd-wager').value) || 0); clueCtx.wager = w; clueCtx.stage = 'q'; $('#clue').classList.remove('dd-bg'); renderClue(); if (S.mode === 'solo') startTimer(clueCtx, SOLO_SECONDS, submitSolo); break; }
+    case 'reveal': clueCtx.stage = 'a'; renderClue(); break;
+    case 'judge': { const amt = clueCtx.wager ?? clueCtx.value; setResult(clueCtx.k, b.dataset.t, +b.dataset.s * amt); renderClue(); break; }
+    case 'play': togglePlay(); break;
+    case 'close-clue': closeClue(); break;
+    case 'mode': S.mode = b.dataset.m === 'solo' ? 'solo' : 'team'; save(); renderTitle(); break;
+    case 'solo-submit': if (clueCtx) submitSolo(); else if (F) submitSoloFinal(); break;
+    case 'solo-pass': { const inp = $('#solo-ans'); if (inp) inp.value = ''; clueCtx.typed = ''; submitSolo(); break; }
+    case 'override': clueCtx.verdict = b.dataset.v; applySolo(clueCtx.k, clueCtx.verdict, clueCtx.wager ?? clueCtx.value); renderClue(); break;
+    case 'f-override': F.verdict = b.dataset.v; applySolo('final', F.verdict, Number(F.wagers[S.solo.id] || 0)); renderFinal(); break;
+    case 'f-next': {
+      if (F.stage === 'wager') players().forEach(t => { const el = $(`[data-fw="${t.id}"]`); if (el) F.wagers[t.id] = Math.max(0, Number(el.value) || 0); });
+      S.finalWagers = F.wagers; save();
+      if (b.dataset.to === 'answer'){ clearInterval(timerId); timerId = null; }
+      if (b.dataset.to === 'answer' && S.mode === 'solo'){ submitSoloFinal(); break; }
+      F.stage = b.dataset.to; renderFinal();
+      if (S.mode === 'solo' && F.stage === 'clue'){ F.left = null; F.typed = ''; startTimer(F, SOLO_SECONDS, submitSoloFinal); }
+      else if (F.stage !== 'clue') stopTimer();
+      break; }
+    case 'f-timer':
+      if (timerId){ clearInterval(timerId); timerId = null; }
+      else { if (F.left === 0 || F.left == null) F.left = 30; timerId = setInterval(tickFinal, 1000); }
+      renderFinal(); break;
+    case 'f-judge': setResult('final', b.dataset.t, +b.dataset.s * Number(F.wagers[b.dataset.t] || 0)); renderFinal(); break;
+    case 'close-final': closeFinal(); break;
+    case 'results': showResults(); break;
+    case 'main-menu': stopConfetti(); $('#results').hidden = true; $('#results').innerHTML = ''; show('title'); break;
+    case 'edit': openEditor(); break;
+    case 'ed-tab': edTab = +b.dataset.i; renderEditor(); break;
+    case 'ed-close': $('#editor').hidden = true; if (!$('#s-board').hidden) renderBoard(); else renderTitle(); break;
+    case 'ed-save': saveToPage(); break;
+    case 'ed-forget': rememberEditor(false); mayEdit = false; $('#editor').hidden = true; document.querySelectorAll('[data-edit-only]').forEach(el => { el.hidden = true; }); if (!$('#s-board').hidden) renderBoard(); else renderTitle(); break;
+    case 'ed-download': {
+      const url = URL.createObjectURL(new Blob([buildDocument()], {type: 'text/html'}));
+      const a = document.createElement('a'); a.href = url; a.download = 'index.html'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      dirty = false; saveMsg = 'Downloaded index.html. Upload it on your Netlify site’s Deploys page to publish the changes.'; renderEditor(); break; }
+    case 'ed-img-del': { const q = DATA.rounds[edTab].categories[+b.dataset.c].clues[+b.dataset.i]; delete q.img; delete q.imgAlt; markDirty(); renderEditor(); break; }
+    case 'ed-audio-del': { const q = DATA.rounds[edTab].categories[+b.dataset.c].clues[+b.dataset.i]; delete q.audio; delete q.audioLabel; markDirty(); renderEditor(); break; }
+  }
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'solo-ans'){ const o = clueCtx || F; if (o) o.typed = el.value; return; }
+  if (el.id === 'solo-name'){ S.solo.name = el.value; save(); return; }
+  if (el.dataset.team){ const t = S.teams.find(t => t.id === el.dataset.team); if (t){ t.name = el.value; save(); } return; }
+  const k = el.dataset.ed; if (!k || k === 'audio' || k === 'img') return;
+  const R = DATA.rounds[edTab];
+  if (k === 'val') R.values[+el.dataset.i] = Number(el.value) || 0;
+  else if (k === 'cat') R.categories[+el.dataset.c].name = el.value;
+  else if (k === 'q') R.categories[+el.dataset.c].clues[+el.dataset.i].q = el.value;
+  else if (k === 'a') R.categories[+el.dataset.c].clues[+el.dataset.i].a = el.value;
+  else if (k === 'dd') R.categories[+el.dataset.c].clues[+el.dataset.i].dd = el.checked;
+  else if (k === 'acc') R.categories[+el.dataset.c].clues[+el.dataset.i].accept = el.value.split(';').map(v => v.trim()).filter(Boolean);
+  else if (k === 'f-acc') DATA.final.accept = el.value.split(';').map(v => v.trim()).filter(Boolean);
+  else if (k === 'f-cat') DATA.final.category = el.value;
+  else if (k === 'f-q') DATA.final.q = el.value;
+  else if (k === 'f-a') DATA.final.a = el.value;
+  else if (k === 'title') DATA.title = el.value;
+  markDirty();
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.ed === 'dd') return; // handled on input
+  if (el.dataset.ed === 'img' && el.files && el.files[0]){
+    const file = el.files[0];
+    if (file.size > 3 * 1024 * 1024){ saveMsg = 'That image is over 3 MB. Use a smaller or cropped image.'; renderEditor(); return; }
+    const fr = new FileReader();
+    fr.onload = () => { const q = DATA.rounds[edTab].categories[+el.dataset.c].clues[+el.dataset.i]; q.img = fr.result; markDirty(); renderEditor(); };
+    fr.readAsDataURL(file); return;
+  }
+  if (el.dataset.ed !== 'audio' || !el.files || !el.files[0]) return;
+  const file = el.files[0];
+  if (file.size > 4 * 1024 * 1024){ saveMsg = 'That sound file is over 4 MB. Trim it or pick a shorter clip.'; renderEditor(); return; }
+  const fr = new FileReader();
+  fr.onload = () => { const q = DATA.rounds[edTab].categories[+el.dataset.c].clues[+el.dataset.i]; q.audio = fr.result; q.audioLabel = q.audioLabel || 'sound'; markDirty(); renderEditor(); };
+  fr.readAsDataURL(file);
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'solo-form'){ if (clueCtx) submitSolo(); else if (F) submitSoloFinal(); }
+});
+document.addEventListener('keydown', e => {
+  if (!$('#editor').hidden) return;
+  if (e.target.id === 'solo-ans' && e.key === 'Enter'){ e.preventDefault(); if (clueCtx) submitSolo(); else if (F) submitSoloFinal(); return; }
+  if (e.target.id === 'solo-ans' && e.key === 'Escape'){ if (clueCtx) closeClue(); else if (F) closeFinal(); return; }
+  if (e.target.matches('input,textarea')) { if (e.key === 'Enter' && e.target.id === 'adj-in') $('[data-act="adj-set"]').click(); return; }
+  if (clueCtx){
+    if (e.key === 'Escape') closeClue();
+    else if ((e.key === ' ' || e.key === 'Enter') && clueCtx.stage === 'q' && S.mode !== 'solo'){ e.preventDefault(); clueCtx.stage = 'a'; renderClue(); }
+  } else if (F && e.key === 'Escape') closeFinal();
+});
+
+// ---------- Remembered editor (per device) ----------
+const EK = LS + '-editor';
+function editorRemembered(){ try { return localStorage.getItem(EK) === '1'; } catch(e){ return false; } }
+function rememberEditor(on){ try { on ? localStorage.setItem(EK, '1') : localStorage.removeItem(EK); } catch(e){} }
+window.addEventListener('hashchange', () => { if (/(^|[?&#])edit\b/i.test(location.hash)){ rememberEditor(true); mayEdit = true; document.querySelectorAll('[data-edit-only]').forEach(el => { el.hidden = false; }); if (!standalone && !artifactApi) window.claude?.use?.('artifact').then(a => { artifactApi = a; }).catch(() => {}); } });
+
+// ---------- Boot ----------
+function start(d){
+  load(d);
+  try { window.claude?.hot?.snapshot?.(() => S); } catch(e){}
+  if (S.screen === 'board' || S.screen === 'final') show('board'); else show('title');
+  if (S.screen === 'final'){ /* stay on board after reload */ S.screen = 'board'; save(); }
+  // Saving edits into the page needs the artifact capability; without it the editor still works for this session.
+  (async () => {
+    // Outside Claude (e.g. hosted on Netlify): editing unlocks with #edit on the address, and edits are saved by downloading an updated file.
+    if (!window.claude?.use){
+      standalone = true;
+      if (/(^|[?&#])edit\b/i.test(location.search + location.hash)) rememberEditor(true);
+      mayEdit = editorRemembered();
+      document.querySelectorAll('[data-edit-only]').forEach(el => { el.hidden = !mayEdit; });
+      return;
+    }
+    // Only the owner and people given edit access see the Edit buttons; viewers just play.
+    try { const user = await window.claude.use('user');
+      if (user){ const [ce, own] = await Promise.all([Promise.resolve().then(() => user.canEdit()).catch(() => false), Promise.resolve().then(() => user.isOwner()).catch(() => false)]); mayEdit = !!(ce || own); }
+    } catch(e){ mayEdit = false; }
+    // Opening the page once with #edit remembers this device, so the Edit buttons survive reloads and updates.
+    if (/(^|[?&#])edit\b/i.test(location.hash)) rememberEditor(true);
+    if (!mayEdit && editorRemembered()) mayEdit = true;
+    document.querySelectorAll('[data-edit-only]').forEach(el => { el.hidden = !mayEdit; });
+    if (!mayEdit){ $('#editor').hidden = true; return; }
+    try { artifactApi = window.claude?.use ? await window.claude.use('artifact') : null; } catch(e){ artifactApi = null; }
+    if (!$('#editor').hidden) renderEditor();
+  })();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>
+</body>
+</html>

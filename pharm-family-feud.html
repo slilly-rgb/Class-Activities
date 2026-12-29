@@ -1,7 +1,15 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title data-keep="">Pharm Family Feud</title>
-<meta data-keep="" name="claude:viewport-fit-sides" content="cover">
-<link data-keep="" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&amp;family=Oswald:wght@500;600;700&amp;display=swap">
-<style data-keep="">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<title data-keep>Pharm Family Feud: Cardiovascular</title>
+<meta data-keep name="claude:search" content="A Family Feud-style survey game on cardiovascular pharmacology for nursing students. Players type guesses or a host reveals answers on a two-column board with strikes, round points, a Sudden Death question and a final score screen. Also known as a survey says game show.">
+<meta data-keep name="claude:viewport-fit-sides" content="cover">
+<link data-keep rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Oswald:wght@500;600;700&display=swap">
+<style data-keep>
 /* Layout: one stage-sized screen at a time — title, survey board (question bar, 2×4 answer grid inside an orange-framed oval), strikes and guess bar beneath, results. Single dark studio look. */
 :root{
   color-scheme:dark;
@@ -177,7 +185,8 @@ button.slot:not(.open):not(.empty):hover .front{filter:brightness(1.15)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<div class="app" data-keep="">
+
+<div class="app" data-keep>
   <section class="screen title-screen" id="s-title">
     <div class="logo"><span class="k">Pharm</span><h1 id="t-name">Family Feud</h1></div>
     <p class="sub" id="t-sub">Cardiovascular</p>
@@ -186,29 +195,32 @@ button.slot:not(.open):not(.empty):hover .front{filter:brightness(1.15)}
       <div id="setup"></div>
       <div class="start-row">
         <button class="btn primary" data-act="start">Start game</button>
-        <button class="btn" data-act="resume" id="resume-btn" hidden="">Resume</button>
+        <button class="btn" data-act="resume" id="resume-btn" hidden>Resume</button>
       </div>
       <div class="start-row">
-        <button class="btn small ghost" data-act="edit" data-edit-only="" hidden="">Edit questions</button>
+        <button class="btn small ghost" data-act="edit" data-edit-only hidden>Edit questions</button>
       </div>
     </div>
   </section>
 
-  <section class="screen" id="s-game" hidden="">
+  <section class="screen" id="s-game" hidden>
     <div class="topbar">
       <div class="rlabel" id="rlabel"></div>
-      <button class="btn small ghost" data-act="edit" data-edit-only="" hidden="">Edit</button>
+      <button class="btn small ghost" data-act="edit" data-edit-only hidden>Edit</button>
       <button class="btn small ghost" data-act="menu">Menu</button>
     </div>
     <div class="game" id="game"></div>
   </section>
 </div>
-<div class="overlay" id="intro" hidden="" data-keep=""></div>
-<div class="overlay" id="results" hidden="" data-keep=""></div>
-<div class="bigx" id="bigx" hidden="" data-keep=""></div>
-<div class="editor" id="editor" hidden="" data-keep=""></div>
-<script type="application/json" id="game-data" data-keep>{"title":"Pharm Family Feud","subtitle":"Cardiovascular","seconds":20,"rounds":[{"q":"Name a symptom of digoxin toxicity","mult":1,"answers":[{"text":"Anorexia","points":35,"accept":["loss of appetite","no appetite","decreased appetite","poor appetite"]},{"text":"Nausea / Vomiting","points":30,"accept":["nausea","vomiting","n/v","nv","emesis","throwing up","gi upset"]},{"text":"Fatigue / Weakness","points":15,"accept":["fatigue","weakness","tired","tiredness","lethargy","malaise"]},{"text":"Dysrhythmias / Bradycardia","points":10,"accept":["dysrhythmia","arrhythmia","arrhythmias","bradycardia","brady","slow heart rate","low heart rate","heart block","irregular heartbeat"]},{"text":"Vision changes (halos)","points":5,"accept":["halos","visual changes","blurred vision","blurry vision","yellow vision","green vision","yellow green halos","visual disturbances","halo vision"]}]},{"q":"Name a contraindication to taking warfarin that could potentiate bleeding","mult":1,"answers":[{"text":"Thrombocytopenia","points":35,"accept":["low platelets","low platelet count","decreased platelets"]},{"text":"Vitamin K deficiency","points":30,"accept":["low vitamin k","vitamin k","lack of vitamin k"]},{"text":"Liver disorders","points":15,"accept":["liver disease","liver failure","cirrhosis","hepatic disease","hepatic impairment","liver damage","liver dysfunction"]},{"text":"Alcohol abuse","points":10,"accept":["alcohol","alcoholism","etoh","drinking","alcohol use"]},{"text":"Garlic","points":5},{"text":"Ginger","points":3},{"text":"Feverfew","points":1},{"text":"Ginkgo biloba","points":1,"accept":["ginkgo","ginko"]}]},{"q":"Name a common side effect of nitroglycerin medications","mult":1,"answers":[{"text":"Headache","points":35,"accept":["headaches","ha","migraine"]},{"text":"Dizziness / Lightheadedness","points":30,"accept":["dizziness","dizzy","lightheaded","lightheadedness","light headed","vertigo"]},{"text":"Tingling under tongue","points":15,"accept":["tingling","burning under tongue","burning","tongue tingling","stinging"]},{"text":"Orthostatic hypotension","points":10,"accept":["hypotension","low blood pressure","low bp","postural hypotension","orthostasis"]},{"text":"Tolerance","points":5,"accept":["drug tolerance","nitrate tolerance"]},{"text":"Reflex tachycardia","points":3,"accept":["tachycardia","fast heart rate","rapid heart rate","palpitations","increased heart rate"]}]},{"q":"Name a diuretic that can deplete potassium","mult":1,"answers":[{"text":"Furosemide","points":35,"accept":["lasix"]},{"text":"HCTZ","points":30,"accept":["hydrochlorothiazide","microzide"]},{"text":"Torsemide","points":15,"accept":["demadex","soaanz"]},{"text":"Bumetanide","points":10,"accept":["bumex"]},{"text":"Ethacrynic acid","points":5,"accept":["edecrin","ethacrynic"]},{"text":"Chlorothiazide","points":3,"accept":["diuril"]}]},{"q":"Name an adverse effect of ACE inhibitors","mult":1,"answers":[{"text":"Angioedema","points":35,"accept":["swelling of the face","facial swelling","tongue swelling","lip swelling","airway swelling"]},{"text":"Nagging cough","points":30,"accept":["cough","dry cough","persistent cough","hacking cough"]},{"text":"Hypotension","points":15,"accept":["low blood pressure","low bp","first dose hypotension","orthostatic hypotension"]},{"text":"Fatigue","points":5,"accept":["tired","tiredness","weakness"]},{"text":"Taste changes","points":5,"accept":["dysgeusia","altered taste","metallic taste","loss of taste","taste disturbance"]},{"text":"Hyperkalemia","points":5,"accept":["high potassium","elevated potassium","increased potassium"]}]},{"q":"Name a medication or class of medications that can cause myopathy","mult":1,"answers":[{"text":"Statins","points":35,"accept":["statin","hmg coa reductase inhibitors","atorvastatin","simvastatin","rosuvastatin","pravastatin","lovastatin","lipitor","crestor","zocor"]},{"text":"Corticosteroids","points":30,"accept":["steroids","steroid","prednisone","glucocorticoids","methylprednisolone","dexamethasone"]},{"text":"Fibric acid derivatives","points":15,"accept":["fibrates","fibrate","gemfibrozil","fenofibrate","lopid","tricor"]},{"text":"NSAIDs","points":5,"accept":["nsaid","ibuprofen","naproxen","nonsteroidal anti-inflammatory drugs","non steroidal anti inflammatories"]},{"text":"Penicillins","points":5,"accept":["penicillin","pcn","amoxicillin"]},{"text":"Loop diuretics","points":5,"accept":["loop diuretic","loops","furosemide","lasix","bumetanide","torsemide"]}]},{"q":"Name the medication that is known as “the clot buster”","mult":3,"sudden":true,"answers":[{"text":"Alteplase / tPA","points":99,"accept":["alteplase","tpa","t-pa","activase","tissue plasminogen activator","plasminogen activator","tenecteplase","tnk","thrombolytic","thrombolytics","fibrinolytic"]}]}]}</script>
-<script data-keep="">
+
+<div class="overlay" id="intro" hidden data-keep></div>
+<div class="overlay" id="results" hidden data-keep></div>
+<div class="bigx" id="bigx" hidden data-keep></div>
+<div class="editor" id="editor" hidden data-keep></div>
+
+<script type="application/json" id="game-data" data-keep>{"title": "Pharm Family Feud", "subtitle": "Cardiovascular", "seconds": 20, "rounds": [{"q": "Name a symptom of digoxin toxicity", "mult": 1, "answers": [{"text": "Anorexia", "points": 35, "accept": ["loss of appetite", "no appetite", "decreased appetite", "poor appetite"]}, {"text": "Nausea / Vomiting", "points": 30, "accept": ["nausea", "vomiting", "n/v", "nv", "emesis", "throwing up", "gi upset"]}, {"text": "Fatigue / Weakness", "points": 15, "accept": ["fatigue", "weakness", "tired", "tiredness", "lethargy", "malaise"]}, {"text": "Dysrhythmias / Bradycardia", "points": 10, "accept": ["dysrhythmia", "arrhythmia", "arrhythmias", "bradycardia", "brady", "slow heart rate", "low heart rate", "heart block", "irregular heartbeat"]}, {"text": "Vision changes (halos)", "points": 5, "accept": ["halos", "visual changes", "blurred vision", "blurry vision", "yellow vision", "green vision", "yellow green halos", "visual disturbances", "halo vision"]}]}, {"q": "Name a contraindication to taking warfarin that could potentiate bleeding", "mult": 1, "answers": [{"text": "Thrombocytopenia", "points": 35, "accept": ["low platelets", "low platelet count", "decreased platelets"]}, {"text": "Vitamin K deficiency", "points": 30, "accept": ["low vitamin k", "vitamin k", "lack of vitamin k"]}, {"text": "Liver disorders", "points": 15, "accept": ["liver disease", "liver failure", "cirrhosis", "hepatic disease", "hepatic impairment", "liver damage", "liver dysfunction"]}, {"text": "Alcohol abuse", "points": 10, "accept": ["alcohol", "alcoholism", "etoh", "drinking", "alcohol use"]}, {"text": "Garlic", "points": 5}, {"text": "Ginger", "points": 3}, {"text": "Feverfew", "points": 1}, {"text": "Ginkgo biloba", "points": 1, "accept": ["ginkgo", "ginko"]}]}, {"q": "Name a common side effect of nitroglycerin medications", "mult": 1, "answers": [{"text": "Headache", "points": 35, "accept": ["headaches", "ha", "migraine"]}, {"text": "Dizziness / Lightheadedness", "points": 30, "accept": ["dizziness", "dizzy", "lightheaded", "lightheadedness", "light headed", "vertigo"]}, {"text": "Tingling under tongue", "points": 15, "accept": ["tingling", "burning under tongue", "burning", "tongue tingling", "stinging"]}, {"text": "Orthostatic hypotension", "points": 10, "accept": ["hypotension", "low blood pressure", "low bp", "postural hypotension", "orthostasis"]}, {"text": "Tolerance", "points": 5, "accept": ["drug tolerance", "nitrate tolerance"]}, {"text": "Reflex tachycardia", "points": 3, "accept": ["tachycardia", "fast heart rate", "rapid heart rate", "palpitations", "increased heart rate"]}]}, {"q": "Name a diuretic that can deplete potassium", "mult": 1, "answers": [{"text": "Furosemide", "points": 35, "accept": ["lasix"]}, {"text": "HCTZ", "points": 30, "accept": ["hydrochlorothiazide", "microzide"]}, {"text": "Torsemide", "points": 15, "accept": ["demadex", "soaanz"]}, {"text": "Bumetanide", "points": 10, "accept": ["bumex"]}, {"text": "Ethacrynic acid", "points": 5, "accept": ["edecrin", "ethacrynic"]}, {"text": "Chlorothiazide", "points": 3, "accept": ["diuril"]}]}, {"q": "Name an adverse effect of ACE inhibitors", "mult": 1, "answers": [{"text": "Angioedema", "points": 35, "accept": ["swelling of the face", "facial swelling", "tongue swelling", "lip swelling", "airway swelling"]}, {"text": "Nagging cough", "points": 30, "accept": ["cough", "dry cough", "persistent cough", "hacking cough"]}, {"text": "Hypotension", "points": 15, "accept": ["low blood pressure", "low bp", "first dose hypotension", "orthostatic hypotension"]}, {"text": "Fatigue", "points": 5, "accept": ["tired", "tiredness", "weakness"]}, {"text": "Taste changes", "points": 5, "accept": ["dysgeusia", "altered taste", "metallic taste", "loss of taste", "taste disturbance"]}, {"text": "Hyperkalemia", "points": 5, "accept": ["high potassium", "elevated potassium", "increased potassium"]}]}, {"q": "Name a medication or class of medications that can cause myopathy", "mult": 1, "answers": [{"text": "Statins", "points": 35, "accept": ["statin", "hmg coa reductase inhibitors", "atorvastatin", "simvastatin", "rosuvastatin", "pravastatin", "lovastatin", "lipitor", "crestor", "zocor"]}, {"text": "Corticosteroids", "points": 30, "accept": ["steroids", "steroid", "prednisone", "glucocorticoids", "methylprednisolone", "dexamethasone"]}, {"text": "Fibric acid derivatives", "points": 15, "accept": ["fibrates", "fibrate", "gemfibrozil", "fenofibrate", "lopid", "tricor"]}, {"text": "NSAIDs", "points": 5, "accept": ["nsaid", "ibuprofen", "naproxen", "nonsteroidal anti-inflammatory drugs", "non steroidal anti inflammatories"]}, {"text": "Penicillins", "points": 5, "accept": ["penicillin", "pcn", "amoxicillin"]}, {"text": "Loop diuretics", "points": 5, "accept": ["loop diuretic", "loops", "furosemide", "lasix", "bumetanide", "torsemide"]}]}, {"q": "Name the medication that is known as “the clot buster”", "mult": 3, "sudden": true, "answers": [{"text": "Alteplase / tPA", "points": 99, "accept": ["alteplase", "tpa", "t-pa", "activase", "tissue plasminogen activator", "plasminogen activator", "tenecteplase", "tnk", "thrombolytic", "thrombolytics", "fibrinolytic"]}]}]}</script>
+
+<script data-keep>
 (() => {
 const KEEP = [...document.querySelectorAll('[data-keep]')].filter(el => el.parentElement === document.body || el.parentElement === document.head);
 const SOURCE = KEEP.map(el => el.id === 'game-data' ? null : el.outerHTML);
@@ -230,7 +242,9 @@ function lev(a, b){ const m = a.length, n = b.length; let prev = Array.from({len
   for (let i = 1; i <= m; i++){ const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1)); prev = cur; } return prev[n]; }
 function close(a, b){ if (a === b) return true;
   // Never treat opposite prefixes as typos (hypo- vs hyper-, brady- vs tachy-).
-  const OPP = [/h[iy]p[o0](?!e)/, /h[iy]per/, /brad[iy]/, /tach[iy]/]; if (OPP.some(re => re.test(a) !== re.test(b))) return false; if (/^\d+$/.test(a) || /^\d+$/.test(b)) return false; if (Math.min(a.length, b.length) <= 3) return false;
+  const OPP = [/h[iy]p[o0](?!e)/, /h[iy]per/, /brad[iy]/, /tach[iy]/, /ascend/, /descend/, /intra/, /inter/, /left/, /right/, /anterior/, /posterior/, /superior/, /inferior/, /afferent/, /efferent/, /flexion/, /extension/, /dominant/, /recessive/]; if (OPP.some(re => re.test(a) !== re.test(b))) return false;
+  // Numbers have to match exactly (two-point vs three-point gait, BRCA1 vs BRCA2).
+  if ((a.match(/\d+/g) || []).join(',') !== (b.match(/\d+/g) || []).join(',')) return false; if (/^\d+$/.test(a) || /^\d+$/.test(b)) return false; if (Math.min(a.length, b.length) <= 3) return false;
   const L = Math.max(a.length, b.length); return lev(a, b) <= (L <= 4 ? 1 : Math.floor(L * 0.28)); }
 function variants(ans, extra){ const out = []; const s = String(ans || '');
   s.replace(/\(([^)]*)\)/g, (_, p) => { out.push(...p.split(/,|\/|\bor\b/i)); return ''; });
@@ -240,7 +254,10 @@ function matches(input, ans, extra){
   const it = toks(input); if (!it.length) return false; const ij = it.join('');
   for (const v of variants(ans, extra)){
     const vt = toks(v); if (!vt.length) continue;
-    if (close(ij, vt.join(''))) return true;
+    if (vt.some(w => /^\d+$/.test(w) && !it.includes(w))) continue;   // every number in the answer must be in the guess
+    // Short letter tokens (hepatitis C, vitamin K) must be present exactly.
+    const shortOk = vt.filter(w => w.length <= 2 && /^[a-z]+$/.test(w)).every(w => it.includes(w));
+    if (shortOk && close(ij, vt.join(''))) return true;
     if (vt.length >= 2 && it.length === 1 && it[0] === vt.map(w => w[0]).join('')) return true;
     const need = vt.filter(w => !GENERIC.has(w)), req = need.length ? need : vt;
     const hit = req.filter(w => it.some(x => close(x, w)) || (w.length >= 5 && ij.includes(w))).length;
@@ -395,7 +412,10 @@ function guess(){
   const inp = $('#guess'); const g = (inp ? inp.value : '').trim(); if (!g) return;
   inp.value = '';
   const pool = r.sudden ? [0] : r.answers.map((_, i) => i);
-  const hit = pool.find(i => !st.open.includes(i) && matches(g, r.answers[i].text, r.answers[i].accept));
+  // Of the hidden answers this guess fits, take the closest one (so fosphenytoin never opens phenytoin).
+  const dist = i => { const gj = toks(g).join(''); return Math.min(...variants(r.answers[i].text, r.answers[i].accept).map(v => lev(gj, toks(v).join('')))); };
+  const fits = pool.filter(i => !st.open.includes(i) && matches(g, r.answers[i].text, r.answers[i].accept));
+  const hit = fits.length ? fits.reduce((b, i) => dist(i) < dist(b) ? i : b) : null;
   if (hit != null){
     st.open.push(hit); st.bank += ptsOf(S.r, hit); sDing();
     setMsg(`Survey says… ${r.answers[hit].text}!`, 'good');
@@ -609,4 +629,6 @@ function start(d){
 window.addEventListener('hashchange', () => { if (/(^|[?&#])edit\b/i.test(location.hash)){ mayEdit = true; rememberEditor(true); document.querySelectorAll('[data-edit-only]').forEach(el => { el.hidden = false; }); if (!standalone && !artifactApi) window.claude?.use?.('artifact').then(a => { artifactApi = a; }).catch(() => {}); } });
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 })();
-</script></body></html>
+</script>
+</body>
+</html>
