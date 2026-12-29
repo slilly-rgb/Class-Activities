@@ -291,7 +291,7 @@ const SECTIONS = [
      edu:["Take the first dose at bedtime (doxazosin, terazosin); rise slowly","Tamsulosin: take 30 minutes after the same meal each day; swallow the capsule whole","Tell your eye surgeon before cataract surgery","Ejaculation may decrease or be absent; this is harmless","Don't stop and restart without the provider (first-dose effect returns)"],
      se:["Dizziness","Nasal congestion","Abnormal or absent ejaculation","Headache"],
      ae:["First-dose orthostatic hypotension and syncope","Intraoperative floppy iris syndrome during cataract surgery","Priapism (rare)"],
-     trap:"The list gives -osin. Doxazosin and terazosin carry the full -azosin stem; tamsulosin and silodosin end in -osin only."},
+     trap:"Doxazosin and terazosin carry the full -azosin stem; tamsulosin and silodosin end in -osin only."},
     {name:"5-alpha reductase inhibitors", pharm:"5-alpha reductase inhibitor", ther:"BPH treatment", stem:"-steride", ex:["finasteride","dutasteride"],
      how:"Block the enzyme that converts testosterone to dihydrotestosterone (DHT), the hormone that drives prostate growth. The prostate gradually shrinks, reducing symptoms, urinary retention and the need for surgery. Full benefit takes 6–12 months. Low-dose finasteride also treats male-pattern hair loss.",
      mon:["Baseline PSA; PSA falls by about half, so results are interpreted differently","Urinary symptoms","Sexual side effects; mood"],
@@ -343,13 +343,12 @@ const SECTIONS = [
      mon:["Hemoglobin (reduce or hold as it approaches about 11 g/dL in CKD, per protocol)","BP (hypertension is common)","Iron studies (ferritin, transferrin saturation)","Seizures; signs of clots, including in dialysis access"],
      edu:["It takes several weeks to see a rise in hemoglobin","Take iron and BP medications as prescribed","Report chest pain, leg swelling, severe headache or seizure","Don't shake the vial"],
      se:["Hypertension","Headache","Injection-site pain","Joint aches"],
-     ae:["MI, stroke, blood clots when hemoglobin is too high (boxed warning)","Seizures","Pure red cell aplasia (rare)"],
-     trap:"Your list gives “hormone replacement” as the therapeutic class and n/a for the stem. Its therapeutic class is antianemic, and the stem is -poetin."}
+     ae:["MI, stroke, blood clots when hemoglobin is too high (boxed warning)","Seizures","Pure red cell aplasia (rare)"]}
   ],
   quiz:[
     {t:"mc", s:"An 82-year-old started on oxybutynin becomes newly confused. What should the nurse do?",
-     o:["Hold the next dose; it can cause delirium","Reassure the family that this is normal aging","Give the next dose early to settle the bladder","Increase fluids and recheck in a week"],
-     a:[0], w:"Anticholinergics cross into the brain and can cause confusion and delirium, especially in older adults. Oxybutynin is on lists of drugs to avoid in older adults."},
+     o:["Hold oxybutynin and do a delirium assessment","Reassure the family that this is normal aging","Give the next dose early to settle the bladder","Increase fluids and recheck in a week"],
+     a:[0], w:"Anticholinergics cross into the brain and can cause confusion and delirium, especially in older adults. Hold the drug and assess with a delirium tool such as the CAM. Oxybutynin is on lists of drugs to avoid in older adults."},
     {t:"mc", s:"Which finding in a patient taking oxybutynin should the nurse report right away?",
      o:["Inability to empty the bladder","Mild dry mouth after doses","Occasional mild constipation","Mild drowsiness after each dose"],
      a:[0], w:"Urinary retention is an adverse effect that needs action. Dry mouth, constipation and drowsiness are expected side effects."},
@@ -357,11 +356,11 @@ const SECTIONS = [
      o:["Your urine will turn reddish-orange","Take it until all symptoms are gone","It will clear the infection by itself","Wear contact lenses as usual"],
      a:[0], w:"Phenazopyridine colors urine reddish-orange and can stain clothes and contact lenses. It relieves pain only, and use is limited to about 2 days."},
     {t:"mc", s:"A patient taking phenazopyridine has yellowing of the skin and eyes. What should the nurse do?",
-     o:["Hold the drug and check liver labs","Reassure the patient that it is the dye","Give it with more fluids to flush it out","Continue it and recheck in two days"],
-     a:[0], w:"Yellowing of the skin or sclera suggests the drug is accumulating, often from reduced kidney function. Stop it and notify the provider."},
+     o:["Hold the drug and check renal labs","Reassure the patient that it is the dye","Give it with more fluids to flush it out","Continue it and recheck in two days"],
+     a:[0], w:"Yellowing of the skin or sclera suggests the drug is accumulating, often from reduced kidney function. Stop it and check BUN and creatinine."},
     {t:"mc", s:"A patient with CKD on hemodialysis receives epoetin alfa. Hemoglobin is 11.9 g/dL. What should the nurse do?",
-     o:["Hold the dose per the anemia protocol","Give the dose as scheduled","Double the dose to keep the hemoglobin rising","Give the dose with an iron infusion"],
-     a:[0], w:"Hemoglobin above about 11 g/dL in CKD increases the risk of MI, stroke, clots and death. Hold per protocol and notify the provider."},
+     o:["Hold the dose per the hemoglobin protocol","Give the dose as scheduled","Double the dose to keep the hemoglobin rising","Give the dose with an iron infusion"],
+     a:[0], w:"Hemoglobin above about 11 g/dL in CKD increases the risk of MI, stroke, clots and death. Hold the dose per protocol and document why."},
     {t:"sata", s:"Which assessments are priorities for a patient receiving epoetin alfa? Select all that apply.",
      o:["Blood pressure","Hemoglobin","Iron studies","Urine color and clarity","Peak flow"],
      a:[0,1,2], w:"Epoetin raises BP, needs iron to work, and is dosed by hemoglobin. Urine color and peak flow are unrelated."},
@@ -380,8 +379,7 @@ const SECTIONS = [
      mon:["Cardiovascular status (sexual activity is exertion)","Med list for nitrates, alpha blockers and other BP drugs","BP","Vision or hearing changes; priapism","Vardenafil: QT prolongation"],
      edu:["Never take with any nitrate, including nitroglycerin; tell EMS and ED staff when you last took it","Sexual stimulation is still needed","Sildenafil and vardenafil work best on an empty stomach; a high-fat meal delays them","An erection lasting more than 4 hours is an emergency","Stop and get help for sudden vision or hearing loss; avoid grapefruit juice"],
      se:["Headache","Flushing","Nasal congestion","Indigestion","Back and muscle aches (tadalafil)"],
-     ae:["Severe hypotension with nitrates","Priapism","Sudden vision loss (optic neuropathy)","Sudden hearing loss","QT prolongation (vardenafil)"],
-     trap:"Your list calls the class “phosphodiesterase (PDE) inhibitors.” These drugs block type 5 specifically."}
+     ae:["Severe hypotension with nitrates","Priapism","Sudden vision loss (optic neuropathy)","Sudden hearing loss","QT prolongation (vardenafil)"]}
   ],
   quiz:[
     {t:"mc", s:"A man taking tadalafil arrives in the ED with chest pain. Before giving nitroglycerin, which question is most important?",
@@ -422,7 +420,7 @@ const SECTIONS = [
      o:["It shortens outbreaks but doesn't cure it","Yes, if you finish the full prescription","Yes, but only if taken every day for a year","No, so it isn't worth taking at all"],
      a:[0], w:"The virus stays dormant in nerve cells. Antivirals reduce how long and how often outbreaks occur and lower transmission risk."},
     {t:"mc", s:"A patient receiving IV acyclovir has a rising creatinine. What nursing action is most important?",
-     o:["Ensure good hydration and report the result","Speed up the infusion so it finishes sooner today","Restrict fluids to protect the kidneys","Give the next dose by IV push"],
+     o:["Ensure good hydration and monitor urine output","Speed up the infusion so it finishes sooner today","Restrict fluids to protect the kidneys","Give the next dose by IV push"],
      a:[0], w:"Acyclovir can crystallize in the kidney tubules. Adequate hydration and a slow infusion (at least 1 hour) help prevent kidney injury; the dose may need adjusting."},
     {t:"mc", s:"Which teaching helps prevent passing genital herpes to a partner?",
      o:["Use condoms, even without symptoms","Avoid sex only on days with fever","Wash with antibacterial soap after sex","Stop taking the antiviral before sex"],
@@ -443,19 +441,19 @@ const SECTIONS = [
      edu:["Symptoms may briefly worsen in the first weeks; report new bone pain, trouble urinating or leg weakness right away","Expect hot flashes, lower libido, erectile dysfunction or vaginal dryness","Protect bones: calcium, vitamin D, weight-bearing exercise","Keep every injection appointment","Women: use non-hormonal contraception; not for use in pregnancy"],
      se:["Hot flashes","Decreased libido, erectile dysfunction","Injection-site reactions","Fatigue"],
      ae:["Tumor flare, including spinal cord compression","Osteoporosis","Diabetes and cardiovascular disease","QT prolongation","Depression"],
-     trap:"Your list calls these “hormone replacement” with the stem -prorelin. They suppress hormones, and the stem is -relin. Leuprorelin is called leuprolide in the US."},
+     trap:"Leuprorelin is called leuprolide in the US."},
     {name:"Selective estrogen receptor modulators (SERMs)", pharm:"Selective estrogen receptor modulator", ther:"Breast cancer treatment and prevention / osteoporosis / dyspareunia", stem:"-ifene", ex:["tamoxifen","raloxifene","ospemifene","toremifene"],
      how:"Act like estrogen in some tissues and block it in others. Tamoxifen and toremifene block estrogen in breast tissue, treating and preventing hormone-receptor-positive breast cancer, but stimulate the uterine lining. Raloxifene builds bone and lowers breast cancer risk without stimulating the uterus. Ospemifene acts like estrogen in vaginal tissue, easing painful intercourse after menopause.",
      mon:["Signs of DVT, PE or stroke","Abnormal vaginal bleeding, pelvic pain (tamoxifen, ospemifene)","Gynecologic exams; vision (cataracts with tamoxifen)","Other drugs: some antidepressants (fluoxetine, paroxetine) weaken tamoxifen","ECG (toremifene: QT prolongation)"],
      edu:["Report leg pain or swelling, chest pain, sudden shortness of breath or stroke symptoms right away","Report any abnormal vaginal bleeding or pelvic pain","Hot flashes are common","Tamoxifen: use non-hormonal contraception; not for use in pregnancy","Raloxifene: stop about 72 hours before long immobility, as directed"],
      se:["Hot flashes","Leg cramps","Vaginal discharge"],
      ae:["Venous thromboembolism and stroke (boxed warnings)","Endometrial cancer and uterine sarcoma (tamoxifen boxed warning)","Cataracts (tamoxifen)","QT prolongation (toremifene)"],
-     trap:"Your list shows n/a for the therapeutic class and gives the stem as -ifen. Raloxifene, ospemifene and toremifene end in -ifene; tamoxifen ends in -ifen."}
+     trap:"Raloxifene, ospemifene and toremifene end in -ifene; tamoxifen ends in -ifen."}
   ],
   quiz:[
     {t:"mc", s:"Two weeks after his first leuprolide injection for prostate cancer, a patient reports new back pain and leg weakness. What should the nurse do?",
-     o:["Check his leg strength and sensation now","Reassure him that back pain means the drug is working well","Give acetaminophen and recheck at the next injection","Tell him to rest in bed until the pain goes away"],
-     a:[0], w:"GnRH agonists cause a temporary testosterone surge (tumor flare). Tumor growing near the spine can compress the cord, an emergency."},
+     o:["Assess leg strength and sensation right away","Reassure him that back pain means the drug is working well","Give acetaminophen and recheck at the next injection","Tell him to rest in bed until the pain goes away"],
+     a:[0], w:"GnRH agonists cause a temporary testosterone surge (tumor flare). Tumor growing near the spine can compress the cord, an emergency. Check leg strength, sensation and bladder control right away."},
     {t:"mc", s:"Why does testosterone fall during long-term GnRH agonist therapy, even though the drug stimulates GnRH receptors?",
      o:["Constant stimulation shuts the pituitary down","The drug destroys the testes over time","It blocks testosterone at its receptors","It converts testosterone into estrogen in fat tissue"],
      a:[0], w:"The body expects GnRH in pulses. Continuous stimulation desensitizes the pituitary, so LH and FSH fall, and so do testosterone and estrogen."},
@@ -463,8 +461,8 @@ const SECTIONS = [
      o:["Bones","Hearing","Teeth","Liver"],
      a:[0], w:"Very low sex hormone levels cause bone loss. Calcium, vitamin D, weight-bearing exercise and bone density monitoring help."},
     {t:"mc", s:"A woman taking tamoxifen reports vaginal bleeding after menopause. What should the nurse do?",
-     o:["Explain it needs prompt evaluation","Reassure her that this is expected","Suggest she stop taking tamoxifen for a month","Recommend an over-the-counter cream"],
-     a:[0], w:"Tamoxifen stimulates the uterine lining and carries a boxed warning for endometrial cancer and uterine sarcoma. Abnormal bleeding needs prompt evaluation."},
+     o:["Explain that she needs a prompt pelvic exam","Reassure her that this is expected","Suggest she stop taking tamoxifen for a month","Recommend an over-the-counter cream"],
+     a:[0], w:"Tamoxifen stimulates the uterine lining and carries a boxed warning for endometrial cancer and uterine sarcoma. Bleeding after menopause needs a prompt gynecologic evaluation."},
     {t:"mc", s:"A patient taking raloxifene calls with sudden shortness of breath and chest pain. What is the priority?",
      o:["Call 911; this may be a blood clot","Take an extra dose of raloxifene right away","Rest and call back in an hour","Take an antacid for heartburn"],
      a:[0], w:"SERMs carry a boxed warning for blood clots. Sudden dyspnea and chest pain suggest PE, an emergency."},
@@ -512,16 +510,16 @@ const SECTIONS = [
    ============================================================ */
 const STEMS = [
   ["Urinary and renal",null],
-  ["Alpha-1 blocker","BPH treatment (list: decrease BPH)","-osin","tamsulosin, doxazosin, terazosin, silodosin","c"],
-  ["5-alpha reductase inhibitor","BPH treatment (list: decrease BPH)","-steride","finasteride, dutasteride","c"],
+  ["Alpha-1 blocker","BPH treatment","-osin","tamsulosin, doxazosin, terazosin, silodosin","c"],
+  ["5-alpha reductase inhibitor","BPH treatment","-steride","finasteride, dutasteride","c"],
   ["Anticholinergic","Urinary antispasmodic","n/a","oxybutynin","c"],
   ["GU tract agent","Bladder analgesic","n/a","phenazopyridine","c"],
-  ["Erythropoiesis-stimulating agent (human erythropoietin)","Antianemic (list: hormone replacement)","-poetin (list: n/a)","epoetin alfa","c"],
+  ["Erythropoiesis-stimulating agent (human erythropoietin)","Antianemic","-poetin","epoetin alfa","c"],
   ["Sexuality and reproductive health",null],
   ["Phosphodiesterase-5 inhibitor","ED treatment","-afil","sildenafil, tadalafil, vardenafil, avanafil","h"],
   ["Nucleoside analog","Antiviral","-vir","acyclovir, valacyclovir, famciclovir","h"],
-  ["GnRH agonist","Hormone suppressor (list: hormone replacement)","-relin (list: -prorelin)","leuprorelin (leuprolide), goserelin, triptorelin","h"],
-  ["Selective estrogen receptor modulator","Breast cancer, osteoporosis, dyspareunia (list: n/a)","-ifen / -ifene","tamoxifen, raloxifene, ospemifene, toremifene","h"]
+  ["GnRH agonist","Hormone suppressor","-relin","leuprorelin (leuprolide), goserelin, triptorelin","h"],
+  ["Selective estrogen receptor modulator","Breast cancer, osteoporosis, dyspareunia","-ifen / -ifene","tamoxifen, raloxifene, ospemifene, toremifene","h"]
 ];
 const DRILL_GROUPS = [];
 let drillGroup = "";
@@ -716,7 +714,7 @@ function stemTable(){
     <tbody>${STEMS.map(r=> r[1]===null ? `<tr class="groupRow"><td colspan="4">${esc(r[0])}</td></tr>`
       : `<tr class="${r[4]}"><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><span class="stem">${esc(r[2])}</span></td><td>${esc(r[3])}</td></tr>`).join("")}</tbody>
   </table></div>
-  <p class="diagcap">* Does not follow the stem. Learn these by name; each one is flagged on its drug card.</p>`;
+  <p class="diagcap">* Doesn't follow the stem or isn't available in the US. Each one is explained on its drug card.</p>`;
 }
 
 function render(){

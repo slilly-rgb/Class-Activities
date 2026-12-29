@@ -316,8 +316,7 @@ const SECTIONS = [
      mon:["Glucose before meals and at bedtime","Consistent meal timing","Hypoglycemia at either peak"],
      edu:["Roll gently to mix before every dose","70/30: inject about 30 minutes before the meal; 75/25: within 15 minutes before the meal","Eat meals at consistent times; don't skip them","The ratio can't be adjusted; dose changes affect both parts"],
      se:["Injection-site reactions","Weight gain"],
-     ae:["Hypoglycemia","Hypokalemia"],
-     trap:"Your list gives each insulin's onset category as its therapeutic class. The therapeutic class of every insulin is antidiabetic."}
+     ae:["Hypoglycemia","Hypokalemia"]}
   ],
   quiz:[
     {t:"mc", s:"A patient receives insulin lispro at 0730. When is the patient most at risk for hypoglycemia?",
@@ -358,7 +357,7 @@ const SECTIONS = [
      edu:["Take with breakfast (glipizide 30 minutes before)","Don't skip meals","Carry glucose tablets; learn the signs of low blood sugar","Limit alcohol"],
      se:["Weight gain","Nausea"],
      ae:["Hypoglycemia, which can be prolonged","Disulfiram-like reaction with alcohol (mainly chlorpropamide)"],
-     trap:"Your list gives -mide, -zide, -ride and spells it “chlorpropramide.” The true sulfonylurea prefix is gli-; chlorpropamide is an older drug no longer widely available."},
+     trap:"Chlorpropamide is an older drug no longer widely available."},
     {name:"Meglitinides", pharm:"Meglitinide (insulin secretagogue)", ther:"Oral antidiabetic", stem:"-glinide", ex:["repaglinide","nateglinide"],
      how:"Stimulate a quick, short burst of insulin release, targeting the glucose rise after meals. Shorter-acting than sulfonylureas, so less hypoglycemia between meals.",
      mon:["Glucose after meals","Signs of hypoglycemia","Drug list (gemfibrozil sharply raises repaglinide levels)"],
@@ -370,8 +369,7 @@ const SECTIONS = [
      mon:["Daily weight, edema, shortness of breath (heart failure)","Liver function","Bone health","Blood in urine"],
      edu:["Weigh yourself daily; report rapid weight gain, swelling or shortness of breath","Report dark urine, yellow skin or blood in the urine","May restore ovulation; use contraception if pregnancy isn't planned","Full effect takes several weeks"],
      se:["Weight gain","Edema","Upper respiratory infection"],
-     ae:["Heart failure (boxed warning)","Fractures","Bladder cancer (pioglitazone)","Hepatotoxicity"],
-     trap:"Your list gives the stem as “-glitazones”; the stem is -glitazone."},
+     ae:["Heart failure (boxed warning)","Fractures","Bladder cancer (pioglitazone)","Hepatotoxicity"]},
     {name:"Alpha-glucosidase inhibitors", pharm:"Alpha-glucosidase inhibitor", ther:"Oral antidiabetic", stem:"n/a", ex:["acarbose","miglitol"],
      how:"Block the enzymes in the small intestine that break complex carbohydrates into sugar, slowing absorption and lowering post-meal glucose. Don't cause hypoglycemia on their own.",
      mon:["Post-meal glucose","GI symptoms","Liver function (acarbose)"],
@@ -418,7 +416,7 @@ const SECTIONS = [
 },
 {
   id:"inject", num:"04", group:"Diabetes", title:"Injectable non-insulin drugs & glucagon", kind:"drug", theme:"cardiac",
-  lede:"Two injectable classes boost the body's own glucose-lowering hormones, and glucagon does the opposite: it raises glucose in an emergency. Your list calls the first two “oral” antidiabetics, but both are injections.",
+  lede:"Two injectable classes boost the body's own glucose-lowering hormones, and glucagon does the opposite: it raises glucose in an emergency.",
   diagram:"hypo",
   cards:[
     {name:"Incretin mimetics (GLP-1 receptor agonists)", pharm:"Glucagon-like peptide-1 (GLP-1) receptor agonist", ther:"Antidiabetic (also weight management)", stem:"-glutide", ex:["liraglutide","albiglutide"],
@@ -427,21 +425,20 @@ const SECTIONS = [
      edu:["Inject subcutaneously in the abdomen, thigh or upper arm","Eat smaller meals and stop when full; nausea usually eases","Report severe abdominal pain, persistent vomiting, or a lump in the neck","Tell your surgeon or anesthesia team: slowed stomach emptying raises aspiration risk"],
      se:["Nausea, vomiting","Diarrhea or constipation","Decreased appetite"],
      ae:["Thyroid C-cell tumors (boxed warning; not used with a personal or family history of medullary thyroid cancer or MEN2)","Pancreatitis","Gallbladder disease","Acute kidney injury from dehydration"],
-     trap:"Your list calls these oral drugs; they are injections (except oral semaglutide). Albiglutide was discontinued for commercial reasons."},
+     trap:"Semaglutide also comes as a tablet. Albiglutide was discontinued for commercial reasons."},
     {name:"Amylin mimetics", pharm:"Amylin analog", ther:"Antidiabetic", stem:"n/a", ex:["pramlintide"],
      how:"Mimics amylin, a hormone released with insulin. It slows stomach emptying, suppresses glucagon after meals and increases fullness. Injected before meals in type 1 or type 2 diabetes in patients who also use mealtime insulin.",
      mon:["Glucose, especially in the 3 hours after the dose","Nausea","Mealtime insulin dose"],
      edu:["Inject right before major meals","Never mix it in the same syringe with insulin","Mealtime insulin is usually cut in half when starting","Skip the dose if you skip the meal"],
      se:["Nausea","Decreased appetite","Headache"],
      ae:["Severe hypoglycemia with insulin (boxed warning)"],
-     trap:"Not used with gastroparesis or in patients who can't sense hypoglycemia. Your list calls it an oral antidiabetic; it is an injection."},
+     trap:"Not used with gastroparesis or in patients who can't sense hypoglycemia."},
     {name:"Glucagon", pharm:"Hyperglycemic agent (pancreatic hormone)", ther:"Antihypoglycemic", stem:"n/a", ex:["glucagon"],
      how:"Tells the liver to break down stored glycogen and release glucose, raising blood glucose within about 10–15 minutes. Used for severe hypoglycemia when the person can't safely swallow (unconscious, seizing). Comes as an injection kit, a ready-to-use autoinjector and a nasal powder. Also used for beta-blocker and calcium channel blocker overdose.",
      mon:["Glucose 15 minutes after the dose","Level of consciousness","Airway; turn on side (vomiting is common)","Give oral carbohydrate once awake and able to swallow"],
      edu:["Teach family to use it: don't wait for EMS if the person can't swallow","Turn the person on their side after giving it","Give food once awake to restore glycogen","Check expiration dates"],
      se:["Nausea, vomiting","Headache"],
-     ae:["Rebound hyperglycemia","Hypertension (in pheochromocytoma)","May not work if glycogen is depleted (starvation, alcohol use, adrenal insufficiency)"],
-     trap:"Your list shows n/a for the therapeutic class. Glucagon is an antihypoglycemic."}
+     ae:["Rebound hyperglycemia","Hypertension (in pheochromocytoma)","May not work if glycogen is depleted (starvation, alcohol use, adrenal insufficiency)"]}
   ],
   quiz:[
     {t:"mc", s:"Before starting liraglutide, which history should the nurse ask about?",
@@ -487,15 +484,13 @@ const SECTIONS = [
      mon:["CBC (agranulocytosis); fever, sore throat","Liver function (PTU especially)","Thyroid labs; signs of hypothyroidism from overtreatment","Rash"],
      edu:["Report fever, sore throat or mouth sores right away","Report yellow skin, dark urine, nausea or right upper abdominal pain","Take at the same times daily","Improvement takes weeks"],
      se:["Rash, itching","Nausea","Altered taste"],
-     ae:["Agranulocytosis","Severe liver injury (PTU boxed warning)","Hypothyroidism from overtreatment","Birth defects (methimazole in the first trimester)"],
-     trap:"Your list calls these “thyroid blocking agents.” They block hormone production, not the hormone's action."},
+     ae:["Agranulocytosis","Severe liver injury (PTU boxed warning)","Hypothyroidism from overtreatment","Birth defects (methimazole in the first trimester)"]},
     {name:"Iodine products", pharm:"Iodine / iodide", ther:"Antithyroid", stem:"iodide", ex:["potassium iodide","sodium iodide"],
      how:"High doses of iodide temporarily shut down thyroid hormone synthesis and release and shrink the gland. Used for about 10 days before thyroidectomy, in thyroid storm (given at least an hour after a thionamide), and to protect the thyroid in a radiation emergency. Radioactive iodine (sodium iodide I-131) is a different use: it destroys overactive thyroid tissue in Graves' disease and some thyroid cancers.",
      mon:["Signs of iodism: metallic taste, burning mouth, sore gums and teeth, increased salivation","Thyroid labs","Allergy history","After radioactive iodine: signs of hypothyroidism over the following months"],
      edu:["Dilute the liquid in juice or milk and drink through a straw to avoid staining teeth","Report metallic taste, mouth sores or rash","Radioactive iodine: follow distance and hygiene precautions for several days (separate sleeping, flush twice, wash utensils)","Radioactive iodine is not given in pregnancy or breastfeeding; avoid pregnancy for at least 6 months"],
      se:["Metallic taste","GI upset"],
-     ae:["Iodism","Hypersensitivity","Permanent hypothyroidism (radioactive iodine)"],
-     trap:"Your list writes “sodium iodine”; the drug is sodium iodide."}
+     ae:["Iodism","Hypersensitivity","Permanent hypothyroidism (radioactive iodine)"]}
   ],
   quiz:[
     {t:"mc", s:"Which instruction is correct for levothyroxine?",
@@ -505,8 +500,8 @@ const SECTIONS = [
      o:["Too much thyroid hormone","Too little thyroid hormone","An allergic reaction","Expected adjustment symptoms"],
      a:[0], w:"Overtreatment with thyroid hormone produces hyperthyroid symptoms. Hold the dose and notify the provider; TSH will be checked."},
     {t:"mc", s:"A patient taking methimazole reports a sore throat and fever of 101.8°F. What should the nurse do?",
-     o:["Hold the dose and expect a CBC to be drawn","Suggest throat lozenges and extra fluids for now","Tell her to double the next dose","Reassure her that a cold is unrelated"],
-     a:[0], w:"Thionamides can cause agranulocytosis. Fever or sore throat may be the first sign of a dangerously low white count."},
+     o:["Hold methimazole and check her WBC count","Suggest throat lozenges and extra fluids","Tell her to double her next dose today","Reassure her that a cold is unrelated"],
+     a:[0], w:"Thionamides can cause agranulocytosis. Fever or sore throat may be the first sign of a dangerously low white count, so hold the drug and expect a CBC."},
     {t:"mc", s:"A pregnant patient in her first trimester has hyperthyroidism. Which drug is usually preferred?",
      o:["Propylthiouracil","Methimazole","Radioactive iodine","Liothyronine"],
      a:[0], w:"Methimazole can cause birth defects in the first trimester, so PTU is preferred then. Radioactive iodine is contraindicated in pregnancy."},
@@ -528,22 +523,21 @@ const SECTIONS = [
      mon:["Height and growth rate, bone age","Glucose (it raises insulin resistance)","Thyroid function","Limp, hip or knee pain (slipped capital femoral epiphysis)","Headache, vision changes (intracranial hypertension); scoliosis"],
      edu:["Rotate injection sites","Refrigerate; don't shake","Report a limp, hip or knee pain, severe headache or vision changes","Keep growth and lab appointments"],
      se:["Injection-site reactions","Joint and muscle pain","Edema"],
-     ae:["Hyperglycemia","Slipped capital femoral epiphysis","Intracranial hypertension","Scoliosis progression"],
-     trap:"Your list calls it “AP or growth hormone” (AP = anterior pituitary) with n/a for therapeutic class."},
+     ae:["Hyperglycemia","Slipped capital femoral epiphysis","Intracranial hypertension","Scoliosis progression"]},
     {name:"Antidiuretic hormone (ADH)", pharm:"Antidiuretic hormone analog", ther:"Antidiuretic (vasopressin: also vasopressor)", stem:"-pressin", ex:["vasopressin","desmopressin"],
      how:"Act on kidney collecting ducts to reabsorb water, concentrating the urine. Treat central diabetes insipidus. Desmopressin (DDAVP) is given intranasally, orally or by injection; it also treats bedwetting and raises clotting factor VIII in hemophilia A and von Willebrand disease. Vasopressin also constricts blood vessels and is given IV for vasodilatory (septic) shock.",
      mon:["Intake and output, urine specific gravity (should rise)","Daily weight","Serum sodium: headache, confusion, drowsiness or seizures suggest water intoxication","Vasopressin: BP, ECG, chest pain, IV site, cold or pale fingers and toes"],
      edu:["Limit fluids as directed, especially around bedtime doses for bedwetting","Weigh yourself daily","Report headache, confusion, nausea or sudden weight gain","Nasal spray works less well with a stuffy nose"],
      se:["Headache","Nasal irritation (spray)","Flushing"],
      ae:["Water intoxication and hyponatremia","Myocardial ischemia (vasopressin)","Tissue ischemia and necrosis with extravasation (vasopressin)"],
-     trap:"Your list names “DDVAP” as a separate drug. DDAVP is a brand name for desmopressin."},
+     trap:"DDAVP is a brand name for desmopressin."},
     {name:"Drugs for hyperpituitarism (acromegaly)", pharm:"Somatostatin analog (octreotide, lanreotide); growth hormone receptor antagonist (pegvisomant)", ther:"Antiacromegaly agent", stem:"-reotide", ex:["octreotide","lanreotide","pegvisomant"],
      how:"Octreotide and lanreotide mimic somatostatin, which suppresses growth hormone and several GI hormones. They treat acromegaly and diarrhea from carcinoid and other hormone-secreting tumors; octreotide also treats bleeding esophageal varices. Pegvisomant blocks the growth hormone receptor, lowering IGF-1.",
      mon:["IGF-1 and growth hormone levels","Glucose (can go high or low)","Gallbladder symptoms (gallstones)","Heart rate (bradycardia)","Liver function (pegvisomant)"],
      edu:["Rotate subcutaneous sites; lanreotide is a deep monthly injection","Octreotide: take between meals to reduce GI effects","Report right upper abdominal pain, signs of high or low blood sugar, or dizziness"],
      se:["Diarrhea, abdominal cramps, nausea","Injection-site pain"],
      ae:["Gallstones","Bradycardia","Hypoglycemia or hyperglycemia","Hepatotoxicity (pegvisomant)"],
-     trap:"Pegvisomant doesn't carry the -reotide stem. Your list shows n/a for the therapeutic class."}
+     trap:"Pegvisomant doesn't carry the -reotide stem."}
   ],
   quiz:[
     {t:"mc", s:"A patient with central diabetes insipidus starts desmopressin. Which finding shows the drug is working?",
@@ -556,8 +550,8 @@ const SECTIONS = [
      o:["Coronary vasoconstriction causing ischemia","An expected effect of rising BP","A sign that sepsis is resolving","Hyponatremia caused by water loss in the urine"],
      a:[0], w:"Vasopressin constricts blood vessels, including coronary arteries. Chest pain or ECG changes need immediate reporting."},
     {t:"mc", s:"A 12-year-old on somatropin develops a limp and knee pain. What should the nurse do?",
-     o:["Keep him off the leg; it may be a hip problem","Reassure the family that growing pains are normal","Apply ice and recheck in one week","Increase the dose to speed growth"],
-     a:[0], w:"Growth hormone therapy can cause slipped capital femoral epiphysis, which often shows up as knee or hip pain and a limp."},
+     o:["Have him avoid weight-bearing and assess the hip","Reassure the family that growing pains are normal","Apply ice to the knee and recheck in one week","Increase the dose to help speed up growth"],
+     a:[0], w:"Growth hormone therapy can cause slipped capital femoral epiphysis, which often shows up as knee or hip pain and a limp. Limit weight-bearing and assess the hip; it needs prompt imaging."},
     {t:"mc", s:"Which lab should be monitored in a patient taking somatropin?",
      o:["Blood glucose","Serum potassium","Hemoglobin","Serum amylase"],
      a:[0], w:"Growth hormone increases insulin resistance and can raise glucose, especially in patients at risk for diabetes."},
@@ -630,7 +624,7 @@ const SECTIONS = [
      a:[0], w:"Glucocorticoids raise blood glucose by increasing liver glucose output and insulin resistance. Diabetes medications often need to be increased."},
     {t:"mc", s:"What is the therapeutic class of glucagon?",
      o:["Antihypoglycemic","Hyperglycemic agent","Pancreatic hormone","Glucocorticoid"],
-     a:[0], w:"Glucagon's therapeutic class is antihypoglycemic (it treats low blood sugar). “Hyperglycemic agent” describes its effect, which is how your list classifies it pharmacologically."},
+     a:[0], w:"Glucagon's therapeutic class is antihypoglycemic (it treats low blood sugar). “Hyperglycemic agent” is its pharmacologic class."},
     {t:"mc", s:"A patient with type 2 diabetes who takes propranolol is started on glipizide. What should the nurse teach?",
      o:["A racing heart may not warn you of low glucose","Propranolol will make glipizide work less well","Take the two drugs at least 4 hours apart","Expect your blood glucose to run higher"],
      a:[0], w:"Beta blockers mask the tachycardia and tremor of hypoglycemia. Sweating usually remains, and glucose checks matter more."},
@@ -651,13 +645,13 @@ const SECTIONS = [
    ============================================================ */
 const STEMS = [
   ["Insulins",null],
-  ["Insulin (rapid-acting)","Antidiabetic (list: rapid acting)","n/a","insulin lispro, insulin aspart, insulin glulisine","c"],
-  ["Insulin (short-acting)","Antidiabetic (list: short-acting)","n/a","regular insulin","c"],
-  ["Insulin (intermediate-acting)","Antidiabetic (list: intermediate-acting)","n/a","NPH insulin","c"],
-  ["Insulin (long-acting)","Antidiabetic (list: long-acting)","n/a","insulin glargine, insulin detemir*","c"],
+  ["Insulin (rapid-acting)","Antidiabetic","n/a","insulin lispro, insulin aspart, insulin glulisine","c"],
+  ["Insulin (short-acting)","Antidiabetic","n/a","regular insulin","c"],
+  ["Insulin (intermediate-acting)","Antidiabetic","n/a","NPH insulin","c"],
+  ["Insulin (long-acting)","Antidiabetic","n/a","insulin glargine, insulin detemir*","c"],
   ["Insulin (premixed)","Antidiabetic","n/a","70/30 insulin, 75/25 insulin","c"],
   ["Oral antidiabetics",null],
-  ["Sulfonylurea","Oral antidiabetic","gli- (list: -mide, -zide, -ride)","chlorpropamide*, glipizide, glyburide, glimepiride","c"],
+  ["Sulfonylurea","Oral antidiabetic","gli-","chlorpropamide*, glipizide, glyburide, glimepiride","c"],
   ["Meglitinide","Oral antidiabetic","-glinide","repaglinide, nateglinide","c"],
   ["Thiazolidinedione","Oral antidiabetic","-glitazone","pioglitazone","c"],
   ["Biguanide","Oral antidiabetic","n/a","metformin","c"],
@@ -665,20 +659,20 @@ const STEMS = [
   ["DPP-4 inhibitor","Oral antidiabetic","-gliptin","sitagliptin","c"],
   ["SGLT2 inhibitor","Oral antidiabetic","-gliflozin","canagliflozin, dapagliflozin","c"],
   ["Injectable non-insulin drugs",null],
-  ["Amylin mimetic","Antidiabetic (list: oral, but injected)","n/a","pramlintide","c"],
-  ["Incretin mimetic (GLP-1 receptor agonist)","Antidiabetic (list: oral, but injected)","-glutide","liraglutide, albiglutide*","c"],
-  ["Hyperglycemic agent","Antihypoglycemic (list: n/a)","n/a","glucagon","c"],
+  ["Amylin mimetic","Antidiabetic","n/a","pramlintide","c"],
+  ["Incretin mimetic (GLP-1 receptor agonist)","Antidiabetic","-glutide","liraglutide, albiglutide*","c"],
+  ["Hyperglycemic agent","Antihypoglycemic","n/a","glucagon","c"],
   ["Thyroid medications",null],
   ["Synthetic T4","Thyroid hormone replacement","-thyroxine","levothyroxine","h"],
   ["Synthetic T3","Thyroid hormone replacement","-thyronine","liothyronine","h"],
   ["Thionamide","Antithyroid","n/a","propylthiouracil, methimazole","h"],
   ["Iodine / iodide","Antithyroid","iodide","sodium iodide, potassium iodide","h"],
   ["Other hormonal replacement medications",null],
-  ["Growth hormone","Growth hormone replacement (list: n/a)","n/a","somatropin","h"],
-  ["Antidiuretic hormone","Antidiuretic (list: n/a)","-pressin","vasopressin, desmopressin (DDAVP)","h"],
+  ["Growth hormone","Growth hormone replacement","n/a","somatropin","h"],
+  ["Antidiuretic hormone","Antidiuretic","-pressin","vasopressin, desmopressin (DDAVP)","h"],
   ["Glucocorticoid","Adrenal hormone replacement","-sone","hydrocortisone, prednisone, dexamethasone","h"],
   ["Mineralocorticoid","Adrenal hormone replacement","-sone","fludrocortisone","h"],
-  ["Hyperpituitarism medication","Antiacromegaly agent (list: n/a)","-reotide","octreotide, lanreotide, pegvisomant*","h"]
+  ["Hyperpituitarism medication","Antiacromegaly agent","-reotide","octreotide, lanreotide, pegvisomant*","h"]
 ];
 const DRILL_GROUPS = [];
 let drillGroup = "";
@@ -890,7 +884,7 @@ function stemTable(){
     <tbody>${STEMS.map(r=> r[1]===null ? `<tr class="groupRow"><td colspan="4">${esc(r[0])}</td></tr>`
       : `<tr class="${r[4]}"><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><span class="stem">${esc(r[2])}</span></td><td>${esc(r[3])}</td></tr>`).join("")}</tbody>
   </table></div>
-  <p class="diagcap">* Does not follow the stem. Learn these by name; each one is flagged on its drug card.</p>`;
+  <p class="diagcap">* Doesn't follow the stem or isn't available in the US. Each one is explained on its drug card.</p>`;
 }
 
 function render(){

@@ -297,7 +297,7 @@ const SECTIONS = [
      edu:["Take with a full glass of water and stay upright 30 minutes","Take 1–2 hours apart from dairy, antacids, iron, calcium and magnesium","Use sunscreen and protective clothing","Discard expired tetracycline (kidney damage)"],
      se:["Nausea, diarrhea","Photosensitivity","Esophageal irritation"],
      ae:["Tooth discoloration and slowed bone growth in children","Esophageal ulceration","Superinfection (C. difficile, candidiasis)","Hepatotoxicity"],
-     trap:"Chlortetracycline and oxytetracycline are mostly veterinary or topical. Your list spells methacycline “methacylcine”; it isn't marketed in the US."},
+     trap:"Chlortetracycline and oxytetracycline are mostly veterinary or topical, and methacycline isn't marketed in the US."},
     {name:"Antiviral nucleoside analogs", pharm:"Nucleoside analog", ther:"Antiviral", stem:"-vir", ex:["acyclovir","ribavirin"],
      how:"Mimic the building blocks of viral DNA or RNA, so the virus can't copy itself. Acyclovir is activated inside herpes-infected cells and treats herpes simplex and varicella-zoster (cold sores, genital herpes, shingles, chickenpox, encephalitis). Ribavirin treats hepatitis C (orally, combined with other drugs) and severe RSV in high-risk infants (inhaled).",
      mon:["Acyclovir: renal function and hydration; confusion or seizures in older adults or kidney disease","Ribavirin: hemoglobin (hemolytic anemia); pregnancy status of patient and partner","Inhaled ribavirin: respiratory status; staff exposure"],
@@ -310,13 +310,12 @@ const SECTIONS = [
      mon:["Symptom onset time","Behavior changes, especially in children (confusion, delirium, self-injury)","Renal function (dose adjusted)"],
      edu:["Start as soon as possible, ideally within 48 hours of symptoms","Take with food to reduce nausea","Finish the full course","It doesn't replace the flu vaccine","Report unusual behavior or confusion"],
      se:["Nausea, vomiting","Headache"],
-     ae:["Neuropsychiatric events","Serious skin reactions (rare)"],
-     trap:"Your list places oseltamivir with the nucleoside analogs. It is a neuraminidase inhibitor and works differently."}
+     ae:["Neuropsychiatric events","Serious skin reactions (rare)"]}
   ],
   quiz:[
     {t:"mc", s:"A 68-year-old taking prednisone and levofloxacin reports pain and swelling in his heel. What should the nurse do?",
-     o:["Tell him to stop exercising and report it now","Recommend ice and continue his daily running routine","Reassure him that heel pain is unrelated","Suggest a calcium supplement with each dose"],
-     a:[0], w:"Fluoroquinolones carry a boxed warning for tendinitis and tendon rupture; older age and steroids raise the risk. Rest the tendon and notify the provider."},
+     o:["Tell him to rest the tendon and avoid running","Recommend ice and continue his daily running routine","Reassure him that heel pain is unrelated","Suggest a calcium supplement with each dose"],
+     a:[0], w:"Fluoroquinolones carry a boxed warning for tendinitis and tendon rupture; older age and steroids raise the risk. Rest the tendon right away; the antibiotic is usually changed."},
     {t:"mc", s:"A patient takes ciprofloxacin and a calcium supplement. Which instruction is correct?",
      o:["Separate them by several hours","Take them together with breakfast","Take them together with milk","Stop calcium for the whole year"],
      a:[0], w:"Calcium, magnesium, aluminum, iron and zinc bind fluoroquinolones and block absorption. Take ciprofloxacin 2 hours before or 6 hours after them."},
@@ -330,8 +329,8 @@ const SECTIONS = [
      o:["Both partners need two methods, during and for 6 months after","Birth control isn't needed while taking this drug","One method of birth control is enough while she takes the drug","Only her partner needs birth control during treatment"],
      a:[0], w:"Ribavirin causes birth defects and stays in the body for months. Two reliable forms of contraception are required for both partners during and 6 months after treatment."},
     {t:"mc", s:"A child taking oseltamivir becomes confused and agitated. What should the nurse do?",
-     o:["Keep the child safe and closely watched","Reassure the parents that the fever is causing this","Give the next dose early to treat the flu","Stop fluids until the confusion passes"],
-     a:[0], w:"Neuropsychiatric events, including delirium and self-injury, have been reported with oseltamivir, mostly in children. Monitor closely and report."}
+     o:["Stay with the child and keep the room safe","Reassure the parents that the fever is causing this","Give the next dose early to treat the flu","Stop fluids until the confusion passes"],
+     a:[0], w:"Neuropsychiatric events, including delirium and self-injury, have been reported with oseltamivir, mostly in children. Stay with the child, keep the environment safe and monitor closely."}
   ]
 },
 {
@@ -364,15 +363,14 @@ const SECTIONS = [
      mon:["Viral load and CD4 count","Weight","Sleep, mood","CK and muscle pain (raltegravir)","Renal function and metformin dose (dolutegravir raises metformin levels)"],
      edu:["Take 2 hours before or 6 hours after antacids, calcium, iron or magnesium (or together with food if the label allows)","Report trouble sleeping, mood changes, rash or muscle pain","Take every dose at the same time daily"],
      se:["Headache","Insomnia","Nausea","Weight gain"],
-     ae:["Hypersensitivity reactions","Hepatotoxicity","Rhabdomyolysis (raltegravir)","Depression, suicidal thoughts"],
-     trap:"Your list includes INSTIs twice and gives the stem -egravir; the full stem is -tegravir."},
+     ae:["Hypersensitivity reactions","Hepatotoxicity","Rhabdomyolysis (raltegravir)","Depression, suicidal thoughts"]},
     {name:"Entry and fusion inhibitors", pharm:"CCR5 co-receptor antagonist (maraviroc); fusion inhibitor (enfuvirtide)", ther:"Antiretroviral", stem:"-viroc / -virtide", ex:["maraviroc","enfuvirtide"],
      how:"Stop HIV from getting into the cell. Maraviroc blocks the CCR5 co-receptor HIV uses to attach; it works only if testing shows the virus uses CCR5. Enfuvirtide blocks the fusion of the virus with the cell membrane and is injected subcutaneously twice daily. Both are reserved for resistant virus.",
      mon:["Maraviroc: liver function; orthostatic BP; tropism test before starting","Enfuvirtide: injection sites (reactions in nearly all patients); signs of pneumonia","Hypersensitivity"],
      edu:["Enfuvirtide: rotate injection sites; nodules and redness are common; report fever, cough or trouble breathing","Maraviroc: rise slowly; report yellow skin or dark urine"],
      se:["Injection-site reactions (enfuvirtide)","Dizziness (maraviroc)","Cough"],
      ae:["Hepatotoxicity (maraviroc boxed warning)","Bacterial pneumonia (enfuvirtide)","Hypersensitivity"],
-     trap:"Your list gives “vir” as the stem for several HIV classes. It shows the drug is antiviral but doesn't tell the classes apart."}
+     trap:"“-vir” in a name shows the drug is antiviral but doesn't tell the HIV classes apart."}
   ],
   quiz:[
     {t:"mc", s:"Why is HIV treated with several drugs from different classes at once?",
@@ -406,7 +404,7 @@ const SECTIONS = [
      edu:["Low-dose methotrexate for arthritis is taken once a WEEK, not daily","Avoid alcohol","Use effective contraception","Report fever, sore throat, mouth sores, bleeding or cough","Pemetrexed: take folic acid and B12 as prescribed"],
      se:["Nausea","Mouth sores","Fatigue","Hair thinning"],
      ae:["Bone marrow suppression","Hepatotoxicity","Nephrotoxicity (high dose)","Pneumonitis","Birth defects and fetal death (boxed warning)"],
-     trap:"Daily instead of weekly methotrexate dosing has caused fatal overdoses. Your list gives the stem -trex."},
+     trap:"Daily instead of weekly methotrexate dosing has caused fatal overdoses."},
     {name:"Alkylating agents", pharm:"Alkylating agent (cyclophosphamide); platinum compound (cisplatin)", ther:"Chemotherapy agent", stem:"n/a", ex:["cyclophosphamide","cisplatin"],
      how:"Damage DNA by cross-linking its strands, killing cells at any point in the cycle (cell-cycle nonspecific). Cyclophosphamide treats lymphomas, leukemias and breast cancer and also suppresses the immune system. Cisplatin, a platinum drug, treats testicular, lung, bladder, head and neck cancers.",
      mon:["CBC (nadir)","Cyclophosphamide: blood in urine (hemorrhagic cystitis)","Cisplatin: BUN, creatinine, magnesium, potassium; hearing; numbness and tingling","Nausea and vomiting (cisplatin is highly emetogenic)"],
@@ -432,8 +430,7 @@ const SECTIONS = [
      mon:["CBC: severe neutropenia is the main dose-limiting effect","Diarrhea, hydration","Renal function (dose adjusted)"],
      edu:["Report fever of 100.4°F (38°C) or higher, chills or sore throat right away","Infection precautions: handwashing, avoid crowds and sick contacts","Report diarrhea that doesn't stop"],
      se:["Nausea, vomiting","Fatigue","Hair loss"],
-     ae:["Severe bone marrow suppression (boxed warning)","Neutropenic fever, sepsis","Interstitial lung disease (rare)"],
-     trap:"Your list gives the stem as topo-; the stem is -tecan (topotecan, irinotecan)."}
+     ae:["Severe bone marrow suppression (boxed warning)","Neutropenic fever, sepsis","Interstitial lung disease (rare)"]}
   ],
   quiz:[
     {t:"mc", s:"A patient 10 days after chemotherapy has a temperature of 101.2°F. What is the priority?",
@@ -468,8 +465,7 @@ const SECTIONS = [
      mon:["Trough blood levels","BUN, creatinine (nephrotoxicity)","BP; potassium and magnesium","Liver function; gum overgrowth; tremor","Signs of infection and skin cancer"],
      edu:["Take at the same times daily, consistently with or without food","Don't drink grapefruit juice; mix the oral solution in a glass container with orange or apple juice","Don't switch brands or forms without the provider","Avoid crowds and sick contacts; no live vaccines","Use sunscreen; brush and floss carefully"],
      se:["Hirsutism","Gum overgrowth","Tremor","Nausea"],
-     ae:["Nephrotoxicity","Hypertension","Serious infections and lymphoma or skin cancer (boxed warnings)","Hyperkalemia, hypomagnesemia","Hepatotoxicity"],
-     trap:"Your list calls cyclosporine a DMARD. It can be used in rheumatoid arthritis, but its main role is preventing transplant rejection."},
+     ae:["Nephrotoxicity","Hypertension","Serious infections and lymphoma or skin cancer (boxed warnings)","Hyperkalemia, hypomagnesemia","Hepatotoxicity"]},
     {name:"Monoclonal antibody (VEGF inhibitor)", pharm:"Monoclonal antibody (angiogenesis inhibitor)", ther:"Antineoplastic (biologic response modifier)", stem:"-mab", ex:["bevacizumab"],
      how:"Binds vascular endothelial growth factor (VEGF), blocking the new blood vessel growth tumors need. Used for colorectal, lung, kidney, ovarian and cervical cancers and glioblastoma. Given by IV infusion.",
      mon:["BP before each dose (hypertension is common)","Urine protein","Bleeding, including coughing up blood","Wound healing; planned surgery dates","Abdominal pain (GI perforation); infusion reactions"],
@@ -482,8 +478,7 @@ const SECTIONS = [
      mon:["Flu-like symptoms, fatigue","Mood: depression, suicidal thoughts","CBC, liver function, thyroid function","Signs of infection"],
      edu:["Take acetaminophen beforehand and inject at bedtime to ease flu-like symptoms","Rotate injection sites; refrigerate","Report depression or thoughts of self-harm right away","Drink plenty of fluids"],
      se:["Flu-like symptoms: fever, chills, muscle aches","Fatigue","Injection-site reactions"],
-     ae:["Depression and suicidal thoughts (boxed warning, interferon alfa)","Bone marrow suppression","Thyroid dysfunction","Autoimmune, ischemic and infectious disorders"],
-     trap:"Your list puts interferon under the -mab stem; interferon is not a monoclonal antibody."}
+     ae:["Depression and suicidal thoughts (boxed warning, interferon alfa)","Bone marrow suppression","Thyroid dysfunction","Autoimmune, ischemic and infectious disorders"]}
   ],
   quiz:[
     {t:"mc", s:"A kidney transplant recipient on cyclosporine has a rising creatinine and BP of 168/98. What should the nurse suspect?",
@@ -493,14 +488,14 @@ const SECTIONS = [
      o:["Grapefruit juice","Orange juice","Apple juice","Whole or skim milk"],
      a:[0], w:"Grapefruit blocks the enzyme that clears cyclosporine and raises its levels unpredictably."},
     {t:"mc", s:"A patient receiving bevacizumab is scheduled for elective hernia repair next week. What should the nurse do?",
-     o:["Confirm the drug is held well before surgery","Give the next dose as scheduled","Give the dose as scheduled, with extra IV fluids","Tell the patient to cancel the surgery"],
-     a:[0], w:"Bevacizumab impairs wound healing and is usually held for at least 28 days before elective surgery. The teams need to coordinate timing."},
+     o:["Hold the next dose and verify the surgery date","Give the next dose as scheduled","Give the dose as scheduled, with extra IV fluids","Tell the patient to cancel the surgery"],
+     a:[0], w:"Bevacizumab impairs wound healing and is usually held for at least 28 days before elective surgery. Hold the dose and confirm timing with the oncology and surgical teams."},
     {t:"mc", s:"Which assessment is done before each bevacizumab dose?",
      o:["Blood pressure","Hearing test","Peak expiratory flow","Visual acuity"],
      a:[0], w:"Hypertension is common with VEGF inhibitors. Urine protein is also checked regularly."},
     {t:"mc", s:"A patient on interferon says, “I don't see the point of anything anymore.” What should the nurse do?",
-     o:["Assess for suicidal thoughts and report it","Reassure her that fatigue is expected on this drug","Suggest she take the dose in the morning","Encourage her to rest more this week"],
-     a:[0], w:"Interferons can cause depression and suicidal thoughts. Ask directly about self-harm, keep the patient safe and notify the provider."},
+     o:["Ask her directly about thoughts of suicide","Reassure her that fatigue is expected on this drug","Suggest she take the dose in the morning","Encourage her to rest more this week"],
+     a:[0], w:"Interferons can cause depression and suicidal thoughts. Ask directly about self-harm and keep the patient safe."},
     {t:"mc", s:"How can a patient reduce flu-like symptoms from interferon?",
      o:["Take acetaminophen and inject at bedtime","Inject it in the morning before leaving for work","Take it with a high-fat meal","Skip doses on days with aches"],
      a:[0], w:"Premedicating with acetaminophen and injecting at bedtime lets the patient sleep through the worst of the symptoms, which usually lessen over weeks."}
@@ -629,24 +624,25 @@ const STEMS = [
   ["Antimicrobials",null],
   ["Fluoroquinolone","Antibiotic","-oxacin","ciprofloxacin, levofloxacin","c"],
   ["Nucleoside analog","Antiviral","-vir","acyclovir, ribavirin","c"],
-  ["Neuraminidase inhibitor (listed as nucleoside analog)","Antiviral","-amivir","oseltamivir","c"],
+  ["Neuraminidase inhibitor","Antiviral","-amivir","oseltamivir","c"],
   ["Tetracycline","Antibiotic","-cycline","tetracycline, chlortetracycline*, oxytetracycline*, doxycycline, methacycline*","c"],
   ["HIV treatments",null],
-  ["CCR5 antagonist","Antiretroviral","-viroc (list: vir)","maraviroc","c"],
-  ["Fusion/entry inhibitor","Antiretroviral","-virtide (list: vir)","enfuvirtide","c"],
-  ["Integrase strand transfer inhibitor (listed twice)","Antiretroviral","-tegravir (list: -egravir)","raltegravir, bictegravir, dolutegravir, elvitegravir","c"],
-  ["NNRTI","Antiretroviral","varies (list: vir)","delavirdine*, efavirenz, nevirapine, etravirine","c"],
+  ["CCR5 antagonist","Antiretroviral","-viroc","maraviroc","c"],
+  ["Fusion/entry inhibitor","Antiretroviral","-virtide","enfuvirtide","c"],
+  ["Integrase strand transfer inhibitor","Antiretroviral","-tegravir","raltegravir, bictegravir, dolutegravir, elvitegravir","c"],
+  ["NNRTI","Antiretroviral","varies","delavirdine*, efavirenz, nevirapine, etravirine","c"],
   ["NRTI","Antiretroviral","-vudine","zidovudine, stavudine*, lamivudine","c"],
-  ["Protease inhibitor","Antiretroviral","-navir (list: -vir)","ritonavir, saquinavir, indinavir","c"],
+  ["Protease inhibitor","Antiretroviral","-navir","ritonavir, saquinavir, indinavir","c"],
   ["Immunosuppressants",null],
-  ["Calcineurin inhibitor (list: DMARD)","Immunosuppressant","n/a","cyclosporine","h"],
+  ["Calcineurin inhibitor","Immunosuppressant","n/a","cyclosporine","h"],
   ["Cancer treatments",null],
-  ["Antimetabolite","Cytotoxic chemotherapy","-trexed / -trexate (list: -trex)","methotrexate, pemetrexed, pralatrexate","h"],
+  ["Antimetabolite","Cytotoxic chemotherapy","-trexed / -trexate","methotrexate, pemetrexed, pralatrexate","h"],
   ["Alkylating agent","Chemotherapy agent","n/a","cisplatin, cyclophosphamide","h"],
   ["Antimitotic (vinca alkaloid)","Chemotherapy agent","vin-","vincristine, vinblastine, vinorelbine","h"],
   ["Antitumor antibiotic (anthracycline)","Chemotherapy agent","-rubicin","doxorubicin, daunorubicin, epirubicin","h"],
-  ["Biologic response modifier","Immunomodulator / antineoplastic","-mab (bevacizumab only)","bevacizumab, interferon*","h"],
-  ["Topoisomerase inhibitor","Chemotherapy agent","-tecan (list: topo-)","topotecan","h"],
+  ["Monoclonal antibody (VEGF inhibitor)","Antineoplastic","-mab","bevacizumab","h"],
+  ["Interferon (cytokine)","Immunomodulator","n/a","interferon","h"],
+  ["Topoisomerase inhibitor","Chemotherapy agent","-tecan","topotecan","h"],
   ["Vaccines",null],
   ["Toxoid / acellular pertussis","Vaccine","n/a","DTaP, Tdap, Td","c"],
   ["Live attenuated virus","Vaccine","n/a","MMR, varicella, rotavirus","c"],
@@ -827,7 +823,7 @@ function stemTable(){
     <tbody>${STEMS.map(r=> r[1]===null ? `<tr class="groupRow"><td colspan="4">${esc(r[0])}</td></tr>`
       : `<tr class="${r[4]}"><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><span class="stem">${esc(r[2])}</span></td><td>${esc(r[3])}</td></tr>`).join("")}</tbody>
   </table></div>
-  <p class="diagcap">* Does not follow the stem. Learn these by name; each one is flagged on its drug card.</p>`;
+  <p class="diagcap">* Doesn't follow the stem or isn't available in the US. Each one is explained on its drug card.</p>`;
 }
 
 function render(){

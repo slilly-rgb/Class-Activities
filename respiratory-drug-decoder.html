@@ -315,8 +315,8 @@ const SECTIONS = [
      o:["I breathe out fully, then inhale slowly as I press it","I inhale fast and hard right as I press the canister","I take both puffs back to back, without waiting between","I breathe out into the mouthpiece before each puff"],
      a:[0], w:"With an MDI, a slow, deep breath timed with the press carries the drug into the lungs, followed by a 10-second breath hold and about a minute between puffs. A fast, hard breath is the technique for dry-powder inhalers."},
     {t:"mc", s:"A patient uses albuterol 4–5 days a week. What does this suggest?",
-     o:["Poor asthma control; the provider needs to know","The drug is working exactly as it is meant to","The patient should switch to an oral form instead","The patient needs a larger dose of the same inhaler"],
-     a:[0], w:"Needing a rescue inhaler more than 2 days a week means asthma is not well controlled. The provider will usually step up maintenance therapy, such as an inhaled glucocorticoid."},
+     o:["Poor control; check inhaler technique and triggers","The drug is working exactly as it is meant to","The patient should switch to an oral form instead","The patient needs a larger dose of the same inhaler"],
+     a:[0], w:"Needing a rescue inhaler more than 2 days a week means asthma is not well controlled. Check inhaler technique, controller use and triggers; maintenance therapy, such as an inhaled glucocorticoid, will usually be stepped up."},
     {t:"mc", s:"A patient receiving frequent albuterol nebulizer treatments should be monitored for which lab change?",
      o:["Low potassium","High calcium","Low sodium","High magnesium"],
      a:[0], w:"Beta-2 stimulation shifts potassium into the cells, so high or frequent doses can cause hypokalemia, especially with diuretics or steroids on board."}
@@ -366,13 +366,13 @@ const SECTIONS = [
   lede:"Asthma is an inflammatory disease. These drugs treat the inflammation itself, so they prevent attacks instead of stopping one. They only work when taken every day.",
   diagram:"inhaler",
   cards:[
-    {name:"Inhaled glucocorticoids (ICS)", pharm:"Inhaled glucocorticoid", ther:"Anti-inflammatory", stem:"-one / -nide", ex:["fluticasone","budesonide","beclomethasone","mometasone"],
+    {name:"Inhaled glucocorticoids (ICS)", pharm:"Inhaled glucocorticoid", ther:"Anti-inflammatory", stem:"-sone / -onide", ex:["fluticasone","budesonide","beclomethasone","mometasone"],
      how:"Suppress the inflammatory response in the airway: fewer inflammatory cells and cytokines, less mucosal swelling and mucus, and less airway hyperresponsiveness. The most effective long-term control drugs for persistent asthma. Full effect takes 1–2 weeks or more. Inhalation keeps most of the drug in the lungs, limiting systemic steroid effects.",
      mon:["Mouth and throat for white patches (thrush); voice changes","Symptom control and rescue inhaler use","Growth in children","Bone density and eyes with long-term high doses"],
      edu:["Use every day, even when you feel well; it won't stop an attack","Rinse your mouth with water and spit after each use","Use a spacer with a metered-dose inhaler","If you also use albuterol, use albuterol first and wait about 5 minutes","Report white patches in the mouth or hoarseness that persists"],
      se:["Hoarseness (dysphonia)","Sore throat","Cough"],
      ae:["Oral candidiasis (thrush)","Slight slowing of growth in children","Adrenal suppression at high doses","Osteoporosis and cataracts with long-term high doses"],
-     trap:"The list gives -one / -nide; the true stems are -sone/-asone (fluticasone, mometasone) and -onide (budesonide). Plain “-one” also matches unrelated drugs like spironolactone."},
+     trap:"Plain “-one” also matches unrelated drugs like spironolactone; look for -sone or -onide."},
     {name:"Leukotriene modifiers", pharm:"Leukotriene receptor antagonist", ther:"Anti-inflammatory", stem:"-lukast", ex:["montelukast","zafirlukast"],
      how:"Block leukotriene receptors. Leukotrienes are inflammatory mediators that cause bronchoconstriction, mucus, airway swelling and eosinophil recruitment. Oral; used for maintenance in mild persistent asthma, allergic rhinitis, and to prevent exercise-induced bronchospasm. Not a rescue drug.",
      mon:["Mood and behavior changes (montelukast)","Liver function (zafirlukast)","Asthma control and rescue inhaler use","INR if on warfarin (zafirlukast raises it)"],
@@ -391,8 +391,8 @@ const SECTIONS = [
      o:["Oral thrush","Adrenal crisis","Allergic reaction","Vitamin deficiency"],
      a:[0], w:"Inhaled glucocorticoids suppress local immunity in the mouth, allowing Candida to grow. Rinsing after each dose and using a spacer help prevent it; antifungal treatment may be needed."},
     {t:"mc", s:"A parent reports that a teenager taking montelukast has new nightmares and seems withdrawn. What should the nurse do?",
-     o:["Report it to the provider right away","Reassure the parent this is normal for teens","Give the dose earlier in the day instead","Double the dose to improve asthma control"],
-     a:[0], w:"Montelukast carries a boxed warning for neuropsychiatric effects, including sleep disturbances, depression and suicidal thinking. These changes need prompt evaluation; the provider may stop the drug."},
+     o:["Ask the teen directly about suicidal thoughts","Reassure the parent that this is normal for teens","Give the dose earlier in the day from now on","Double the dose to improve asthma control"],
+     a:[0], w:"Montelukast carries a boxed warning for neuropsychiatric effects, including sleep disturbances, depression and suicidal thinking. Ask directly about suicidal thoughts; the drug will likely be stopped."},
     {t:"mc", s:"Which statement about inhaled glucocorticoids is accurate?",
      o:["They control inflammation when used every day","They open the airway within minutes of a puff","They are the first drug to use in an attack","They are stopped as soon as symptoms improve"],
      a:[0], w:"Inhaled glucocorticoids are long-term controllers. They take days to weeks to reach full effect and must be continued when the patient feels well."},
@@ -412,7 +412,7 @@ const SECTIONS = [
      se:["Headache","Dry mouth","Mild drowsiness (cetirizine)","Fatigue"],
      ae:["Sedation, especially with alcohol or other CNS depressants","Hypersensitivity reactions (rare)"],
      trap:"-dine also ends famotidine (an H2 blocker), and -zine also ends hydroxyzine and promethazine (sedating, first generation)."},
-    {name:"Nasal glucocorticoids", pharm:"Intranasal glucocorticoid", ther:"Anti-inflammatory", stem:"-one / -nide", ex:["fluticasone","mometasone","triamcinolone","budesonide"],
+    {name:"Nasal glucocorticoids", pharm:"Intranasal glucocorticoid", ther:"Anti-inflammatory", stem:"-sone / -onide", ex:["fluticasone","mometasone","triamcinolone","budesonide"],
      how:"Reduce inflammation in the nasal lining, relieving congestion, sneezing, itching and runny nose. The most effective single drug class for allergic rhinitis. Relief starts within days; full effect takes 1–2 weeks of daily use.",
      mon:["Symptom relief","Nosebleeds, nasal irritation","Growth in children on long-term therapy"],
      edu:["Blow your nose first, then shake the bottle","Tilt your head slightly forward; aim toward the outer wall of the nostril, away from the septum","Breathe in gently; don't sniff hard","Use daily for best results","Report frequent nosebleeds"],
@@ -424,11 +424,11 @@ const SECTIONS = [
      edu:["Use nasal sprays no more than 3 days to avoid rebound congestion","Avoid with MAO inhibitors","Take the last dose several hours before bed","Limit caffeine","Pseudoephedrine is sold behind the pharmacy counter (ID required)"],
      se:["Nervousness, restlessness","Insomnia","Nasal burning (sprays)"],
      ae:["Hypertension","Tachycardia, dysrhythmias","Rebound congestion (rhinitis medicamentosa)","Hypertensive crisis with MAO inhibitors"],
-     trap:"The list shows n/a for pharmacologic class; these are alpha-adrenergic agonists. The FDA has proposed removing oral phenylephrine from OTC decongestants because it doesn't work by mouth; the nasal spray is not affected."}
+     trap:"The FDA has proposed removing oral phenylephrine from OTC decongestants because it doesn't work by mouth; the nasal spray is not affected."}
   ],
   quiz:[
     {t:"mc", s:"A patient with hypertension asks about taking pseudoephedrine for a stuffy nose. What is the best response?",
-     o:["It can raise your BP; ask your provider first","It's safe because it only works on blood vessels in the nose","It lowers BP, so it may help you as well","It's fine if you take it with your BP pills"],
+     o:["It can raise your BP; a nasal steroid is safer","It's safe because it only works on blood vessels in the nose","It lowers BP, so it may help you as well","It's fine if you take it with your BP pills"],
      a:[0], w:"Oral decongestants constrict blood vessels throughout the body, raising BP and heart rate. A nasal glucocorticoid is usually a safer choice for patients with hypertension."},
     {t:"mc", s:"A patient used phenylephrine nasal spray for 10 days and now says the congestion is worse. The nurse explains this is likely:",
      o:["Rebound congestion from overuse of the spray","An allergy to the preservative that's in the spray","A sinus infection caused by the spray tip","A sign that the dose should be doubled"],
@@ -480,8 +480,8 @@ const SECTIONS = [
   ],
   quiz:[
     {t:"mc", s:"Before giving hydrocodone cough syrup, the nurse finds a respiratory rate of 10 and the patient is very drowsy. What is the best action?",
-     o:["Hold the dose and assess the client","Give the dose and recheck in one hour","Give half the dose with a glass of water","Give it with dextromethorphan instead"],
-     a:[0], w:"Opioids depress respiration. A rate of 10 with sedation is a hold point. Notify the provider and monitor closely; naloxone reverses opioid-induced respiratory depression."},
+     o:["Hold the dose and check the oxygen saturation","Give the dose and recheck the rate in one hour","Give half the dose with a full glass of water","Give it with dextromethorphan to calm the cough"],
+     a:[0], w:"Opioids depress respiration. A rate of 10 with sedation is a hold point. Hold the dose, rouse the patient, check oxygen saturation and keep monitoring; naloxone reverses opioid-induced respiratory depression."},
     {t:"mc", s:"Which instruction is correct for benzonatate?",
      o:["Swallow the capsule whole; never chew it","Chew the capsule to speed up its action","Open the capsule and mix it in juice","Let the capsule dissolve under the tongue"],
      a:[0], w:"Benzonatate is a local anesthetic. Released in the mouth, it numbs the throat and can cause choking or a severe reaction. Accidental ingestion by young children can be fatal."},
@@ -525,7 +525,7 @@ const SECTIONS = [
      edu:["Take in the morning","Eat potassium-rich foods","Use sunscreen; the drug can cause photosensitivity","Diabetes: check blood sugar more often","Report muscle weakness, cramps, or joint pain"],
      se:["Frequent urination","Dizziness","Photosensitivity"],
      ae:["Hypokalemia","Hyponatremia","Hypercalcemia","Hyperglycemia","Hyperuricemia and gout"],
-     trap:"Your list adds -chlor (chlorothiazide, chlorthalidone), but chlor- appears in many unrelated drugs. Chlorthalidone is thiazide-like and lacks the -thiazide stem."}
+     trap:"Chlorthalidone is thiazide-like and lacks the -thiazide stem."}
   ],
   quiz:[
     {t:"mc", s:"A patient with acute pulmonary edema receives IV furosemide. Which finding best shows the drug is working?",
@@ -555,8 +555,7 @@ const SECTIONS = [
      mon:["Liver function tests","CBC (thrombocytopenia)","Every other drug on the med list for interactions (oral contraceptives, warfarin, many antiretrovirals, anticonvulsants)"],
      edu:["Urine, sweat, saliva and tears will turn orange-red; this is harmless","Soft contact lenses can be permanently stained","Use a non-hormonal backup method of birth control","Take on an empty stomach, 1 hour before or 2 hours after a meal","Report yellow skin, dark urine, fatigue or loss of appetite"],
      se:["Orange-red body fluids","GI upset","Flu-like symptoms"],
-     ae:["Hepatotoxicity","Thrombocytopenia","Treatment failure of other drugs through interactions"],
-     trap:"Your list shows “Antitubercular” as the pharmacologic class and “Rifamycin antibiotic” as the therapeutic class. Using this activity's definitions, those are reversed."},
+     ae:["Hepatotoxicity","Thrombocytopenia","Treatment failure of other drugs through interactions"]},
     {name:"Isoniazid (INH)", pharm:"Antimycobacterial (mycolic acid synthesis inhibitor)", ther:"Antitubercular", stem:"n/a", ex:["isoniazid"],
      how:"Blocks synthesis of mycolic acid, a key part of the mycobacterial cell wall. Bactericidal against rapidly dividing bacteria. Part of combination therapy for active TB and used alone to treat latent TB infection.",
      mon:["Liver function tests (higher risk with alcohol use and older age)","Numbness or tingling in hands and feet","Phenytoin levels if on phenytoin"],
@@ -694,8 +693,8 @@ const SECTIONS = [
      a:[0], w:"Loop diuretics waste potassium, and beta-2 agonists shift potassium into the cells. Together they can push hypokalemia into the dysrhythmia range."}
   ]
 },
-{ id:"summary", num:"11", group:"Wrap-up", title:"Your results", kind:"summary" },
-{ id:"stems", num:"12", group:"Wrap-up", title:"Stem cheat sheet", kind:"stems" }
+{ id:"summary", num:"10", group:"Wrap-up", title:"Your results", kind:"summary" },
+{ id:"stems", num:"11", group:"Wrap-up", title:"Stem cheat sheet", kind:"stems" }
 ];
 
 /* ============================================================
@@ -703,21 +702,21 @@ const SECTIONS = [
    ============================================================ */
 const STEMS = [
   ["Oral inhalers",null],
-  ["Inhaled glucocorticoid","Anti-inflammatory","-one / -nide*","fluticasone, budesonide, beclomethasone, mometasone","c"],
+  ["Inhaled glucocorticoid","Anti-inflammatory","-sone / -onide","fluticasone, budesonide, beclomethasone, mometasone","c"],
   ["Short-acting beta-2 agonist","Bronchodilator","-terol","albuterol, levalbuterol","c"],
   ["Long-acting beta-2 agonist","Bronchodilator","-terol","formoterol, salmeterol","c"],
   ["Muscarinic receptor antagonist","Anticholinergic","-tropium","ipratropium, tiotropium","c"],
   ["Diuretics",null],
   ["Aldosterone receptor antagonist","Diuretic","-actone / -erenone","spironolactone, eplerenone, finerenone","c"],
   ["Loop diuretic","Diuretic","-semide","furosemide, torsemide","c"],
-  ["Thiazide diuretic","Diuretic","-thiazide / -chlor*","hydrochlorothiazide, chlorothiazide, chlorthalidone","c"],
+  ["Thiazide diuretic","Diuretic","-thiazide","hydrochlorothiazide, chlorothiazide, chlorthalidone","c"],
   ["Oral treatments",null],
   ["H1 inhibitor (second generation)","Antihistamine","-dine / -zine*","loratadine, cetirizine, fexofenadine, desloratadine","h"],
   ["Leukotriene modifier","Anti-inflammatory","-lukast","montelukast, zafirlukast","c"],
   ["Short-acting beta-2 agonist (oral)","Bronchodilator","-terol","albuterol, terbutaline*","c"],
   ["Methylxanthine","Bronchodilator","-phylline","aminophylline, theophylline","c"],
   ["Nasal inhalers",null],
-  ["Nasal glucocorticoid","Anti-inflammatory","-one / -nide*","fluticasone, mometasone, triamcinolone, budesonide","h"],
+  ["Nasal glucocorticoid","Anti-inflammatory","-sone / -onide","fluticasone, mometasone, triamcinolone, budesonide","h"],
   ["Antitussives",null],
   ["Opioid antitussive","Antitussive","cod","codeine, hydrocodone","h"],
   ["Non-opioid antitussive","Antitussive","n/a","dextromethorphan, benzonatate, diphenhydramine","h"],
@@ -725,15 +724,12 @@ const STEMS = [
   ["Expectorant","Mucoactive agent","n/a","guaifenesin","h"],
   ["Mucolytic","Mucoactive agent","n/a","acetylcysteine, hypertonic saline","h"],
   ["Decongestants",null],
-  ["Alpha-adrenergic agonist (list: n/a)","Decongestant","-rine","phenylephrine, ephedrine, pseudoephedrine","h"],
+  ["Alpha-adrenergic agonist","Decongestant","-rine","phenylephrine, ephedrine, pseudoephedrine","h"],
   ["Tuberculosis treatments",null],
   ["Rifamycin antibiotic","Antitubercular","n/a (rif-)","rifampin","h"],
   ["Mycolic acid synthesis inhibitor","Antitubercular","n/a","isoniazid (INH)","h"],
   ["Nicotinamide analog","Antitubercular","n/a","pyrazinamide (PZA)","h"],
-  ["Cell wall synthesis inhibitor","Antitubercular","n/a","ethambutol (EMB)","h"],
-  ["Blood products",null],
-  ["Blood component","Oxygen carrier / hemostatic","n/a","packed red blood cells, platelets, fresh frozen plasma, cryoprecipitate","h"],
-  ["Plasma derivative","Volume expander / reversal / immune globulin","n/a","albumin, 4-factor PCC, IVIG","h"]
+  ["Cell wall synthesis inhibitor","Antitubercular","n/a","ethambutol (EMB)","h"]
 ];
 const DRILL_GROUPS = [
   {id:"airway", label:"Asthma & COPD", cards:[["-terol","Beta-2 agonist (bronchodilator)","albuterol"],["-tropium","Muscarinic antagonist (anticholinergic)","tiotropium"],["-phylline","Methylxanthine (bronchodilator)","theophylline"],["-one / -nide","Glucocorticoid (anti-inflammatory)","budesonide"],["-lukast","Leukotriene modifier","montelukast"]]},
@@ -949,7 +945,7 @@ function stemTable(){
     <tbody>${STEMS.map(r=> r[1]===null ? `<tr class="groupRow"><td colspan="4">${esc(r[0])}</td></tr>`
       : `<tr class="${r[4]}"><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><span class="stem">${esc(r[2])}</span></td><td>${esc(r[3])}</td></tr>`).join("")}</tbody>
   </table></div>
-  <p class="diagcap">* Does not follow the stem. Learn these by name; each one is flagged on its drug card.</p>`;
+  <p class="diagcap">* Doesn't follow the stem or isn't available in the US. Each one is explained on its drug card.</p>`;
 }
 
 function render(){

@@ -305,7 +305,7 @@ const SECTIONS = [
      edu:["The surgeon or cardiologist decides whether to stop it before surgery; don't stop on your own if you have a stent","Take with food","Not for children or teens with viral illness (Reye syndrome)","Report ringing in the ears or black stools"],
      se:["Dyspepsia","Easy bruising"],
      ae:["GI bleeding","Salicylism: tinnitus, hyperventilation, confusion","Reye syndrome in children","Bronchospasm"],
-     trap:"Your list puts aspirin with the -profen NSAIDs. It is an NSAID, but a salicylate without that stem, and its platelet effect is irreversible."}
+     trap:"Aspirin is an NSAID but a salicylate, without the -profen stem, and its platelet effect is irreversible."}
   ],
   quiz:[
     {t:"mc", s:"A post-op patient has orders for oxycodone/acetaminophen and scheduled IV acetaminophen. What should the nurse check first?",
@@ -358,7 +358,7 @@ const SECTIONS = [
      edu:["Tell the nurse if you take opioids at home","Avoid alcohol and sedating drugs","Report anxiety, sweating or cramping after a dose"],
      se:["Sedation","Dizziness","Sweating","Nausea"],
      ae:["Precipitated opioid withdrawal","Respiratory depression (less than full agonists)"],
-     trap:"Your list includes nalbuphine with the opioids but doesn't say it partly blocks them. Don't give it to a patient dependent on full opioid agonists without a provider order."}
+     trap:"Don't give it to a patient dependent on full opioid agonists without a provider order."}
   ],
   quiz:[
     {t:"mc", s:"Before a scheduled dose of IV hydromorphone, the patient is difficult to arouse and falls asleep mid-sentence. Respirations are 10. What should the nurse do first?",
@@ -396,13 +396,13 @@ const SECTIONS = [
      se:["Pain on injection","Hypotension","Green or white urine (harmless)"],
      ae:["Apnea and respiratory depression","Severe hypotension","Propofol infusion syndrome","Hypertriglyceridemia, pancreatitis","Infection from contaminated emulsion"],
      trap:"Use strict aseptic technique: the emulsion supports bacterial growth. Discard opened vials and tubing on the schedule in the product labeling."},
-    {name:"Benzodiazepines", pharm:"Benzodiazepine (GABA-A modulator)", ther:"Anxiolytic, sedative", stem:"-am", ex:["midazolam","lorazepam","diazepam","alprazolam"],
+    {name:"Benzodiazepines", pharm:"Benzodiazepine (GABA-A modulator)", ther:"Anxiolytic, sedative", stem:"-azepam / -azolam", ex:["midazolam","lorazepam","diazepam","alprazolam"],
      how:"Make GABA-A receptors respond more strongly to GABA. Midazolam is short-acting and used before surgery and for procedural sedation; it also causes amnesia for the procedure. Lorazepam and diazepam treat anxiety, alcohol withdrawal and seizures; diazepam is long-acting and also relaxes muscle. Alprazolam is an oral anxiolytic. Flumazenil reverses them.",
      mon:["Respiratory rate, SpO2, BP, level of consciousness","Airway equipment and suction ready during IV sedation","Fall risk; paradoxical agitation (older adults, children)","Other CNS depressants, especially opioids"],
      edu:["No driving, alcohol or important decisions after a procedure; a responsible adult must take you home","Written discharge instructions (memory of verbal teaching may be lost)","Don't stop suddenly after regular use","Rise slowly"],
      se:["Drowsiness","Amnesia","Dizziness","Unsteadiness"],
      ae:["Respiratory depression, especially with opioids (boxed warning)","Dependence and withdrawal seizures (boxed warning)","Paradoxical agitation","Falls in older adults"],
-     trap:"Your list spells it “lorzepam” (lorazepam) and gives the stem -am. The true stems are -azepam and -azolam. Flumazenil can trigger seizures in long-term benzodiazepine users."}
+     trap:"Flumazenil can trigger seizures in long-term benzodiazepine users."}
   ],
   quiz:[
     {t:"mc", s:"A patient receiving a propofol infusion in the ICU says nothing about pain but grimaces when turned. What does the nurse recognize?",
@@ -504,7 +504,7 @@ const SECTIONS = [
      edu:["Report flushing, itching or dizziness during the infusion","Report ringing in the ears or hearing changes","Report decreased urine","Telavancin: pregnancy test first; it can harm a fetus"],
      se:["Phlebitis","Nausea","Altered taste (telavancin)"],
      ae:["Vancomycin infusion reaction (flushing syndrome)","Nephrotoxicity","Ototoxicity","QT prolongation and fetal harm (telavancin)"],
-     trap:"Infuse vancomycin over at least 60 minutes. If flushing occurs, slow or stop and notify. Your list adds bleomycin, a chemotherapy drug, and teicoplanin, ramoplanin and decaplanin aren't available in the US."}
+     trap:"Infuse vancomycin over at least 60 minutes. If flushing occurs, slow or stop and notify. Teicoplanin, ramoplanin and decaplanin aren't available in the US."}
   ],
   quiz:[
     {t:"mc", s:"When should cefazolin for surgical prophylaxis usually be given?",
@@ -796,8 +796,8 @@ const SECTIONS = [
      a:[0], w:"Combining non-opioid analgesics on a schedule targets pain through different mechanisms and lowers opioid needs and side effects."}
   ]
 },
-{ id:"summary", num:"12", group:"Wrap-up", title:"Your results", kind:"summary" },
-{ id:"stems", num:"13", group:"Wrap-up", title:"Stem cheat sheet", kind:"stems" }
+{ id:"summary", num:"09", group:"Wrap-up", title:"Your results", kind:"summary" },
+{ id:"stems", num:"10", group:"Wrap-up", title:"Stem cheat sheet", kind:"stems" }
 ];
 
 /* ============================================================
@@ -809,16 +809,16 @@ const STEMS = [
   ["NSAID","Non-narcotic analgesic","-profen","fenoprofen, flurbiprofen, ibuprofen, ketoprofen, aspirin*","c"],
   ["Opioid","Narcotic analgesic","n/a","oxycodone, hydrocodone, methadone, morphine, hydromorphone, fentanyl, tramadol, nalbuphine*","c"],
   ["GABA-A receptor agonist","Sedative; general anesthetic","n/a","propofol","c"],
-  ["Glucocorticoid","Anti-inflammatory (list: steroid)","-sone / -olone / cort- (list: -one, cort)","dexamethasone, prednisolone, prednisone, clocortolone, fludrocortisone, hydrocortisone","c"],
-  ["Benzodiazepine","Anxiolytic, sedative","-azepam / -azolam (list: -am)","alprazolam, diazepam, midazolam, lorazepam","c"],
+  ["Glucocorticoid","Anti-inflammatory","-sone / -olone / cort-","dexamethasone, prednisolone, prednisone, clocortolone, fludrocortisone, hydrocortisone","c"],
+  ["Benzodiazepine","Anxiolytic, sedative","-azepam / -azolam","alprazolam, diazepam, midazolam, lorazepam","c"],
   ["Antibiotics",null],
   ["Aminoglycoside","Antibiotic","-mycin / -micin","gentamicin, neomycin, amikacin, tobramycin, streptomycin","h"],
   ["Carbapenem","Antibiotic","-penem","imipenem, meropenem, ertapenem, doripenem","h"],
   ["Cephalosporin","Antibiotic","cef- / ceph-","ceftriaxone, cefdinir, cefixime, cefazolin, cephalexin","h"],
-  ["Glycopeptide","Antibiotic","-vancin / -planin (list: -cin, -nin)","vancomycin, telavancin, teicoplanin*, ramoplanin*, decaplanin* (bleomycin* is chemotherapy)","h"],
+  ["Glycopeptide","Antibiotic","-vancin / -planin","vancomycin, telavancin, teicoplanin*, ramoplanin*, decaplanin*","h"],
   ["Macrolide","Antibiotic","-thromycin","azithromycin, clarithromycin, erythromycin","h"],
   ["Monobactam","Antibiotic","-onam","aztreonam, tigemonam*, carumonam*","h"],
-  ["Nitroimidazole","Antibacterial / antiprotozoal","-nidazole (list: -dazole)","metronidazole, tinidazole, dimetridazole*","h"],
+  ["Nitroimidazole","Antibacterial / antiprotozoal","-nidazole","metronidazole, tinidazole, dimetridazole*","h"],
   ["Penicillin","Antibiotic","-cillin","amoxicillin, ampicillin, dicloxacillin, nafcillin, oxacillin","h"],
   ["Fluids & electrolytes",null],
   ["Electrolyte (salt)","Electrolyte replacement","n/a","potassium chloride, sodium chloride, calcium gluconate, calcium chloride, magnesium sulfate, sodium/potassium phosphate, sodium bicarbonate","c"],
@@ -1055,7 +1055,7 @@ function stemTable(){
     <tbody>${STEMS.map(r=> r[1]===null ? `<tr class="groupRow"><td colspan="4">${esc(r[0])}</td></tr>`
       : `<tr class="${r[4]}"><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><span class="stem">${esc(r[2])}</span></td><td>${esc(r[3])}</td></tr>`).join("")}</tbody>
   </table></div>
-  <p class="diagcap">* Does not follow the stem. Learn these by name; each one is flagged on its drug card.</p>`;
+  <p class="diagcap">* Doesn't follow the stem or isn't available in the US. Each one is explained on its drug card.</p>`;
 }
 
 function render(){
@@ -1071,7 +1071,7 @@ function render(){
   if(sec.kind==="intro"){
     h = `<div class="view">
       <header style="display:flex;flex-direction:column;gap:10px"><div class="eyebrow">UNIT 1 · PERIOPERATIVE</div><h1>Perioperative Drug Decoder</h1>
-      <p class="lede">Every medication on the Unit 1 list, organized by class: non-opioid and opioid pain relievers, sedation and anesthesia, glucocorticoids, the antibiotics used around surgery, electrolyte replacement, IV fluids and blood products. Learn to read a drug name, then work through each class: how it works, what you monitor, what you teach, and what can go wrong. Each section ends with questions that explain the answer as soon as you check it.</p></header>
+      <p class="lede">Every medication on the Unit 1 list, organized by class: non-opioid and opioid pain relievers, sedation and anesthesia, glucocorticoids, and the antibiotics used around surgery. Learn to read a drug name, then work through each class: how it works, what you monitor, what you teach, and what can go wrong. Each section ends with questions that explain the answer as soon as you check it.</p></header>
       <section class="panel"><h3 style="margin-bottom:10px">By the end, you should be able to</h3><ol class="objectives">
         <li>Use prefixes, roots and suffixes to identify the class of a perioperative drug.</li>
         <li>Tell the pharmacologic class (how it works) from the therapeutic class (what it treats).</li>

@@ -312,9 +312,9 @@ const SECTIONS = [
     {t:"sata", s:"A patient is starting valsartan. Which teaching points should the nurse include? Select all that apply.",
      o:["Avoid salt substitutes that contain potassium","Use reliable contraception and report a pregnancy","Change positions slowly, especially at first","Expect a dry cough; it is harmless and passes","Take each dose with grapefruit juice for absorption"],
      a:[0,1,2], w:"ARBs raise potassium, are fetotoxic, and can cause dizziness from hypotension. Cough is uncommon with ARBs (that's an ACE inhibitor effect), and grapefruit juice is a calcium channel blocker teaching point, not an ARB one."},
-    {t:"mc", s:"A patient on lisinopril has a morning potassium of 5.9 mEq/L. What should the nurse do?",
-     o:["Give the dose with a glass of orange juice","Hold the dose and check the ECG","Give the dose and recheck potassium tomorrow","Give a potassium supplement with the dose"],
-     a:[1], w:"ACE inhibitors reduce aldosterone, so the body keeps potassium. A level of 5.9 is hyperkalemia, which can cause dangerous dysrhythmias. Hold and notify; orange juice and supplements would add more potassium."}
+    {t:"mc", s:"A patient on lisinopril has a morning potassium of 5.9 mEq/L. What should the nurse do first?",
+     o:["Give the dose with a large glass of orange juice","Hold the dose and check an ECG for peaked T waves","Give the dose and recheck the potassium tomorrow","Give the ordered potassium supplement with the dose"],
+     a:[1], w:"ACE inhibitors reduce aldosterone, so the body keeps potassium. A level of 5.9 is hyperkalemia, which can cause dangerous dysrhythmias. Hold the dose and check the ECG for peaked T waves or other changes, then report both findings. Orange juice and supplements would add more potassium."}
   ]
 },
 {
@@ -332,8 +332,8 @@ const SECTIONS = [
   ],
   quiz:[
     {t:"mc", s:"Before giving metoprolol, the nurse finds an apical pulse of 52 and BP 100/64. What should the nurse do?",
-     o:["Give the dose and recheck the apical pulse in one hour","Hold the dose per the ordered parameters","Give half the dose and document the low heart rate","Give the dose after the patient drinks a glass of water"],
-     a:[1], w:"Beta blockers are held when the heart rate is below 60 or the systolic BP is below 100 (or per the ordered parameters), since the drug will slow the heart and lower BP further. A pulse of 52 meets the hold point. Hold, document, and notify. Nurses don't change the dose on their own."},
+     o:["Give the dose and recheck the apical pulse in one hour","Hold the dose and assess for dizziness and hypotension","Give half the dose and document the low heart rate","Give the dose after the patient drinks a glass of water"],
+     a:[1], w:"Beta blockers are held when the heart rate is below 60 or the systolic BP is below 100 (or per the ordered parameters), since the drug will slow the heart and lower BP further. A pulse of 52 meets the hold point. Hold the dose, assess for signs of poor perfusion such as dizziness, fatigue or low BP, and document. Nurses don't change the dose on their own."},
     {t:"mc", s:"Which beta blocker is most likely to trigger bronchospasm in a patient with asthma?",
      o:["Metoprolol","Propranolol","Amlodipine","Atorvastatin"],
      a:[1], w:"Propranolol is nonselective, so it blocks beta-2 receptors in the lungs and can cause bronchoconstriction. Metoprolol is beta-1 selective at usual doses. Amlodipine and atorvastatin are not beta blockers."},
@@ -430,7 +430,7 @@ const SECTIONS = [
      edu:["Take it the same way each day; high-fat meals reduce absorption","Report diarrhea that persists","Report facial or throat swelling","Use contraception"],
      se:["Diarrhea","Dizziness","Headache"],
      ae:["Hyperkalemia","Hypotension","Angioedema (rare)","Fetal toxicity"],
-     trap:"Aliskiren is the only one in clinical use; enalkiren and remikiren were studied but never marketed. They are on your list to practice the stem."},
+     trap:"Aliskiren is the only one in clinical use; enalkiren and remikiren were studied but never marketed."},
     {name:"Alpha-1 adrenergic blockers", pharm:"Alpha-adrenergic blocker", ther:"Antihypertensive / sympatholytic", stem:"-azosin", ex:["prazosin","terazosin","doxazosin"],
      how:"Block alpha-1 receptors on arterioles and veins, causing vasodilation and lower BP. They also relax smooth muscle in the prostate and bladder neck, so they are used for benign prostatic hyperplasia (BPH).",
      mon:["Orthostatic BP (lying, sitting, standing)","Fall risk, especially after the first dose","Urinary symptoms if used for BPH","Other vasodilators on the med list (PDE-5 inhibitors add to the BP drop)"],
@@ -462,7 +462,7 @@ const SECTIONS = [
      se:["Fatigue","Mild GI upset"],
      ae:["Digoxin toxicity: anorexia, nausea and vomiting (often first)","Blurred or yellow-green vision, halos","Confusion","Bradycardia, heart block, PVCs and other dysrhythmias"],
      trap:"Antidote for toxicity: digoxin immune fab. No class stem, but note the -oxin ending."},
-    {name:"Adrenergic agonists", pharm:"Adrenergic agonist", ther:"Sympathomimetic", stem:"-ine (not a true stem)", ex:["epinephrine","dopamine","dobutamine"],
+    {name:"Adrenergic agonists", pharm:"Adrenergic agonist", ther:"Sympathomimetic", stem:"n/a", ex:["epinephrine","dopamine","dobutamine"],
      how:"Stimulate adrenergic receptors. Epinephrine: alpha and beta (vasoconstriction, faster and stronger heartbeat, bronchodilation); used in cardiac arrest and anaphylaxis. Dopamine is dose-dependent: low doses act on dopamine receptors, moderate doses on beta-1, high doses on alpha-1 (vasoconstriction). Dobutamine acts mainly on beta-1, increasing contractility in cardiogenic shock and acute decompensated heart failure.",
      mon:["Continuous ECG, BP (often arterial line), HR","Urine output (perfusion)","IV site hourly; central line preferred for vasopressors","Infusion pump, titration per protocol; high-alert drug double check","Correct hypovolemia before starting a vasopressor"],
      edu:["Explain the monitoring and frequent checks","Report chest pain, palpitations, or pain/burning at the IV site","Epinephrine auto-injector: outer thigh, follow the device's hold time, then call 911"],
@@ -481,7 +481,7 @@ const SECTIONS = [
      edu:["Never combine with any nitrate, including nitroglycerin for chest pain","Tell EMS and ED staff when you last took it (nitrates are avoided for 24 hours after sildenafil, 48 hours after tadalafil)","An erection lasting more than 4 hours is an emergency","Stop and seek care for sudden vision or hearing loss","Avoid grapefruit juice; limit alcohol"],
      se:["Headache","Flushing","Nasal congestion","Dyspepsia","Back pain or muscle aches (tadalafil)","Bluish-tinged vision (sildenafil)"],
      ae:["Severe hypotension with nitrates","Priapism","Sudden vision loss (optic neuropathy)","Sudden hearing loss"],
-     trap:"Not on the original Unit 4 list. The stem -afil marks the class. Tadalafil lasts much longer than sildenafil, which is why the nitrate wait is longer."}
+     trap:"Tadalafil lasts much longer than sildenafil, which is why the nitrate wait is longer."}
   ],
   quiz:[
     {t:"mc", s:"A classmate says, “Any drug ending in -ine is an adrenergic agonist.” Which response is most accurate?",
@@ -491,8 +491,8 @@ const SECTIONS = [
         "Agreed, except nitroglycerin, which is the one known exception"],
      a:[1], w:"Many unrelated drugs end in -ine (morphine, codeine, nicotine). Epinephrine, dopamine and dobutamine have to be learned by name and receptor action, not by suffix."},
     {t:"mc", s:"A patient due for digoxin has an apical pulse of 54 and a potassium of 3.1 mEq/L. What should the nurse do?",
-     o:["Give digoxin with a potassium-rich snack and recheck later","Hold digoxin and report both the pulse and the potassium","Give digoxin and recheck the apical pulse in one hour","Hold this dose and give a double dose in the evening"],
-     a:[1], w:"Both findings point to danger. A pulse below 60 is a hold point, and hypokalemia increases digoxin toxicity. Hold, notify the provider, and expect a digoxin level and potassium replacement."},
+     o:["Give digoxin with a potassium-rich snack and recheck later","Hold digoxin and assess for nausea and vision changes","Give digoxin and recheck the apical pulse in one hour","Hold this dose and give a double dose in the evening"],
+     a:[1], w:"Both findings point to danger. A pulse below 60 is a hold point, and hypokalemia increases digoxin toxicity. Hold the dose, assess for signs of toxicity such as nausea, vomiting and yellow-green vision, and expect a digoxin level and potassium replacement."},
     {t:"sata", s:"Which findings suggest digoxin toxicity? Select all that apply.",
      o:["Loss of appetite","Nausea and vomiting","Yellow-green halos around lights","Increased urine output","New rash across the trunk"],
      a:[0,1,2], w:"GI symptoms (anorexia, nausea, vomiting) are often the first signs, followed by visual changes, confusion, and dysrhythmias. Increased urine output and rash are not typical signs."},
@@ -542,8 +542,8 @@ const SECTIONS = [
   ],
   quiz:[
     {t:"mc", s:"A patient taking atorvastatin reports unexplained muscle aches and tea-colored urine. What should the nurse do first?",
-     o:["Hold the statin and expect a CK level to be drawn","Encourage stretching and give the next dose as ordered","Tell the patient to take the statin with grapefruit juice","Reassure the patient that muscle aches are expected"],
-     a:[0], w:"Muscle pain plus dark urine suggests rhabdomyolysis, which can cause acute kidney injury. Hold the drug, notify the provider, and expect a CK level and renal function tests."},
+     o:["Hold the statin and monitor the patient's urine output","Encourage stretching and give the next dose as ordered","Tell the patient to take the statin with grapefruit juice","Reassure the patient that muscle aches are expected"],
+     a:[0], w:"Muscle pain plus dark urine suggests rhabdomyolysis, which can cause acute kidney injury. Hold the drug, monitor urine output, and expect a CK level and renal function tests."},
     {t:"mc", s:"When should a patient take simvastatin?",
      o:["In the morning, so it is absorbed with breakfast","In the evening, when cholesterol synthesis peaks","Only on days when the patient eats high-fat food","With an antacid to protect the stomach lining"],
      a:[1], w:"The liver makes most of its cholesterol overnight. Short-acting statins like simvastatin work best in the evening. Longer-acting atorvastatin can be taken any time of day."},
@@ -606,7 +606,7 @@ const SECTIONS = [
      edu:["Take with food or water to reduce GI upset","Avoid other NSAIDs unless approved; ibuprofen can blunt aspirin's effect","Tell surgeons and dentists; the provider decides about holding it","Not for children or teens with viral illness (Reye syndrome)"],
      se:["Dyspepsia, heartburn","Easy bruising"],
      ae:["GI ulceration and bleeding","Hemorrhagic stroke","Bronchospasm in sensitive patients","Salicylism (tinnitus, confusion)"],
-     trap:"Your list spells it “trifusal”; the drug name is triflusal. It is not available in the US."},
+     trap:"Triflusal is not available in the US."},
     {name:"Thrombolytics", pharm:"Thrombolytic (tissue plasminogen activator)", ther:"Thrombolytic", stem:"-teplase", ex:["alteplase","reteplase"],
      how:"Convert plasminogen to plasmin, which breaks down fibrin and dissolves an existing clot. Used in acute ischemic stroke (within the time window from last known well), STEMI when timely PCI isn't available, and massive PE.",
      mon:["Frequent neuro checks and vital signs during and after infusion","BP limits for stroke (below 185/110 before, below 180/105 after)","Bleeding: IV sites, gums, urine, stool; sudden headache or drop in LOC means possible intracranial bleed","Avoid IM injections, arterial sticks, and new invasive lines","Angioedema of the tongue; reperfusion dysrhythmias (MI)"],
@@ -623,7 +623,7 @@ const SECTIONS = [
      o:["PT and INR drawn each morning","aPTT or anti-Xa, per protocol","Serum digoxin level","Fasting lipid panel"],
      a:[1], w:"Heparin is titrated to the aPTT or an anti-Xa level according to the facility's protocol. PT/INR is used to monitor warfarin."},
     {t:"mc", s:"On day 6 of heparin therapy, a patient's platelet count falls from 240,000 to 95,000/mm³. What should the nurse suspect and do?",
-     o:["Expected dilution; keep the infusion at the same rate","Suspect HIT; stop every source of heparin now","Suspect bleeding; give protamine and continue heparin","Suspect lab error; repeat the count in one week"],
+     o:["Expected dilution; keep the infusion at the same rate","Suspect HIT; stop all heparin, including flushes","Suspect bleeding; give protamine and continue heparin","Suspect lab error; repeat the count in one week"],
      a:[1], w:"A drop of more than 50% in platelets 5–10 days after starting heparin suggests heparin-induced thrombocytopenia, which paradoxically causes clotting. Stop all heparin (including flushes) and expect a direct thrombin inhibitor like argatroban."},
     {t:"sata", s:"Which are correct techniques for giving enoxaparin from a prefilled syringe? Select all that apply.",
      o:["Inject in the abdomen, 2+ inches from the navel","Leave the air bubble in the prefilled syringe","Don't rub the site after the injection","Aspirate before injecting to check for blood","Give it IM in the deltoid for faster action"],
@@ -644,8 +644,8 @@ const SECTIONS = [
      o:["Stop it 7 days before, since bleeding is the main concern","Don't stop it unless your cardiologist approves it first","Switch to ibuprofen for the week before the cleaning","Take a double dose the day after to make up for it"],
      a:[1], w:"Stopping dual antiplatelet therapy early can cause stent thrombosis and MI. Only the cardiologist decides on any interruption. Most dental cleanings proceed without stopping it."},
     {t:"mc", s:"During an alteplase infusion for ischemic stroke, the patient develops a sudden severe headache and becomes harder to arouse. What is the priority?",
-     o:["Stop the infusion and do a quick neuro check","Give acetaminophen and continue the infusion","Lower the head of bed and recheck in 30 minutes","Increase the rate so the infusion finishes sooner"],
-     a:[0], w:"A sudden headache with a falling level of consciousness suggests intracranial hemorrhage. Stop the infusion, notify the provider or stroke team, and expect an emergency CT."},
+     o:["Stop the infusion and perform a neuro assessment","Give acetaminophen and continue the infusion","Lower the head of bed and recheck in 30 minutes","Increase the rate so the infusion finishes sooner"],
+     a:[0], w:"A sudden headache with a falling level of consciousness suggests intracranial hemorrhage. Stop the infusion, do a focused neuro check, and expect an emergency CT."},
     {t:"mc", s:"Why does a single dose of aspirin affect platelets for about a week?",
      o:["It is stored in fat and released slowly over 7 days","It permanently blocks COX in platelets for their lifespan","The liver keeps converting it into an active form all week","It destroys platelets, and new ones take 7 days to form"],
      a:[1], w:"Aspirin irreversibly acetylates platelet COX-1. Platelets have no nucleus, so they can't make new enzyme; the effect lasts until those platelets are replaced (about 7–10 days)."},
@@ -682,14 +682,14 @@ const SECTIONS = [
   ],
   quiz:[
     {t:"mc", s:"A patient with chronic kidney disease is due for epoetin alfa. Today's hemoglobin is 11.8 g/dL. What should the nurse do?",
-     o:["Give the dose and recheck hemoglobin in one month","Hold the dose per the anemia protocol","Double the dose to keep the hemoglobin rising","Give the dose IM to slow down its absorption"],
-     a:[1], w:"Targeting a hemoglobin above 11 g/dL in CKD increases the risk of MI, stroke, VTE and death. The dose is reduced or held as Hgb approaches 11; follow the protocol and notify the provider."},
+     o:["Give the dose and recheck hemoglobin in one month","Hold the dose as directed by the ESA protocol","Double the dose to keep the hemoglobin rising","Give the dose IM to slow down its absorption"],
+     a:[1], w:"Targeting a hemoglobin above 11 g/dL in CKD increases the risk of MI, stroke, VTE and death. The dose is reduced or held as Hgb approaches 11; hold per protocol and document why."},
     {t:"sata", s:"Which assessments are priorities for a patient receiving epoetin alfa? Select all that apply.",
      o:["Blood pressure","Hemoglobin","Iron studies","Serum digoxin level","Fasting lipid panel"],
      a:[0,1,2], w:"ESAs raise BP and need iron to work, and hemoglobin guides the dose. Digoxin levels and lipid panels are unrelated to ESA therapy."},
     {t:"mc", s:"A patient receiving filgrastim reports sharp pain in the left upper abdomen radiating to the left shoulder. What should the nurse suspect?",
-     o:["Expected bone pain as the marrow grows quickly","Possible splenic rupture; report it at once","Gas pain from reduced activity in bed","Injection-site reaction spreading upward"],
-     a:[1], w:"G-CSFs can enlarge the spleen, and splenic rupture is a rare but life-threatening adverse effect. Left upper quadrant or left shoulder (Kehr's sign) pain needs immediate evaluation."},
+     o:["Expected bone pain as the marrow grows quickly","Possible splenic rupture; check BP and pulse","Gas pain from reduced activity in bed","Injection-site reaction spreading upward"],
+     a:[1], w:"G-CSFs can enlarge the spleen, and splenic rupture is a rare but life-threatening adverse effect. Left upper quadrant or left shoulder (Kehr's sign) pain needs immediate evaluation; check BP and pulse for signs of bleeding and shock."},
     {t:"mc", s:"When should pegfilgrastim be given in relation to chemotherapy?",
      o:["Right before the chemotherapy infusion starts","At least 24 hours after chemotherapy finishes","Through the same IV line during chemotherapy","Only after the patient develops a high fever"],
      a:[1], w:"Stimulating marrow cells to divide just before or during chemo would make them more vulnerable to it. Pegfilgrastim is given at least 24 hours after chemotherapy, once per cycle."},
@@ -738,8 +738,8 @@ const SECTIONS = [
      o:["Rapid IV push, then an immediate rapid saline flush","Slow IV push over 2 minutes, then a slow saline flush","Mixed in 50 mL of saline and infused over 15 minutes","Given IM into the deltoid to avoid sudden hypotension"],
      a:[0], w:"Adenosine's half-life is under 10 seconds. It must be pushed rapidly into the port closest to the heart and chased at once with a rapid saline flush, or it breaks down before it reaches the AV node."},
     {t:"mc", s:"A patient on long-term amiodarone reports a new dry cough and shortness of breath. What should the nurse do?",
-     o:["Assess oxygen saturation and lung sounds","Suggest fluids and an over-the-counter cough syrup","Explain that a cough is an expected minor effect","Teach pursed-lip breathing and recheck at next visit"],
-     a:[0], w:"Pulmonary toxicity (pneumonitis that can progress to fibrosis) is the most serious adverse effect of amiodarone. New respiratory symptoms need prompt evaluation, usually with a chest X-ray and PFTs."},
+     o:["Assess lung sounds and oxygen saturation right away","Suggest fluids and an over-the-counter cough syrup","Explain that a cough is an expected minor effect","Teach pursed-lip breathing and recheck at next visit"],
+     a:[0], w:"Pulmonary toxicity (pneumonitis that can progress to fibrosis) is the most serious adverse effect of amiodarone. New respiratory symptoms need a prompt respiratory assessment; expect a chest X-ray and PFTs."},
     {t:"mc", s:"A patient taking warfarin is started on amiodarone. Which lab value needs closer monitoring?",
      o:["INR","Serum lipase","Hemoglobin A1c","TSH only at discharge"],
      a:[0], w:"Amiodarone slows the breakdown of warfarin and digoxin, raising their levels. The INR rises and bleeding risk goes up, so the warfarin dose is usually reduced and the INR checked often."},
@@ -758,7 +758,7 @@ const SECTIONS = [
   id:"shock", num:"07", group:"Drugs by topic (beyond the med list)", title:"Vasopressors, inotropes & IV vasodilators", kind:"drug", theme:"cardiac",
   lede:"These are the IV drips for shock (Section 8) and hypertensive crisis (Section 7). Vasopressors squeeze the vessels to raise BP; inotropes make the heart pump harder; IV vasodilators bring a dangerous BP down fast. Epinephrine, dopamine and dobutamine are in Heart failure & coronary. All of these are high-alert drugs: infusion pump, titration to orders, and continuous monitoring.",
   cards:[
-    {name:"Norepinephrine & phenylephrine", pharm:"Alpha-adrenergic agonist (vasopressor)", ther:"Vasopressor", stem:"-ine (not a true stem)", ex:["norepinephrine","phenylephrine"],
+    {name:"Norepinephrine & phenylephrine", pharm:"Alpha-adrenergic agonist (vasopressor)", ther:"Vasopressor", stem:"n/a", ex:["norepinephrine","phenylephrine"],
      how:"Stimulate alpha-1 receptors in blood vessels, causing vasoconstriction that raises systemic vascular resistance and MAP. Norepinephrine also has some beta-1 effect and is the first-line vasopressor in septic shock. Phenylephrine is pure alpha-1, so it raises BP without speeding the heart.",
      mon:["Continuous BP (often an arterial line), MAP, HR and ECG","Perfusion: urine output, LOC, capillary refill, skin color and temperature","Central line preferred; check any peripheral IV site often for extravasation","Correct hypovolemia before or along with a vasopressor","Titrate to the ordered MAP; wean slowly, never stop abruptly"],
      edu:["Explain the frequent checks and monitoring","Report pain, burning or swelling at the IV site","Report chest pain, palpitations or numb, cold fingers or toes"],
@@ -930,8 +930,8 @@ const SECTIONS = [
      o:["Serum lipid levels","QT interval on the ECG","Hemoglobin A1c every 3 months","Peak flow readings"],
      a:[1], w:"Sotalol is a beta blocker with class III antiarrhythmic action. It prolongs the QT interval and can cause torsades de pointes, so ECG monitoring is required when starting it."},
     {t:"mc", s:"A patient taking lisinopril tells the nurse she is 10 weeks pregnant. What is the priority action?",
-     o:["Tell her to take the dose every other day instead","Hold the next dose; it can harm the fetus","Reassure her that ACE inhibitors are safe in pregnancy","Teach her to take the drug with a prenatal vitamin"],
-     a:[1], w:"ACE inhibitors, ARBs and direct renin inhibitors are fetotoxic and contraindicated in pregnancy. The provider needs to switch her to a pregnancy-safe antihypertensive."},
+     o:["Tell her to take the dose every other day instead","Hold the drug; it can harm the developing fetus","Reassure her that ACE inhibitors are safe in pregnancy","Teach her to take the drug with a prenatal vitamin"],
+     a:[1], w:"ACE inhibitors, ARBs and direct renin inhibitors are fetotoxic and contraindicated in pregnancy. Hold the drug and expect a switch to a pregnancy-safe antihypertensive."},
     {t:"mc", s:"What is the therapeutic class of epoetin alfa?",
      o:["Antianemic","Leukopoietic growth factor","Thrombopoietic growth factor","Antiplatelet aggregator"],
      a:[0], w:"Epoetin treats anemia, so its therapeutic class is antianemic. Its pharmacologic class is erythropoiesis-stimulating agent."},
@@ -982,7 +982,7 @@ const STEMS = [
   ["Alpha-adrenergic blocker","Antihypertensive / sympatholytic","-azosin","prazosin, terazosin, doxazosin","c"],
   ["Heart failure and coronary",null],
   ["Cardiac glycoside","n/a","n/a","digoxin","c"],
-  ["Adrenergic agonist","Sympathomimetic","-ine*","epinephrine, dopamine, dobutamine","c"],
+  ["Adrenergic agonist","Sympathomimetic","n/a","epinephrine, dopamine, dobutamine","c"],
   ["Nitrate","Vasodilator","nitr-","nitroglycerin","c"],
   ["Phosphodiesterase-5 inhibitor","Pulmonary vasodilator / ED agent","-afil","sildenafil, tadalafil","c"],
   ["Antihyperlipidemics",null],
@@ -1006,7 +1006,7 @@ const STEMS = [
   ["Class IB antidysrhythmic","Antidysrhythmic (ventricular)","-caine","lidocaine","c"],
   ["Anticholinergic","Antibradycardic","n/a","atropine","c"],
   ["Beyond the med list: vasopressors, inotropes, IV vasodilators",null],
-  ["Alpha-adrenergic agonist","Vasopressor","-ine*","norepinephrine, phenylephrine","c"],
+  ["Alpha-adrenergic agonist","Vasopressor","n/a","norepinephrine, phenylephrine","c"],
   ["Vasopressin receptor agonist","Vasopressor","-pressin","vasopressin","c"],
   ["PDE-3 inhibitor","Inotrope / vasodilator","-rinone","milrinone","c"],
   ["Direct-acting vasodilator","Antihypertensive (emergency)","n/a","nitroprusside","c"],
@@ -1243,7 +1243,7 @@ function stemTable(){
     <tbody>${STEMS.map(r=> r[1]===null ? `<tr class="groupRow"><td colspan="4">${esc(r[0])}</td></tr>`
       : `<tr class="${r[4]}"><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><span class="stem">${esc(r[2])}</span></td><td>${esc(r[3])}</td></tr>`).join("")}</tbody>
   </table></div>
-  <p class="diagcap">* Does not follow the stem. Learn these by name; each one is flagged on its drug card.</p>`;
+  <p class="diagcap">* Doesn't follow the stem or isn't available in the US. Each one is explained on its drug card.</p>`;
 }
 
 function render(){
