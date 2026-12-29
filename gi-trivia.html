@@ -422,7 +422,7 @@ const ROUND_META = {
   1:{name:"General Knowledge", tags:["4 questions","Confidence points 1 · 3 · 5 · 7"]},
   2:{name:"Picture Round", tags:["“"+GAME.picTitle+"”","10 pictures","1 point each"], dd:true},
   3:{name:"Pharmacology", tags:["4 questions","Confidence points 1 · 3 · 5 · 7"]},
-  4:{name:"Sound Round", tags:[GAME.soundTitle,GAME.soundKind==="tv"?"Name the TV show":"Name the song & artist"]},
+  4:{name:"Sound Round", tags:[GAME.soundTitle,GAME.soundKind==="tv"?"Name the show & year":"Name the song & artist"]},
   5:{name:"Mystery Round", tags:["4 questions","Confidence points 1 · 3 · 5 · 7","Watch for the hidden link"]},
   6:{name:"Crossword Round", tags:[GAME.xwTitle,"1 point each"], dd:true},
   7:{name:"Plot Twist", tags:["Category: "+GAME.finalCategory,"Wager your points"]}
@@ -616,7 +616,7 @@ function render(anim=true){
       ${sc.review?`<div><button class="btn ghost" data-revealall="pics">Reveal all</button></div>`:""}`;
       break; }
     case "sound": {
-      html = `<div class="qhead"><span class="qnum">Sound Round</span><span class="eyebrow">${esc(GAME.soundTitle)}${sc.review?" · Review":(GAME.soundKind==="tv"?" · Name the TV show":" · Name the song and artist")}</span></div>
+      html = `<div class="qhead"><span class="qnum">Sound Round</span><span class="eyebrow">${esc(GAME.soundTitle)}${sc.review?" · Review":(GAME.soundKind==="tv"?" · Name the show and year":" · Name the song and artist")}</span></div>
       <div class="sgrid${SONGS.length>10?" many":""}">${SONGS.map((s,i)=>{
         const on = sc.review && isOn("s"+i);
         const has = !!clipURL[i];
@@ -1645,6 +1645,7 @@ body.solo #solo{display:block;position:fixed;inset:0;overflow:auto;background:ra
 <script>
 /* ================= Solo mode: one student, typed answers, automatic scoring, playing toward a goal ================= */
 window.SOLO_ON = false;
+function yearOK(v, y){ const m=String(v||"").match(/\d{2,4}/); if(!m) return false; let n=+m[0]; if(m[0].length===2) n += n>=30?1900:2000; return Math.abs(n-(+y))<=1; }
 const SOLO_KEYS = {
   gitrivia: {
     q: {
@@ -1668,7 +1669,7 @@ const SOLO_STEPS = [{k:"start"}];
 [1,2,3,4,5,6,7].forEach(r=>{ SOLO_STEPS.push({r,p:"play"}); SOLO_STEPS.push({r,p:"res"}); });
 SOLO_STEPS.push({k:"end"});
 const RNAME = {1:GAME.qrounds["1"].name, 2:"Picture Round", 3:GAME.qrounds["3"].name, 4:"Sound Round", 5:GAME.qrounds["5"].name, 6:"Crossword", 7:"Final Round"};
-const ROUND_MAX = {1:16, 2:10, 3:16, 4:SONGS.length*(GAME.soundKind==="tv"?1:2), 5:16+MYSTERY_BONUS, 6:10};
+const ROUND_MAX = {1:16, 2:10, 3:16, 4:SONGS.length*2, 5:16+MYSTERY_BONUS, 6:10};
 const BASE_MAX = Object.values(ROUND_MAX).reduce((a,b)=>a+b,0);
 const DD_MAX = BASE_MAX + DD_ROUNDS.reduce((a,r)=>a+ROUND_MAX[r]-(r===5?MYSTERY_BONUS:0),0);
 
@@ -1761,7 +1762,7 @@ function startHTML(){
       <table class="sl-tbl"><tbody>
         <tr><td>Rounds 1, 3 and 5 · 4 questions each</td><td>Confidence points 1, 3, 5, 7</td></tr>
         <tr><td>Picture round · 10 images</td><td>1 point each</td></tr>
-        <tr><td>Sound round · ${SONGS.length} ${GAME.soundKind==="tv"?"TV theme clips":"song clips"}</td><td>${GAME.soundKind==="tv"?"1 point for each show":"1 point for the title, 1 for the artist"}</td></tr>
+        <tr><td>Sound round · ${SONGS.length} ${GAME.soundKind==="tv"?"TV theme clips":"song clips"}</td><td>${GAME.soundKind==="tv"?"1 point for the show, 1 for the year (±1)":"1 point for the title, 1 for the artist"}</td></tr>
         <tr><td>Mystery round bonus · name the hidden link</td><td>+${MYSTERY_BONUS}</td></tr>
         <tr><td>Crossword · 10 words</td><td>1 point each</td></tr>
         <tr><td>Final · wager any of your points</td><td>Win or lose the wager</td></tr>
@@ -1788,9 +1789,9 @@ function picsPlayHTML(){
     <div class="sl-actions"><button class="sl-btn primary" data-s="submit">Lock in answers</button><span class="sl-warn" id="sl_warn"></span></div>`;
 }
 function soundPlayHTML(){
-  return `<div class="sl-h"><div class="eyebrow">Round 4 · ${esc(GAME.soundTitle)}</div><h2>Sound Round</h2><p>${GAME.soundKind==="tv"?"Play each clip, then type the name of the TV show. 1 point each.":"Play each clip, then type the song title and the artist. 1 point for each."}</p></div>
+  return `<div class="sl-h"><div class="eyebrow">Round 4 · ${esc(GAME.soundTitle)}</div><h2>Sound Round</h2><p>${GAME.soundKind==="tv"?"Play each clip, then type the TV show and the year it first aired. 1 point for each — the year counts if it is within 1 year.":"Play each clip, then type the song title and the artist. 1 point for each."}</p></div>
     <div class="sl-songs">${SONGS.map((_,i)=>`<div class="sl-song stile"><span class="n">${sNum(i)}</span><button class="play${clipURL[i]?"":" empty"}" data-play="${i}" aria-label="Play clip ${i+1}">▶</button>
-      <span class="sl-two"${GAME.soundKind==="tv"?' style="grid-template-columns:minmax(0,1fr)"':""}><input class="sl-in" id="sl_s${i}" data-a="s${i}" value="${esc(A("s"+i))}" placeholder="${GAME.soundKind==="tv"?"TV show":"Song title"}" autocomplete="off" aria-label="Clip ${i+1} title">${GAME.soundKind==="tv"?"":`<input class="sl-in" id="sl_sa${i}" data-a="sa${i}" value="${esc(A("sa"+i))}" placeholder="Artist" autocomplete="off" aria-label="Song ${i+1} artist">`}</span></div>`).join("")}</div>
+      <span class="sl-two"><input class="sl-in" id="sl_s${i}" data-a="s${i}" value="${esc(A("s"+i))}" placeholder="${GAME.soundKind==="tv"?"TV show":"Song title"}" autocomplete="off" aria-label="Clip ${i+1} title"><input class="sl-in" id="sl_sa${i}" data-a="sa${i}" value="${esc(A("sa"+i))}" placeholder="${GAME.soundKind==="tv"?"Year":"Artist"}" autocomplete="off" aria-label="Clip ${i+1} ${GAME.soundKind==="tv"?"year":"artist"}"></span></div>`).join("")}</div>
     <div class="sl-actions"><button class="sl-btn primary" data-s="submit">Lock in answers</button><span class="sl-warn" id="sl_warn"></span></div>`;
 }
 let cw = {dir:"A", word:0};
@@ -1861,13 +1862,13 @@ function picsResHTML(){
 }
 function soundResHTML(){
   const d = sl.detail[4];
-  return `<div class="sl-h"><div class="eyebrow">Round 4 results</div><h2>Sound Round</h2><p>▶ replays the game clip. ♫ plays the original song.</p></div>
+  return `<div class="sl-h"><div class="eyebrow">Round 4 results</div><h2>Sound Round</h2><p>▶ replays the game clip. ♫ plays the ${GAME.soundKind==="tv"?"theme":"original song"}.</p></div>
     <div class="sl-songs">${SONGS.map((s,i)=>{ const t=d.ok[i], a=d.okA[i], c = t&&a ? "#20b866" : t||a ? "var(--gold)" : "var(--bad)";
       return `<div class="sl-song stile" style="grid-template-columns:auto auto minmax(0,1fr) auto;border-left:6px solid ${c}">
       <span class="n">${sNum(i)}</span><button class="play${clipURL[i]?"":" empty"}" data-play="${i}" aria-label="Replay clip ${i+1}">▶</button>
       <span style="min-width:0;display:grid;gap:4px;font-size:15px;line-height:1.25">
-        <span><b style="color:${t?"var(--ok)":"var(--ink)"}">${t?"✓":"✕"} ${esc(s[0])}</b> <span class="note">· You: ${A("s"+i)?esc(A("s"+i)):"(blank)"}</span></span>${GAME.soundKind==="tv"?"":`
-        <span><b style="color:${a?"var(--ok)":"var(--ink)"}">${a?"✓":"✕"} ${esc(s[1])}</b> <span class="note">· You: ${A("sa"+i)?esc(A("sa"+i)):"(blank)"}</span></span>`}
+        <span><b style="color:${t?"var(--ok)":"var(--ink)"}">${t?"✓":"✕"} ${esc(s[0])}</b> <span class="note">· You: ${A("s"+i)?esc(A("s"+i)):"(blank)"}</span></span>
+        <span><b style="color:${a?"var(--ok)":"var(--ink)"}">${a?"✓":"✕"} ${esc(s[1])}</b> <span class="note">· You: ${A("sa"+i)?esc(A("sa"+i)):"(blank)"}</span></span>
       </span>
       ${hasOrig(i)?`<button class="origbtn" data-sorig="${i}">♫</button>`:"<span></span>"}</div>`; }).join("")}</div>
     ${roundTotalHTML(4)}
@@ -1936,8 +1937,8 @@ function scoreRound(r){
     const ok = PICS.map((_,i)=> isMatch(A("p"+i), SK.pics[i])); raw = ok.filter(Boolean).length; detail = {ok, raw, allRight: ok.every(Boolean)};
   } else if(r===4){ // 1 point for the title, 1 for the artist
     const ok = SONGS.map((_,i)=> isMatch(A("s"+i), SK.songs[i]));
-    const okA = SONGS.map((_,i)=> GAME.soundKind==="tv" ? true : isMatch(A("sa"+i), SK.artists[i]));
-    raw = ok.filter(Boolean).length + (GAME.soundKind==="tv"?0:okA.filter(Boolean).length); detail = {ok, okA, raw, allRight: ok.every(Boolean) && okA.every(Boolean)};
+    const okA = SONGS.map((_,i)=> GAME.soundKind==="tv" ? yearOK(A("sa"+i), SONGS[i][1]) : isMatch(A("sa"+i), SK.artists[i]));
+    raw = ok.filter(Boolean).length + okA.filter(Boolean).length; detail = {ok, okA, raw, allRight: ok.every(Boolean) && okA.every(Boolean)};
   } else if(r===6){
     const xa = sl.ans.xw || {};
     const you = XW.map(w=>{ const [,dir,r0,c0,word]=w; return [...word].map((_,k)=> (xa[(dir==="A"?r0:r0+k)+","+(dir==="A"?c0+k:c0)]||"·").toUpperCase()).join(""); });
@@ -1966,7 +1967,7 @@ function submitStep(){
     let blanks = 0;
     if(QROUNDS[s.r]) blanks = QROUNDS[s.r].qs.filter((_,i)=>!snorm(A("q"+s.r+"_"+i))).length;
     if(s.r===2) blanks = PICS.filter((_,i)=>!snorm(A("p"+i))).length;
-    if(s.r===4) blanks = SONGS.reduce((n,_,i)=> n + (!snorm(A("s"+i))?1:0) + (!GAME.soundKind==="tv" && !snorm(A("sa"+i))?1:0), 0);
+    if(s.r===4) blanks = SONGS.reduce((n,_,i)=> n + (!snorm(A("s"+i))?1:0) + (!snorm(A("sa"+i))?1:0), 0);
     if(s.r===6) blanks = Object.keys(CELLS).filter(k=>!((sl.ans.xw||{})[k])).length ? 1 : 0;
     if(blanks && !submitStep._confirm){ submitStep._confirm = true; return say(s.r===6 ? "Some squares are empty. Press Lock in again to submit anyway." : `${blanks} answer${blanks>1?"s are":" is"} blank. Press Lock in again to submit anyway.`); }
   }
