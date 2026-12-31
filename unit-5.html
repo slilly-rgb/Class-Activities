@@ -111,5 +111,11 @@ window.addEventListener("hashchange",fromHash);
 fromHash();
 }
 </script>
+<script id="fs-btn">(function(){var framed;try{framed=window.self!==window.top}catch(e){framed=true}if(!framed)return;
+var a=document.createElement('a');a.href=location.href;a.target='_blank';a.rel='noopener';a.textContent='\u2922 Open full screen';
+a.setAttribute('aria-label','Open this unit full screen in a new tab');
+a.style.cssText='position:fixed;right:14px;bottom:14px;z-index:99999;background:#0d6e6e;color:#fff;font:600 14px/1 "Source Sans 3","Segoe UI",system-ui,sans-serif;padding:11px 15px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.22)';
+a.addEventListener('mouseenter',function(){a.style.background='#0a5757'});a.addEventListener('mouseleave',function(){a.style.background='#0d6e6e'});
+window.addEventListener('hashchange',function(){a.href=location.href});document.body.appendChild(a);})();</script>
 </body>
 </html>
