@@ -1120,5 +1120,27 @@ document.addEventListener("click", e=>{
 window.addEventListener("hashchange", ()=>{ try{ const h = location.hash.replace("#",""); if(h && h!==viewId){ viewId = h; render(); } }catch(e){} });
 render();
 </script>
+<style id="fs-style">#fsBtn{position:fixed;right:14px;bottom:14px;z-index:99999;display:inline-flex;align-items:center;gap:6px;background:#0d6e6e;color:#fff;font:600 14px/1 "Source Sans 3","Segoe UI",system-ui,sans-serif;padding:11px 15px;border:0;border-radius:999px;text-decoration:none;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.22)}#fsBtn:hover{background:#0a5757}#fsBtn:focus-visible{outline:3px solid #f2b705;outline-offset:2px}body.has-fs main{padding-bottom:72px}@media print{#fsBtn{display:none!important}}</style>
+<script id="fs-btn">(function(){
+if(location.protocol==="about:"||window.claude)return; /* inside a study hub or the Claude viewer: they have their own */
+var framed;try{framed=window.self!==window.top}catch(e){framed=true}
+var de=document.documentElement,canFS=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+var isFS=function(){return !!(document.fullscreenElement||document.webkitFullscreenElement)};
+var b;
+if(canFS){
+  b=document.createElement('button');b.type='button';
+  var label=function(){b.textContent=isFS()?'\u2715 Exit full screen':'\u2922 Full screen';b.setAttribute('aria-label',isFS()?'Exit full screen':'Show this activity full screen')};
+  b.addEventListener('click',function(){
+    if(isFS()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}
+    else{var r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(function(){if(framed)window.open(location.href,'_blank','noopener')});}
+  });
+  document.addEventListener('fullscreenchange',label);document.addEventListener('webkitfullscreenchange',label);label();
+}else if(framed){
+  b=document.createElement('a');b.href=location.href;b.target='_blank';b.rel='noopener';b.textContent='\u2922 Open full screen';
+  b.setAttribute('aria-label','Open this activity full screen in a new tab');
+  window.addEventListener('hashchange',function(){b.href=location.href});
+}else return;
+b.id='fsBtn';document.body.appendChild(b);document.body.classList.add('has-fs');
+})();</script>
 </body>
 </html>
